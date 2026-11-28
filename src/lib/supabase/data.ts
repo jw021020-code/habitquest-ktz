@@ -185,8 +185,15 @@ export async function updateRemotePartyBoss(
       | 'reward_gold'
       | 'reward_xp'
     >
-  >
-) {
+  >,
+  expectedStage?: number
+): Promise<boolean> {
   const supabase = createClient();
-  await supabase.from('parties').update(patch).eq('id', partyId);
+  let query = supabase.from('parties').update(patch).eq('id', partyId);
+  if (expectedStage !== undefined) {
+    query = query.eq('boss_stage', expectedStage);
+  }
+  const { data, error } = await query.select('id');
+  if (error) return false;
+  return Array.isArray(data) ? data.length > 0 : true;
 }

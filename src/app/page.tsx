@@ -358,43 +358,190 @@ export default function HomePage() {
 
   const activeBossAttack = remoteParty ? remoteParty.boss_attack : party.bossAttack;
 
-  const applyBossDamageAndCheckVictory = (
+  const recordStageContribution = (
+    m: HeroMetrics,
+    stage: number,
+    dmgDelta: number,
+    assistDelta: number
+  ): HeroMetrics => {
+    const history: Record<string, { damage: number; assist: number }> = {
+      ...(m.bossStageHistory ?? {}),
+    };
+
+    if (m.currentBossStage !== undefined && m.currentBossStage !== stage) {
+      const oldKey = String(m.currentBossStage);
+      const oldHist = history[oldKey] ?? { damage: 0, assist: 0 };
+      history[oldKey] = {
+        damage: Math.max(oldHist.damage, m.currentBossDamage ?? 0),
+        assist: Math.max(oldHist.assist, m.currentBossAssist ?? 0),
+      };
+    }
+
+    const key = String(stage);
+    const curBase =
+      history[key] ??
+      (m.currentBossStage === stage
+        ? { damage: m.currentBossDamage ?? 0, assist: m.currentBossAssist ?? 0 }
+        : { damage: 0, assist: 0 });
+    const nextEntry = {
+      damage: curBase.damage + dmgDelta,
+      assist: curBase.assist + assistDelta,
+    };
+    history[key] = nextEntry;
+
+    // Mantém apenas os 5 estágios mais recentes no histórico
+    const keys = Object.keys(history)
+      .map(Number)
+      .filter((n) => !Number.isNaN(n))
+      .sort((a, b) => a - b);
+    while (keys.length > 5) {
+      const oldest = keys.shift();
+      if (oldest !== undefined) delete history[String(oldest)];
+    }
+
+    return {
+      ...m,
+      currentBossStage: stage,
+      currentBossDamage: nextEntry.damage,
+      currentBossAssist: nextEntry.assist,
+      bossStageHistory: history,
+    };
+  };
+
+  const applyBossDamageAndCheckVictory = async (
     damage: number,
     sourceLabel: string,
     latestStats: PlayerStats,
     extraAssist = 0
-  ): {
+  ): Promise<{
     defeated: boolean;
     bossName: string;
     nextBossName?: string;
     leveledUp?: boolean;
     nextLevel?: number;
-  } => {
-    const currentStage = remoteParty ? (remoteParty.boss_stage ?? 1) : party.bossStage;
-    const currentHp = remoteParty ? remoteParty.boss_hp : party.bossHp;
-    const currentMaxHp = remoteParty ? remoteParty.boss_max_hp : party.bossMaxHp;
-    const bName = remoteParty ? remoteParty.boss_name : party.bossName;
-    const rGold = remoteParty ? remoteParty.reward_gold : party.rewardGold;
-    const rXp = remoteParty ? remoteParty.reward_xp : party.rewardXp;
+    redirectedToNewBoss?: boolean;
+  }> => {
+    let targetStage = remoteParty ? (remoteParty.boss_stage ?? 1) : party.bossStage;
+    let targetHp = remoteParty ? remoteParty.boss_hp : party.bossHp;
+    let targetMaxHp = remoteParty ? remoteParty.boss_max_hp : party.bossMaxHp;
+    let bName = remoteParty ? remoteParty.boss_name : party.bossName;
+    let rGold = remoteParty ? remoteParty.reward_gold : party.rewardGold;
+    let rXp = remoteParty ? remoteParty.reward_xp : party.rewardXp;
+    let redirectedToNewBoss = false;
 
     if (damage <= 0) {
       return { defeated: false, bossName: bName };
     }
 
-    const defeated = currentHp - damage <= 0;
+    if (remoteParty) {
+      const fresh = await fetchLatestPartyBoss(remoteParty.id);
+      if (fresh) {
+        if ((fresh.boss_stage ?? 1) !== targetStage) {
+          redirectedToNewBoss = true;
+          setRemoteParty(fresh);
+        }
+        targetStage = fresh.boss_stage ?? 1;
+        targetHp = fresh.boss_hp;
+        targetMaxHp = fresh.boss_max_hp;
+        bName = fresh.boss_name;
+        rGold = fresh.reward_gold;
+        rXp = fresh.reward_xp;
+      }
+    }
+
+    const defeated = targetHp - damage <= 0;
 
     if (defeated) {
-      const nextStage = currentStage + 1;
+      const nextStage = targetStage + 1;
       const nextBoss = getProgressiveBoss(nextStage);
+
+      if (remoteParty) {
+        const won = await updateRemotePartyBoss(
+          remoteParty.id,
+          {
+            boss_stage: nextStage,
+            boss_id: nextBoss.id,
+            boss_name: nextBoss.name,
+            boss_sprite: nextBoss.sprite,
+            boss_hp: nextBoss.maxHp,
+            boss_max_hp: nextBoss.maxHp,
+            boss_attack: nextBoss.attack,
+            reward_gold: nextBoss.rewardGold,
+            reward_xp: nextBoss.rewardXp,
+          },
+          targetStage
+        );
+
+        if (!won) {
+          // Outro jogador derrotou este Boss milissegundos antes: redireciona o golpe para o novo Boss!
+          const after = await fetchLatestPartyBoss(remoteParty.id);
+          if (after && (after.boss_stage ?? 1) > targetStage) {
+            const afterStage = after.boss_stage ?? 1;
+            const safeNextHp = Math.max(1, after.boss_hp - damage);
+            await updateRemotePartyBoss(
+              remoteParty.id,
+              { boss_hp: safeNextHp },
+              afterStage
+            );
+            setRemoteParty({ ...after, boss_hp: safeNextHp });
+            setMetrics((m) => ({
+              ...recordStageContribution(m, afterStage, damage, extraAssist),
+              totalBossDamage: (m.totalBossDamage ?? 0) + damage,
+            }));
+            pushActionLog(
+              `⚔️ ${heroName} causou ${damage} de dano em ${after.boss_name} (${sourceLabel}).`
+            );
+            return {
+              defeated: false,
+              bossName: after.boss_name,
+              redirectedToNewBoss: true,
+            };
+          }
+        }
+
+        setRemoteParty((prev) =>
+          prev
+            ? {
+                ...prev,
+                boss_stage: nextStage,
+                boss_id: nextBoss.id,
+                boss_name: nextBoss.name,
+                boss_sprite: nextBoss.sprite,
+                boss_hp: nextBoss.maxHp,
+                boss_max_hp: nextBoss.maxHp,
+                boss_attack: nextBoss.attack,
+                reward_gold: nextBoss.rewardGold,
+                reward_xp: nextBoss.rewardXp,
+              }
+            : prev
+        );
+      } else {
+        setParty((p) => ({
+          ...p,
+          bossStage: nextStage,
+          bossId: nextBoss.id,
+          bossName: nextBoss.name,
+          bossSprite: nextBoss.sprite,
+          bossHp: nextBoss.maxHp,
+          bossMaxHp: nextBoss.maxHp,
+          bossAttack: nextBoss.attack,
+          rewardGold: nextBoss.rewardGold,
+          rewardXp: nextBoss.rewardXp,
+        }));
+      }
+
+      const histEntry = metrics.bossStageHistory?.[String(targetStage)];
       const prevDamage =
-        metrics.currentBossStage === currentStage ? (metrics.currentBossDamage ?? 0) : 0;
+        histEntry?.damage ??
+        (metrics.currentBossStage === targetStage ? (metrics.currentBossDamage ?? 0) : 0);
       const prevAssist =
-        metrics.currentBossStage === currentStage ? (metrics.currentBossAssist ?? 0) : 0;
+        histEntry?.assist ??
+        (metrics.currentBossStage === targetStage ? (metrics.currentBossAssist ?? 0) : 0);
       const totalMyDamage = prevDamage + damage;
       const totalMyAssist = prevAssist + extraAssist;
       const contrib = getBossContributionReward(
         totalMyDamage,
-        currentMaxHp,
+        targetMaxHp,
         rXp,
         rGold,
         totalMyAssist
@@ -417,7 +564,7 @@ export default function HomePage() {
           potions: prev.potions + contrib.drops,
         }));
       }
-      const bossGearDrop = rollBossEquipmentDrop(inventory, currentStage, contrib.equipMode);
+      const bossGearDrop = rollBossEquipmentDrop(inventory, targetStage, contrib.equipMode);
       if (bossGearDrop && !inventory.includes(bossGearDrop.item.id)) {
         setInventory((prev) => [...prev, bossGearDrop.item.id]);
       }
@@ -429,35 +576,8 @@ export default function HomePage() {
         currentBossStage: nextStage,
         currentBossDamage: 0,
         currentBossAssist: 0,
-        lastClaimedBossStage: currentStage,
+        lastClaimedBossStage: targetStage,
       }));
-
-      if (remoteParty) {
-        updateRemotePartyBoss(remoteParty.id, {
-          boss_stage: nextStage,
-          boss_id: nextBoss.id,
-          boss_name: nextBoss.name,
-          boss_sprite: nextBoss.sprite,
-          boss_hp: nextBoss.maxHp,
-          boss_max_hp: nextBoss.maxHp,
-          boss_attack: nextBoss.attack,
-          reward_gold: nextBoss.rewardGold,
-          reward_xp: nextBoss.rewardXp,
-        });
-      } else {
-        setParty((p) => ({
-          ...p,
-          bossStage: nextStage,
-          bossId: nextBoss.id,
-          bossName: nextBoss.name,
-          bossSprite: nextBoss.sprite,
-          bossHp: nextBoss.maxHp,
-          bossMaxHp: nextBoss.maxHp,
-          bossAttack: nextBoss.attack,
-          rewardGold: nextBoss.rewardGold,
-          rewardXp: nextBoss.rewardXp,
-        }));
-      }
 
       const gearDropText = bossGearDrop ? ` · 🎁 ${bossGearDrop.label}` : '';
       pushActionLog(
@@ -476,35 +596,29 @@ export default function HomePage() {
         nextBossName: nextBoss.name,
         leveledUp: victoryRes.leveledUp,
         nextLevel: victoryRes.nextStats.level,
+        redirectedToNewBoss,
       };
     }
 
-    const nextHp = Math.max(0, currentHp - damage);
+    const nextHp = Math.max(remoteParty ? 1 : 0, targetHp - damage);
     setMetrics((m) => ({
-      ...m,
+      ...recordStageContribution(m, targetStage, damage, extraAssist),
       totalBossDamage: (m.totalBossDamage ?? 0) + damage,
-      currentBossStage: currentStage,
-      currentBossDamage:
-        (m.currentBossStage === currentStage ? (m.currentBossDamage ?? 0) : 0) + damage,
-      currentBossAssist:
-        (m.currentBossStage === currentStage ? (m.currentBossAssist ?? 0) : 0) + extraAssist,
     }));
 
     if (remoteParty) {
-      // Leitura fresca do HP no Supabase antes de subtrair para evitar sobrescrita em ataques simultâneos
-      fetchLatestPartyBoss(remoteParty.id).then((fresh) => {
-        if (!fresh || (fresh.boss_stage ?? 1) !== currentStage) return;
-        const safeNextHp = Math.max(1, fresh.boss_hp - damage);
-        updateRemotePartyBoss(remoteParty.id, { boss_hp: safeNextHp });
-      });
+      await updateRemotePartyBoss(remoteParty.id, { boss_hp: nextHp }, targetStage);
+      setRemoteParty((prev) =>
+        prev ? { ...prev, boss_stage: targetStage, boss_hp: nextHp, boss_max_hp: targetMaxHp, boss_name: bName } : prev
+      );
     } else {
       setParty((p) => ({ ...p, bossHp: nextHp }));
     }
     pushActionLog(`⚔️ ${heroName} causou ${damage} de dano em ${bName} (${sourceLabel}).`);
-    return { defeated: false, bossName: bName };
+    return { defeated: false, bossName: bName, redirectedToNewBoss };
   };
 
-  const processDropAndToast = (
+  const processDropAndToast = async (
     res: {
       deltaXp: number;
       deltaGold: number;
@@ -523,7 +637,7 @@ export default function HomePage() {
 
     const bossOutcome =
       res.bossDamage > 0
-        ? applyBossDamageAndCheckVictory(res.bossDamage, label, res.nextStats)
+        ? await applyBossDamageAndCheckVictory(res.bossDamage, label, res.nextStats)
         : { defeated: false, bossName: '' };
 
     let dropText = '';
@@ -700,7 +814,7 @@ export default function HomePage() {
     setWorkoutEntries((prev) => prev.filter((e) => e.id !== id));
   };
 
-  const handleCastSkill = (skill: ClassSkill) => {
+  const handleCastSkill = async (skill: ClassSkill) => {
     const todayKey = getDayKey(new Date());
     const currentCounts =
       metrics.dailySkillCasts?.dayKey === todayKey ? metrics.dailySkillCasts.counts : {};
@@ -795,12 +909,7 @@ export default function HomePage() {
     const assistDelta = res.assistPoints ?? 0;
     const activeStage = remoteParty ? (remoteParty.boss_stage ?? 1) : party.bossStage;
     if (assistDelta > 0 && res.bossDamage <= 0) {
-      setMetrics((m) => ({
-        ...m,
-        currentBossStage: activeStage,
-        currentBossAssist:
-          (m.currentBossStage === activeStage ? (m.currentBossAssist ?? 0) : 0) + assistDelta,
-      }));
+      setMetrics((m) => recordStageContribution(m, activeStage, 0, assistDelta));
     }
 
     const assistTag =
@@ -810,7 +919,7 @@ export default function HomePage() {
 
     const bossOutcome =
       res.bossDamage > 0
-        ? applyBossDamageAndCheckVictory(res.bossDamage, skill.name, res.nextStats, assistDelta)
+        ? await applyBossDamageAndCheckVictory(res.bossDamage, skill.name, res.nextStats, assistDelta)
         : { defeated: false, bossName: '' };
 
     if (bossOutcome.defeated) {
@@ -1424,7 +1533,43 @@ export default function HomePage() {
       )
       .subscribe();
 
+    const refreshPartyFromServer = async () => {
+      const fresh = await fetchLatestPartyBoss(pid);
+      if (fresh) {
+        setRemoteParty((prev) => {
+          if (!prev) return fresh;
+          if (
+            prev.boss_stage !== fresh.boss_stage ||
+            prev.boss_hp !== fresh.boss_hp ||
+            prev.boss_max_hp !== fresh.boss_max_hp
+          ) {
+            return fresh;
+          }
+          return prev;
+        });
+      }
+      const { data } = await supabase.from('profiles').select('*').eq('party_id', pid);
+      if (data) setRemoteMembers(data as RemoteProfile[]);
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshPartyFromServer();
+      }
+    };
+    const handleFocus = () => {
+      void refreshPartyFromServer();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', handleFocus);
+    const pollId = setInterval(() => {
+      void refreshPartyFromServer();
+    }, 60_000);
+
     return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', handleFocus);
+      clearInterval(pollId);
       supabase.removeChannel(channel);
     };
   }, [remoteParty?.id]);
@@ -1466,10 +1611,13 @@ export default function HomePage() {
     for (let s = startStage; s <= partyStage - 1; s++) {
       const prevBoss = getProgressiveBoss(s);
       lastBossName = prevBoss.name;
+      const hist = metrics.bossStageHistory?.[String(s)];
       const myStageDmg =
-        metrics.currentBossStage === s ? (metrics.currentBossDamage ?? 0) : 0;
+        hist?.damage ??
+        (metrics.currentBossStage === s ? (metrics.currentBossDamage ?? 0) : 0);
       const myStageAssist =
-        metrics.currentBossStage === s ? (metrics.currentBossAssist ?? 0) : 0;
+        hist?.assist ??
+        (metrics.currentBossStage === s ? (metrics.currentBossAssist ?? 0) : 0);
       const contrib = getBossContributionReward(
         myStageDmg,
         prevBoss.maxHp,
@@ -1512,15 +1660,18 @@ export default function HomePage() {
     if (nextInv.length !== inventory.length) {
       setInventory(nextInv);
     }
-    setMetrics((m) => ({
-      ...m,
-      bossesDefeated: m.bossesDefeated + bossesCounted,
-      totalGoldEarned: m.totalGoldEarned + totalGoldGained,
-      currentBossStage: partyStage,
-      currentBossDamage: 0,
-      currentBossAssist: 0,
-      lastClaimedBossStage: partyStage - 1,
-    }));
+    setMetrics((m) => {
+      const alreadyOnNewBoss = (m.currentBossStage ?? 1) >= partyStage;
+      return {
+        ...m,
+        bossesDefeated: m.bossesDefeated + bossesCounted,
+        totalGoldEarned: m.totalGoldEarned + totalGoldGained,
+        currentBossStage: alreadyOnNewBoss ? m.currentBossStage : partyStage,
+        currentBossDamage: alreadyOnNewBoss ? (m.currentBossDamage ?? 0) : 0,
+        currentBossAssist: alreadyOnNewBoss ? (m.currentBossAssist ?? 0) : 0,
+        lastClaimedBossStage: partyStage - 1,
+      };
+    });
 
     const stagesLabel =
       partyStage - 1 > startStage ? `${partyStage - startStage} Bosses` : lastBossName;

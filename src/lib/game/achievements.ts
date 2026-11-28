@@ -20,6 +20,7 @@ export interface HeroMetrics {
   currentBossStage?: number;
   currentBossDamage?: number;
   currentBossAssist?: number;
+  bossStageHistory?: Record<string, { damage: number; assist: number }>;
   totalBossDamage?: number;
   lastClaimedBossStage?: number;
   quests?: {
