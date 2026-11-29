@@ -1,0 +1,1901 @@
+[
+  {
+    "id": "sala_do_templo_db",
+    "name": "Sala do Templo",
+    "fullName": "Sala do Templo (Dragon Ball)",
+    "anime": "Dragon Ball",
+    "bgPath": "/universes/sala_do_templo_db/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "db_goku",
+        "universeId": "sala_do_templo_db",
+        "name": "Goku",
+        "phaseLabel": "Goku Criança",
+        "rarity": "legendary",
+        "imagePath": "/universes/sala_do_templo_db/db_goku.webp",
+        "bonusIdentity": "Dano em Boss + STR / Crítico",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "db_vegeta",
+        "universeId": "sala_do_templo_db",
+        "name": "Vegeta",
+        "phaseLabel": "Vegeta Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/sala_do_templo_db/db_vegeta.webp",
+        "bonusIdentity": "STR + Dano Bruto + Crítico",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "db_gohan",
+        "universeId": "sala_do_templo_db",
+        "name": "Gohan",
+        "phaseLabel": "Gohan Criança",
+        "rarity": "epic",
+        "imagePath": "/universes/sala_do_templo_db/db_gohan.webp",
+        "bonusIdentity": "INT + STR + Dano em Boss",
+        "bonuses": {
+          "str": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "db_frieza",
+        "universeId": "sala_do_templo_db",
+        "name": "Frieza",
+        "phaseLabel": "Frieza Base",
+        "rarity": "epic",
+        "imagePath": "/universes/sala_do_templo_db/db_frieza.webp",
+        "bonusIdentity": "INT + Dano de Skills + MP",
+        "bonuses": {
+          "int": 6,
+          "skillDamagePct": 5
+        }
+      },
+      {
+        "id": "db_beerus",
+        "universeId": "sala_do_templo_db",
+        "name": "Beerus",
+        "phaseLabel": "Beerus Base",
+        "rarity": "epic",
+        "imagePath": "/universes/sala_do_templo_db/db_beerus.webp",
+        "bonusIdentity": "Dano em Boss + PER + Crítico",
+        "bonuses": {
+          "per": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "db_piccolo",
+        "universeId": "sala_do_templo_db",
+        "name": "Piccolo",
+        "phaseLabel": "Piccolo Base",
+        "rarity": "rare",
+        "imagePath": "/universes/sala_do_templo_db/db_piccolo.webp",
+        "bonusIdentity": "CON + INT + Assistência em Boss",
+        "bonuses": {
+          "int": 4,
+          "assistPct": 4
+        }
+      },
+      {
+        "id": "db_trunks",
+        "universeId": "sala_do_templo_db",
+        "name": "Trunks",
+        "phaseLabel": "Kid Trunks",
+        "rarity": "rare",
+        "imagePath": "/universes/sala_do_templo_db/db_trunks.webp",
+        "bonusIdentity": "PER + Crítico + Dano em Boss",
+        "bonuses": {
+          "per": 4,
+          "bossDamagePct": 4
+        }
+      },
+      {
+        "id": "db_broly",
+        "universeId": "sala_do_templo_db",
+        "name": "Broly",
+        "phaseLabel": "Broly Base",
+        "rarity": "rare",
+        "imagePath": "/universes/sala_do_templo_db/db_broly.webp",
+        "bonusIdentity": "STR + CON + Dano Bruto",
+        "bonuses": {
+          "str": 4,
+          "bossDamagePct": 4
+        }
+      },
+      {
+        "id": "db_cell",
+        "universeId": "sala_do_templo_db",
+        "name": "Cell",
+        "phaseLabel": "Cell Base",
+        "rarity": "rare",
+        "imagePath": "/universes/sala_do_templo_db/db_cell.webp",
+        "bonusIdentity": "INT + CON + Regeneração de MP",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "db_buu",
+        "universeId": "sala_do_templo_db",
+        "name": "Majin Buu",
+        "phaseLabel": "Majin Buu Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/sala_do_templo_db/db_buu.webp",
+        "bonusIdentity": "CON + Estamina + Assistência",
+        "bonuses": {
+          "con": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "db_android18",
+        "universeId": "sala_do_templo_db",
+        "name": "Android 18",
+        "phaseLabel": "Android 18 Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/sala_do_templo_db/db_android18.webp",
+        "bonusIdentity": "PER + Ouro (GP) + Crítico",
+        "bonuses": {
+          "per": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "db_android17",
+        "universeId": "sala_do_templo_db",
+        "name": "Android 17",
+        "phaseLabel": "Android 17 Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/sala_do_templo_db/db_android17.webp",
+        "bonusIdentity": "CON + Redução de Dano + MP",
+        "bonuses": {
+          "con": 3,
+          "staminaMitigationPct": 3
+        }
+      },
+      {
+        "id": "db_whis",
+        "universeId": "sala_do_templo_db",
+        "name": "Whis",
+        "phaseLabel": "Whis Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/sala_do_templo_db/db_whis.webp",
+        "bonusIdentity": "INT + MP Máx + Assistência",
+        "bonuses": {
+          "int": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "db_gokublack",
+        "universeId": "sala_do_templo_db",
+        "name": "Goku Black",
+        "phaseLabel": "Goku Black Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/sala_do_templo_db/db_gokublack.webp",
+        "bonusIdentity": "INT + Dano de Skills + Crítico",
+        "bonuses": {
+          "int": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "db_krillin",
+        "universeId": "sala_do_templo_db",
+        "name": "Krillin",
+        "phaseLabel": "Krillin Base",
+        "rarity": "common",
+        "imagePath": "/universes/sala_do_templo_db/db_krillin.webp",
+        "bonusIdentity": "PER + Assistência + Chance de Drop",
+        "bonuses": {
+          "per": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "db_bulma",
+        "universeId": "sala_do_templo_db",
+        "name": "Bulma",
+        "phaseLabel": "Bulma Base",
+        "rarity": "common",
+        "imagePath": "/universes/sala_do_templo_db/db_bulma.webp",
+        "bonusIdentity": "Ouro (GP) + Fragmentos na Forja",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "db_roshi",
+        "universeId": "sala_do_templo_db",
+        "name": "Master Roshi",
+        "phaseLabel": "Mestre Kame Base",
+        "rarity": "common",
+        "imagePath": "/universes/sala_do_templo_db/db_roshi.webp",
+        "bonusIdentity": "INT + Estamina + Assistência",
+        "bonuses": {
+          "int": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "db_tien",
+        "universeId": "sala_do_templo_db",
+        "name": "Tien Shinhan",
+        "phaseLabel": "Tenshinhan Base",
+        "rarity": "common",
+        "imagePath": "/universes/sala_do_templo_db/db_tien.webp",
+        "bonusIdentity": "STR + Precisão Crítica",
+        "bonuses": {
+          "str": 2,
+          "critChancePct": 2
+        }
+      },
+      {
+        "id": "db_goten",
+        "universeId": "sala_do_templo_db",
+        "name": "Goten",
+        "phaseLabel": "Goten Base",
+        "rarity": "common",
+        "imagePath": "/universes/sala_do_templo_db/db_goten.webp",
+        "bonusIdentity": "PER + Estamina + Crítico",
+        "bonuses": {
+          "per": 2,
+          "critChancePct": 2
+        }
+      },
+      {
+        "id": "db_yamcha",
+        "universeId": "sala_do_templo_db",
+        "name": "Yamcha",
+        "phaseLabel": "Yamcha Base",
+        "rarity": "common",
+        "imagePath": "/universes/sala_do_templo_db/db_yamcha.webp",
+        "bonusIdentity": "Ouro (GP) + Chance de Drop",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "konoha_naruto",
+    "name": "Konoha",
+    "fullName": "Konoha (Naruto)",
+    "anime": "Naruto",
+    "bgPath": "/universes/konoha_naruto/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "nar_naruto",
+        "universeId": "konoha_naruto",
+        "name": "Naruto Uzumaki",
+        "phaseLabel": "Naruto Clássico",
+        "rarity": "legendary",
+        "imagePath": "/universes/konoha_naruto/nar_naruto.webp",
+        "bonusIdentity": "Dano em Boss + STR / MP",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "nar_madara",
+        "universeId": "konoha_naruto",
+        "name": "Madara Uchiha",
+        "phaseLabel": "Madara Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/konoha_naruto/nar_madara.webp",
+        "bonusIdentity": "INT + Dano Bruto em Boss + MP",
+        "bonuses": {
+          "int": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "nar_sasuke",
+        "universeId": "konoha_naruto",
+        "name": "Sasuke Uchiha",
+        "phaseLabel": "Sasuke Clássico",
+        "rarity": "epic",
+        "imagePath": "/universes/konoha_naruto/nar_sasuke.webp",
+        "bonusIdentity": "PER + Crítico + Dano de Skills",
+        "bonuses": {
+          "per": 6,
+          "skillDamagePct": 5
+        }
+      },
+      {
+        "id": "nar_itachi",
+        "universeId": "konoha_naruto",
+        "name": "Itachi Uchiha",
+        "phaseLabel": "Itachi Base",
+        "rarity": "epic",
+        "imagePath": "/universes/konoha_naruto/nar_itachi.webp",
+        "bonusIdentity": "INT + MP Máx + Dano Crítico",
+        "bonuses": {
+          "int": 6,
+          "critChancePct": 5
+        }
+      },
+      {
+        "id": "nar_minato",
+        "universeId": "konoha_naruto",
+        "name": "Minato Namikaze",
+        "phaseLabel": "Minato Base",
+        "rarity": "epic",
+        "imagePath": "/universes/konoha_naruto/nar_minato.webp",
+        "bonusIdentity": "PER + Chance de Crítico + Ouro",
+        "bonuses": {
+          "per": 6,
+          "critChancePct": 5
+        }
+      },
+      {
+        "id": "nar_kakashi",
+        "universeId": "konoha_naruto",
+        "name": "Kakashi Hatake",
+        "phaseLabel": "Kakashi Base",
+        "rarity": "rare",
+        "imagePath": "/universes/konoha_naruto/nar_kakashi.webp",
+        "bonusIdentity": "INT + PER + Dano de Skills",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "nar_jiraiya",
+        "universeId": "konoha_naruto",
+        "name": "Jiraiya",
+        "phaseLabel": "Jiraiya Base",
+        "rarity": "rare",
+        "imagePath": "/universes/konoha_naruto/nar_jiraiya.webp",
+        "bonusIdentity": "INT + CON + Assistência em Boss",
+        "bonuses": {
+          "int": 4,
+          "assistPct": 4
+        }
+      },
+      {
+        "id": "nar_pain",
+        "universeId": "konoha_naruto",
+        "name": "Pain (Nagato)",
+        "phaseLabel": "Pain Base",
+        "rarity": "rare",
+        "imagePath": "/universes/konoha_naruto/nar_pain.webp",
+        "bonusIdentity": "INT + Dano de Skills + MP",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "nar_obito",
+        "universeId": "konoha_naruto",
+        "name": "Obito Uchiha",
+        "phaseLabel": "Obito Base",
+        "rarity": "rare",
+        "imagePath": "/universes/konoha_naruto/nar_obito.webp",
+        "bonusIdentity": "INT + Esquiva + Fragmentos",
+        "bonuses": {
+          "int": 4,
+          "fragmentsPct": 4
+        }
+      },
+      {
+        "id": "nar_gaara",
+        "universeId": "konoha_naruto",
+        "name": "Gaara",
+        "phaseLabel": "Gaara Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/konoha_naruto/nar_gaara.webp",
+        "bonusIdentity": "CON + Redução de Dano + MP",
+        "bonuses": {
+          "con": 3,
+          "staminaMitigationPct": 3
+        }
+      },
+      {
+        "id": "nar_guy",
+        "universeId": "konoha_naruto",
+        "name": "Might Guy",
+        "phaseLabel": "Might Guy Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/konoha_naruto/nar_guy.webp",
+        "bonusIdentity": "STR + Dano Bruto + Crítico",
+        "bonuses": {
+          "str": 3,
+          "bossDamagePct": 3
+        }
+      },
+      {
+        "id": "nar_tsunade",
+        "universeId": "konoha_naruto",
+        "name": "Tsunade",
+        "phaseLabel": "Tsunade Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/konoha_naruto/nar_tsunade.webp",
+        "bonusIdentity": "CON + Estamina + Assistência",
+        "bonuses": {
+          "con": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "nar_orochimaru",
+        "universeId": "konoha_naruto",
+        "name": "Orochimaru",
+        "phaseLabel": "Orochimaru Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/konoha_naruto/nar_orochimaru.webp",
+        "bonusIdentity": "INT + Fragmentos na Forja + MP",
+        "bonuses": {
+          "int": 3,
+          "fragmentsPct": 3
+        }
+      },
+      {
+        "id": "nar_shikamaru",
+        "universeId": "konoha_naruto",
+        "name": "Shikamaru Nara",
+        "phaseLabel": "Shikamaru Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/konoha_naruto/nar_shikamaru.webp",
+        "bonusIdentity": "INT + Assistência + Ouro (GP)",
+        "bonuses": {
+          "int": 3,
+          "goldPct": 3
+        }
+      },
+      {
+        "id": "nar_sakura",
+        "universeId": "konoha_naruto",
+        "name": "Sakura Haruno",
+        "phaseLabel": "Sakura Base",
+        "rarity": "common",
+        "imagePath": "/universes/konoha_naruto/nar_sakura.webp",
+        "bonusIdentity": "CON + Estamina + Assistência",
+        "bonuses": {
+          "con": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "nar_lee",
+        "universeId": "konoha_naruto",
+        "name": "Rock Lee",
+        "phaseLabel": "Rock Lee Base",
+        "rarity": "common",
+        "imagePath": "/universes/konoha_naruto/nar_lee.webp",
+        "bonusIdentity": "STR + Estamina + Crítico",
+        "bonuses": {
+          "str": 2,
+          "critChancePct": 2
+        }
+      },
+      {
+        "id": "nar_hinata",
+        "universeId": "konoha_naruto",
+        "name": "Hinata Hyuga",
+        "phaseLabel": "Hinata Base",
+        "rarity": "common",
+        "imagePath": "/universes/konoha_naruto/nar_hinata.webp",
+        "bonusIdentity": "PER + Assistência + Estamina",
+        "bonuses": {
+          "per": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "nar_neji",
+        "universeId": "konoha_naruto",
+        "name": "Neji Hyuga",
+        "phaseLabel": "Neji Base",
+        "rarity": "common",
+        "imagePath": "/universes/konoha_naruto/nar_neji.webp",
+        "bonusIdentity": "PER + Precisão Crítica",
+        "bonuses": {
+          "per": 2,
+          "critChancePct": 2
+        }
+      },
+      {
+        "id": "nar_deidara",
+        "universeId": "konoha_naruto",
+        "name": "Deidara",
+        "phaseLabel": "Deidara Base",
+        "rarity": "common",
+        "imagePath": "/universes/konoha_naruto/nar_deidara.webp",
+        "bonusIdentity": "INT + Ouro (GP) + Dano de Skills",
+        "bonuses": {
+          "int": 2,
+          "skillDamagePct": 2
+        }
+      },
+      {
+        "id": "nar_bee",
+        "universeId": "konoha_naruto",
+        "name": "Killer Bee",
+        "phaseLabel": "Killer Bee Base",
+        "rarity": "common",
+        "imagePath": "/universes/konoha_naruto/nar_bee.webp",
+        "bonusIdentity": "STR + Ouro (GP) + Chance de Drop",
+        "bonuses": {
+          "str": 2,
+          "goldPct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "grand_line_one_piece",
+    "name": "Grand Line",
+    "fullName": "Grand Line (One Piece)",
+    "anime": "One Piece",
+    "bgPath": "/universes/grand_line_one_piece/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "op_luffy",
+        "universeId": "grand_line_one_piece",
+        "name": "Monkey D. Luffy",
+        "phaseLabel": "Luffy East Blue",
+        "rarity": "legendary",
+        "imagePath": "/universes/grand_line_one_piece/op_luffy.webp",
+        "bonusIdentity": "Dano em Boss + STR / PER",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "op_shanks",
+        "universeId": "grand_line_one_piece",
+        "name": "Shanks",
+        "phaseLabel": "Shanks Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/grand_line_one_piece/op_shanks.webp",
+        "bonusIdentity": "PER + Crítico + Dano em Boss",
+        "bonuses": {
+          "per": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "op_zoro",
+        "universeId": "grand_line_one_piece",
+        "name": "Roronoa Zoro",
+        "phaseLabel": "Zoro Base",
+        "rarity": "epic",
+        "imagePath": "/universes/grand_line_one_piece/op_zoro.webp",
+        "bonusIdentity": "STR + Dano Bruto + Crítico",
+        "bonuses": {
+          "str": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "op_whitebeard",
+        "universeId": "grand_line_one_piece",
+        "name": "Edward Newgate (Barba Branca)",
+        "phaseLabel": "Barba Branca Base",
+        "rarity": "epic",
+        "imagePath": "/universes/grand_line_one_piece/op_whitebeard.webp",
+        "bonusIdentity": "STR + CON + Dano em Boss",
+        "bonuses": {
+          "str": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "op_kaido",
+        "universeId": "grand_line_one_piece",
+        "name": "Kaido",
+        "phaseLabel": "Kaido Base",
+        "rarity": "epic",
+        "imagePath": "/universes/grand_line_one_piece/op_kaido.webp",
+        "bonusIdentity": "CON + STR + Redução de Dano",
+        "bonuses": {
+          "str": 6,
+          "staminaMitigationPct": 5
+        }
+      },
+      {
+        "id": "op_law",
+        "universeId": "grand_line_one_piece",
+        "name": "Trafalgar Law",
+        "phaseLabel": "Law Base",
+        "rarity": "rare",
+        "imagePath": "/universes/grand_line_one_piece/op_law.webp",
+        "bonusIdentity": "INT + MP Máx + Dano de Skills",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "op_ace",
+        "universeId": "grand_line_one_piece",
+        "name": "Portgas D. Ace",
+        "phaseLabel": "Ace Base",
+        "rarity": "rare",
+        "imagePath": "/universes/grand_line_one_piece/op_ace.webp",
+        "bonusIdentity": "INT + Dano de Skills + Crítico",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "op_mihawk",
+        "universeId": "grand_line_one_piece",
+        "name": "Dracule Mihawk",
+        "phaseLabel": "Mihawk Base",
+        "rarity": "rare",
+        "imagePath": "/universes/grand_line_one_piece/op_mihawk.webp",
+        "bonusIdentity": "PER + Dano Crítico + Precisão",
+        "bonuses": {
+          "per": 4,
+          "critChancePct": 4
+        }
+      },
+      {
+        "id": "op_sanji",
+        "universeId": "grand_line_one_piece",
+        "name": "Sanji",
+        "phaseLabel": "Sanji Base",
+        "rarity": "rare",
+        "imagePath": "/universes/grand_line_one_piece/op_sanji.webp",
+        "bonusIdentity": "PER + Estamina + Chance de Crítico",
+        "bonuses": {
+          "per": 4,
+          "critChancePct": 4
+        }
+      },
+      {
+        "id": "op_robin",
+        "universeId": "grand_line_one_piece",
+        "name": "Nico Robin",
+        "phaseLabel": "Robin Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/grand_line_one_piece/op_robin.webp",
+        "bonusIdentity": "INT + Regeneração de MP + Fragmentos",
+        "bonuses": {
+          "int": 3,
+          "fragmentsPct": 3
+        }
+      },
+      {
+        "id": "op_hancock",
+        "universeId": "grand_line_one_piece",
+        "name": "Boa Hancock",
+        "phaseLabel": "Hancock Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/grand_line_one_piece/op_hancock.webp",
+        "bonusIdentity": "PER + Ouro (GP) + Crítico",
+        "bonuses": {
+          "per": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "op_sabo",
+        "universeId": "grand_line_one_piece",
+        "name": "Sabo",
+        "phaseLabel": "Sabo Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/grand_line_one_piece/op_sabo.webp",
+        "bonusIdentity": "INT + STR + Dano de Skills",
+        "bonuses": {
+          "str": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "op_doflamingo",
+        "universeId": "grand_line_one_piece",
+        "name": "Donquixote Doflamingo",
+        "phaseLabel": "Doflamingo Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/grand_line_one_piece/op_doflamingo.webp",
+        "bonusIdentity": "INT + Ouro (GP) + Dano de Skills",
+        "bonuses": {
+          "int": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "op_jinbe",
+        "universeId": "grand_line_one_piece",
+        "name": "Jinbe",
+        "phaseLabel": "Jinbe Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/grand_line_one_piece/op_jinbe.webp",
+        "bonusIdentity": "CON + Redução de Dano + Assistência",
+        "bonuses": {
+          "con": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "op_nami",
+        "universeId": "grand_line_one_piece",
+        "name": "Nami",
+        "phaseLabel": "Nami Base",
+        "rarity": "common",
+        "imagePath": "/universes/grand_line_one_piece/op_nami.webp",
+        "bonusIdentity": "Ouro (GP) + Chance de Drop",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "op_chopper",
+        "universeId": "grand_line_one_piece",
+        "name": "Tony Tony Chopper",
+        "phaseLabel": "Chopper Base",
+        "rarity": "common",
+        "imagePath": "/universes/grand_line_one_piece/op_chopper.webp",
+        "bonusIdentity": "CON + Estamina + Assistência",
+        "bonuses": {
+          "con": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "op_usopp",
+        "universeId": "grand_line_one_piece",
+        "name": "Usopp",
+        "phaseLabel": "Usopp Base",
+        "rarity": "common",
+        "imagePath": "/universes/grand_line_one_piece/op_usopp.webp",
+        "bonusIdentity": "PER + Chance de Drop + Crítico",
+        "bonuses": {
+          "per": 2,
+          "critChancePct": 2
+        }
+      },
+      {
+        "id": "op_franky",
+        "universeId": "grand_line_one_piece",
+        "name": "Franky",
+        "phaseLabel": "Franky Base",
+        "rarity": "common",
+        "imagePath": "/universes/grand_line_one_piece/op_franky.webp",
+        "bonusIdentity": "CON + Fragmentos na Forja",
+        "bonuses": {
+          "con": 2,
+          "fragmentsPct": 2
+        }
+      },
+      {
+        "id": "op_brook",
+        "universeId": "grand_line_one_piece",
+        "name": "Brook",
+        "phaseLabel": "Brook Base",
+        "rarity": "common",
+        "imagePath": "/universes/grand_line_one_piece/op_brook.webp",
+        "bonusIdentity": "MP + Regeneração de MP + Assistência",
+        "bonuses": {
+          "int": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "op_buggy",
+        "universeId": "grand_line_one_piece",
+        "name": "Buggy",
+        "phaseLabel": "Buggy Base",
+        "rarity": "common",
+        "imagePath": "/universes/grand_line_one_piece/op_buggy.webp",
+        "bonusIdentity": "Ouro (GP) + Sorte em Drops",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "soul_society_bleach",
+    "name": "Soul Society",
+    "fullName": "Soul Society (Bleach)",
+    "anime": "Bleach",
+    "bgPath": "/universes/soul_society_bleach/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "bleach_ichigo",
+        "universeId": "soul_society_bleach",
+        "name": "Ichigo Kurosaki",
+        "phaseLabel": "Ichigo Substituto",
+        "rarity": "legendary",
+        "imagePath": "/universes/soul_society_bleach/bleach_ichigo.webp",
+        "bonusIdentity": "Dano em Boss + STR / PER",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "bleach_aizen",
+        "universeId": "soul_society_bleach",
+        "name": "Sosuke Aizen",
+        "phaseLabel": "Aizen Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/soul_society_bleach/bleach_aizen.webp",
+        "bonusIdentity": "INT + MP Máx + Dano de Skills",
+        "bonuses": {
+          "int": 8,
+          "skillDamagePct": 7
+        }
+      },
+      {
+        "id": "bleach_yamamoto",
+        "universeId": "soul_society_bleach",
+        "name": "Genryusai Yamamoto",
+        "phaseLabel": "Yamamoto Base",
+        "rarity": "epic",
+        "imagePath": "/universes/soul_society_bleach/bleach_yamamoto.webp",
+        "bonusIdentity": "Dano Bruto em Boss + STR / INT",
+        "bonuses": {
+          "str": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "bleach_kenpachi",
+        "universeId": "soul_society_bleach",
+        "name": "Kenpachi Zaraki",
+        "phaseLabel": "Kenpachi Base",
+        "rarity": "epic",
+        "imagePath": "/universes/soul_society_bleach/bleach_kenpachi.webp",
+        "bonusIdentity": "STR + Dano Bruto + Crítico",
+        "bonuses": {
+          "str": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "bleach_byakuya",
+        "universeId": "soul_society_bleach",
+        "name": "Byakuya Kuchiki",
+        "phaseLabel": "Byakuya Base",
+        "rarity": "epic",
+        "imagePath": "/universes/soul_society_bleach/bleach_byakuya.webp",
+        "bonusIdentity": "PER + Crítico + Dano em Boss",
+        "bonuses": {
+          "per": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "bleach_hitsugaya",
+        "universeId": "soul_society_bleach",
+        "name": "Toshiro Hitsugaya",
+        "phaseLabel": "Hitsugaya Base",
+        "rarity": "rare",
+        "imagePath": "/universes/soul_society_bleach/bleach_hitsugaya.webp",
+        "bonusIdentity": "INT + Dano de Skills + MP",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "bleach_urahara",
+        "universeId": "soul_society_bleach",
+        "name": "Kisuke Urahara",
+        "phaseLabel": "Urahara Base",
+        "rarity": "rare",
+        "imagePath": "/universes/soul_society_bleach/bleach_urahara.webp",
+        "bonusIdentity": "INT + Ouro (GP) + Fragmentos",
+        "bonuses": {
+          "int": 4,
+          "goldPct": 4
+        }
+      },
+      {
+        "id": "bleach_yoruichi",
+        "universeId": "soul_society_bleach",
+        "name": "Yoruichi Shihouin",
+        "phaseLabel": "Yoruichi Base",
+        "rarity": "rare",
+        "imagePath": "/universes/soul_society_bleach/bleach_yoruichi.webp",
+        "bonusIdentity": "PER + Chance de Crítico + Ouro",
+        "bonuses": {
+          "per": 4,
+          "critChancePct": 4
+        }
+      },
+      {
+        "id": "bleach_ulquiorra",
+        "universeId": "soul_society_bleach",
+        "name": "Ulquiorra Cifer",
+        "phaseLabel": "Ulquiorra Base",
+        "rarity": "rare",
+        "imagePath": "/universes/soul_society_bleach/bleach_ulquiorra.webp",
+        "bonusIdentity": "INT + CON + Regeneração de MP",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "bleach_kyoraku",
+        "universeId": "soul_society_bleach",
+        "name": "Shunsui Kyoraku",
+        "phaseLabel": "Kyoraku Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/soul_society_bleach/bleach_kyoraku.webp",
+        "bonusIdentity": "PER + Ouro (GP) + Chance de Drop",
+        "bonuses": {
+          "per": 3,
+          "goldPct": 3
+        }
+      },
+      {
+        "id": "bleach_grimmjow",
+        "universeId": "soul_society_bleach",
+        "name": "Grimmjow Jaegerjaquez",
+        "phaseLabel": "Grimmjow Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/soul_society_bleach/bleach_grimmjow.webp",
+        "bonusIdentity": "STR + Chance de Crítico",
+        "bonuses": {
+          "str": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "bleach_gin",
+        "universeId": "soul_society_bleach",
+        "name": "Gin Ichimaru",
+        "phaseLabel": "Gin Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/soul_society_bleach/bleach_gin.webp",
+        "bonusIdentity": "PER + Dano Crítico",
+        "bonuses": {
+          "per": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "bleach_rukia",
+        "universeId": "soul_society_bleach",
+        "name": "Rukia Kuchiki",
+        "phaseLabel": "Rukia Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/soul_society_bleach/bleach_rukia.webp",
+        "bonusIdentity": "INT + MP + Assistência em Boss",
+        "bonuses": {
+          "int": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "bleach_renji",
+        "universeId": "soul_society_bleach",
+        "name": "Renji Abarai",
+        "phaseLabel": "Renji Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/soul_society_bleach/bleach_renji.webp",
+        "bonusIdentity": "STR + CON",
+        "bonuses": {
+          "str": 3,
+          "bossDamagePct": 3
+        }
+      },
+      {
+        "id": "bleach_uryu",
+        "universeId": "soul_society_bleach",
+        "name": "Uryu Ishida",
+        "phaseLabel": "Uryu Base",
+        "rarity": "common",
+        "imagePath": "/universes/soul_society_bleach/bleach_uryu.webp",
+        "bonusIdentity": "PER + Dano de Precisão",
+        "bonuses": {
+          "per": 2,
+          "bossDamagePct": 2
+        }
+      },
+      {
+        "id": "bleach_orihime",
+        "universeId": "soul_society_bleach",
+        "name": "Orihime Inoue",
+        "phaseLabel": "Orihime Base",
+        "rarity": "common",
+        "imagePath": "/universes/soul_society_bleach/bleach_orihime.webp",
+        "bonusIdentity": "CON + Estamina + Assistência",
+        "bonuses": {
+          "con": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "bleach_chad",
+        "universeId": "soul_society_bleach",
+        "name": "Yasutora Sado (Chad)",
+        "phaseLabel": "Chad Base",
+        "rarity": "common",
+        "imagePath": "/universes/soul_society_bleach/bleach_chad.webp",
+        "bonusIdentity": "CON + Redução de Dano Recebido",
+        "bonuses": {
+          "con": 2,
+          "staminaMitigationPct": 2
+        }
+      },
+      {
+        "id": "bleach_rangiku",
+        "universeId": "soul_society_bleach",
+        "name": "Rangiku Matsumoto",
+        "phaseLabel": "Rangiku Base",
+        "rarity": "common",
+        "imagePath": "/universes/soul_society_bleach/bleach_rangiku.webp",
+        "bonusIdentity": "Ouro (GP) + Chance de Drop",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "bleach_ikkaku",
+        "universeId": "soul_society_bleach",
+        "name": "Ikkaku Madarame",
+        "phaseLabel": "Ikkaku Base",
+        "rarity": "common",
+        "imagePath": "/universes/soul_society_bleach/bleach_ikkaku.webp",
+        "bonusIdentity": "STR + Dano em Boss",
+        "bonuses": {
+          "str": 2,
+          "bossDamagePct": 2
+        }
+      },
+      {
+        "id": "bleach_mayuri",
+        "universeId": "soul_society_bleach",
+        "name": "Mayuri Kurotsuchi",
+        "phaseLabel": "Mayuri Base",
+        "rarity": "common",
+        "imagePath": "/universes/soul_society_bleach/bleach_mayuri.webp",
+        "bonusIdentity": "INT + Fragmentos na Forja",
+        "bonuses": {
+          "int": 2,
+          "fragmentsPct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "escola_jujutsu_jjk",
+    "name": "Escola Jujutsu de Tóquio",
+    "fullName": "Escola Jujutsu de Tóquio (Jujutsu Kaisen)",
+    "anime": "Jujutsu Kaisen",
+    "bgPath": "/universes/escola_jujutsu_jjk/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "jjk_gojo",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Satoru Gojo",
+        "phaseLabel": "Gojo Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_gojo.webp",
+        "bonusIdentity": "INT + MP Máx + Dano de Skills",
+        "bonuses": {
+          "int": 8,
+          "skillDamagePct": 7
+        }
+      },
+      {
+        "id": "jjk_sukuna",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Ryomen Sukuna",
+        "phaseLabel": "Sukuna Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_sukuna.webp",
+        "bonusIdentity": "Dano em Boss + STR / INT",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "jjk_itadori",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Yuji Itadori",
+        "phaseLabel": "Itadori Base",
+        "rarity": "epic",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_itadori.webp",
+        "bonusIdentity": "STR + CON + Chance de Crítico",
+        "bonuses": {
+          "str": 6,
+          "critChancePct": 5
+        }
+      },
+      {
+        "id": "jjk_yuta",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Yuta Okkotsu",
+        "phaseLabel": "Yuta Base",
+        "rarity": "epic",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_yuta.webp",
+        "bonusIdentity": "INT + MP + Dano em Boss",
+        "bonuses": {
+          "int": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "jjk_toji",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Toji Fushiguro",
+        "phaseLabel": "Toji Base",
+        "rarity": "epic",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_toji.webp",
+        "bonusIdentity": "PER + Dano Crítico + Precisão",
+        "bonuses": {
+          "per": 6,
+          "critChancePct": 5
+        }
+      },
+      {
+        "id": "jjk_megumi",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Megumi Fushiguro",
+        "phaseLabel": "Megumi Base",
+        "rarity": "rare",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_megumi.webp",
+        "bonusIdentity": "INT + MP + Assistência em Boss",
+        "bonuses": {
+          "int": 4,
+          "assistPct": 4
+        }
+      },
+      {
+        "id": "jjk_geto",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Suguru Geto",
+        "phaseLabel": "Geto Base",
+        "rarity": "rare",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_geto.webp",
+        "bonusIdentity": "INT + Regeneração de MP + Fragmentos",
+        "bonuses": {
+          "int": 4,
+          "fragmentsPct": 4
+        }
+      },
+      {
+        "id": "jjk_nanami",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Kento Nanami",
+        "phaseLabel": "Nanami Base",
+        "rarity": "rare",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_nanami.webp",
+        "bonusIdentity": "PER + Precisão Crítica + Ouro",
+        "bonuses": {
+          "per": 4,
+          "critChancePct": 4
+        }
+      },
+      {
+        "id": "jjk_maki",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Maki Zenin",
+        "phaseLabel": "Maki Base",
+        "rarity": "rare",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_maki.webp",
+        "bonusIdentity": "STR + PER + Dano Bruto",
+        "bonuses": {
+          "str": 4,
+          "bossDamagePct": 4
+        }
+      },
+      {
+        "id": "jjk_nobara",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Nobara Kugisaki",
+        "phaseLabel": "Nobara Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_nobara.webp",
+        "bonusIdentity": "PER + Dano de Skills + Crítico",
+        "bonuses": {
+          "per": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "jjk_todo",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Aoi Todo",
+        "phaseLabel": "Todo Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_todo.webp",
+        "bonusIdentity": "STR + CON + Assistência em Boss",
+        "bonuses": {
+          "str": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "jjk_choso",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Choso",
+        "phaseLabel": "Choso Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_choso.webp",
+        "bonusIdentity": "CON + INT + Dano de Skills",
+        "bonuses": {
+          "int": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "jjk_mahito",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Mahito",
+        "phaseLabel": "Mahito Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_mahito.webp",
+        "bonusIdentity": "INT + Fragmentos + Dano de Skills",
+        "bonuses": {
+          "int": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "jjk_jogo",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Jogo",
+        "phaseLabel": "Jogo Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_jogo.webp",
+        "bonusIdentity": "INT + Dano Bruto de Skills",
+        "bonuses": {
+          "int": 3,
+          "bossDamagePct": 3
+        }
+      },
+      {
+        "id": "jjk_inumaki",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Toge Inumaki",
+        "phaseLabel": "Inumaki Base",
+        "rarity": "common",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_inumaki.webp",
+        "bonusIdentity": "MP + Assistência em Boss",
+        "bonuses": {
+          "int": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "jjk_panda",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Panda",
+        "phaseLabel": "Panda Base",
+        "rarity": "common",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_panda.webp",
+        "bonusIdentity": "CON + Estamina + Redução de Dano",
+        "bonuses": {
+          "con": 2,
+          "staminaMitigationPct": 2
+        }
+      },
+      {
+        "id": "jjk_meimei",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Mei Mei",
+        "phaseLabel": "Mei Mei Base",
+        "rarity": "common",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_meimei.webp",
+        "bonusIdentity": "Ouro (GP) + Chance de Drop",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "jjk_shoko",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Shoko Ieiri",
+        "phaseLabel": "Shoko Base",
+        "rarity": "common",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_shoko.webp",
+        "bonusIdentity": "CON + Estamina + Assistência",
+        "bonuses": {
+          "con": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "jjk_miwa",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Kasumi Miwa",
+        "phaseLabel": "Miwa Base",
+        "rarity": "common",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_miwa.webp",
+        "bonusIdentity": "PER + Ouro (GP)",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "jjk_hanami",
+        "universeId": "escola_jujutsu_jjk",
+        "name": "Hanami",
+        "phaseLabel": "Hanami Base",
+        "rarity": "common",
+        "imagePath": "/universes/escola_jujutsu_jjk/jjk_hanami.webp",
+        "bonusIdentity": "CON + Redução de Dano Recebido",
+        "bonuses": {
+          "con": 2,
+          "staminaMitigationPct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "ilha_paradis_aot",
+    "name": "Ilha Paradis",
+    "fullName": "Ilha Paradis (Attack on Titan)",
+    "anime": "Attack on Titan",
+    "bgPath": "/universes/ilha_paradis_aot/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "aot_levi",
+        "universeId": "ilha_paradis_aot",
+        "name": "Levi Ackerman",
+        "phaseLabel": "Levi Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/ilha_paradis_aot/aot_levi.webp",
+        "bonusIdentity": "PER + Crítico + Dano em Boss",
+        "bonuses": {
+          "per": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "aot_eren",
+        "universeId": "ilha_paradis_aot",
+        "name": "Eren Yeager",
+        "phaseLabel": "Eren Cadete",
+        "rarity": "legendary",
+        "imagePath": "/universes/ilha_paradis_aot/aot_eren.webp",
+        "bonusIdentity": "Dano em Boss + STR / INT",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "aot_mikasa",
+        "universeId": "ilha_paradis_aot",
+        "name": "Mikasa Ackerman",
+        "phaseLabel": "Mikasa Base",
+        "rarity": "epic",
+        "imagePath": "/universes/ilha_paradis_aot/aot_mikasa.webp",
+        "bonusIdentity": "STR + PER + Dano Bruto",
+        "bonuses": {
+          "str": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "aot_erwin",
+        "universeId": "ilha_paradis_aot",
+        "name": "Erwin Smith",
+        "phaseLabel": "Erwin Base",
+        "rarity": "epic",
+        "imagePath": "/universes/ilha_paradis_aot/aot_erwin.webp",
+        "bonusIdentity": "Assistência em Boss + STR / CON",
+        "bonuses": {
+          "str": 6,
+          "assistPct": 5
+        }
+      },
+      {
+        "id": "aot_armin",
+        "universeId": "ilha_paradis_aot",
+        "name": "Armin Arlert",
+        "phaseLabel": "Armin Base",
+        "rarity": "epic",
+        "imagePath": "/universes/ilha_paradis_aot/aot_armin.webp",
+        "bonusIdentity": "INT + MP Máx + Dano de Skills",
+        "bonuses": {
+          "int": 6,
+          "skillDamagePct": 5
+        }
+      },
+      {
+        "id": "aot_hange",
+        "universeId": "ilha_paradis_aot",
+        "name": "Hange Zoe",
+        "phaseLabel": "Hange Base",
+        "rarity": "rare",
+        "imagePath": "/universes/ilha_paradis_aot/aot_hange.webp",
+        "bonusIdentity": "INT + Regeneração de MP + Fragmentos",
+        "bonuses": {
+          "int": 4,
+          "fragmentsPct": 4
+        }
+      },
+      {
+        "id": "aot_reiner",
+        "universeId": "ilha_paradis_aot",
+        "name": "Reiner Braun",
+        "phaseLabel": "Reiner Base",
+        "rarity": "rare",
+        "imagePath": "/universes/ilha_paradis_aot/aot_reiner.webp",
+        "bonusIdentity": "CON + Redução de Dano Recebido",
+        "bonuses": {
+          "con": 4,
+          "staminaMitigationPct": 4
+        }
+      },
+      {
+        "id": "aot_zeke",
+        "universeId": "ilha_paradis_aot",
+        "name": "Zeke Yeager",
+        "phaseLabel": "Zeke Base",
+        "rarity": "rare",
+        "imagePath": "/universes/ilha_paradis_aot/aot_zeke.webp",
+        "bonusIdentity": "INT + Dano de Skills + MP",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "aot_annie",
+        "universeId": "ilha_paradis_aot",
+        "name": "Annie Leonhart",
+        "phaseLabel": "Annie Base",
+        "rarity": "rare",
+        "imagePath": "/universes/ilha_paradis_aot/aot_annie.webp",
+        "bonusIdentity": "PER + Chance de Crítico + Esquiva",
+        "bonuses": {
+          "per": 4,
+          "critChancePct": 4
+        }
+      },
+      {
+        "id": "aot_jean",
+        "universeId": "ilha_paradis_aot",
+        "name": "Jean Kirstein",
+        "phaseLabel": "Jean Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/ilha_paradis_aot/aot_jean.webp",
+        "bonusIdentity": "PER + CON + Assistência",
+        "bonuses": {
+          "per": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "aot_sasha",
+        "universeId": "ilha_paradis_aot",
+        "name": "Sasha Braus",
+        "phaseLabel": "Sasha Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/ilha_paradis_aot/aot_sasha.webp",
+        "bonusIdentity": "PER + Ouro (GP) + Chance de Drop",
+        "bonuses": {
+          "per": 3,
+          "goldPct": 3
+        }
+      },
+      {
+        "id": "aot_historia",
+        "universeId": "ilha_paradis_aot",
+        "name": "Historia Reiss",
+        "phaseLabel": "Historia Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/ilha_paradis_aot/aot_historia.webp",
+        "bonusIdentity": "Ouro (GP) + Assistência + Estamina",
+        "bonuses": {
+          "con": 3,
+          "goldPct": 3
+        }
+      },
+      {
+        "id": "aot_bertholdt",
+        "universeId": "ilha_paradis_aot",
+        "name": "Bertholdt Hoover",
+        "phaseLabel": "Bertholdt Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/ilha_paradis_aot/aot_bertholdt.webp",
+        "bonusIdentity": "CON + Dano Bruto em Boss",
+        "bonuses": {
+          "con": 3,
+          "bossDamagePct": 3
+        }
+      },
+      {
+        "id": "aot_ymir",
+        "universeId": "ilha_paradis_aot",
+        "name": "Ymir",
+        "phaseLabel": "Ymir Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/ilha_paradis_aot/aot_ymir.webp",
+        "bonusIdentity": "PER + Chance de Crítico",
+        "bonuses": {
+          "per": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "aot_connie",
+        "universeId": "ilha_paradis_aot",
+        "name": "Connie Springer",
+        "phaseLabel": "Connie Base",
+        "rarity": "common",
+        "imagePath": "/universes/ilha_paradis_aot/aot_connie.webp",
+        "bonusIdentity": "PER + Estamina",
+        "bonuses": {
+          "per": 2,
+          "staminaMitigationPct": 2
+        }
+      },
+      {
+        "id": "aot_pieck",
+        "universeId": "ilha_paradis_aot",
+        "name": "Pieck Finger",
+        "phaseLabel": "Pieck Base",
+        "rarity": "common",
+        "imagePath": "/universes/ilha_paradis_aot/aot_pieck.webp",
+        "bonusIdentity": "INT + Assistência + MP",
+        "bonuses": {
+          "int": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "aot_porco",
+        "universeId": "ilha_paradis_aot",
+        "name": "Porco Galliard",
+        "phaseLabel": "Porco Base",
+        "rarity": "common",
+        "imagePath": "/universes/ilha_paradis_aot/aot_porco.webp",
+        "bonusIdentity": "STR + Crítico",
+        "bonuses": {
+          "str": 2,
+          "critChancePct": 2
+        }
+      },
+      {
+        "id": "aot_falco",
+        "universeId": "ilha_paradis_aot",
+        "name": "Falco Grice",
+        "phaseLabel": "Falco Base",
+        "rarity": "common",
+        "imagePath": "/universes/ilha_paradis_aot/aot_falco.webp",
+        "bonusIdentity": "CON + Assistência",
+        "bonuses": {
+          "con": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "aot_gabi",
+        "universeId": "ilha_paradis_aot",
+        "name": "Gabi Braun",
+        "phaseLabel": "Gabi Base",
+        "rarity": "common",
+        "imagePath": "/universes/ilha_paradis_aot/aot_gabi.webp",
+        "bonusIdentity": "PER + Precisão Crítica",
+        "bonuses": {
+          "per": 2,
+          "critChancePct": 2
+        }
+      },
+      {
+        "id": "aot_kenny",
+        "universeId": "ilha_paradis_aot",
+        "name": "Kenny Ackerman",
+        "phaseLabel": "Kenny Base",
+        "rarity": "common",
+        "imagePath": "/universes/ilha_paradis_aot/aot_kenny.webp",
+        "bonusIdentity": "STR + Ouro (GP)",
+        "bonuses": {
+          "str": 2,
+          "goldPct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "greed_island_hxh",
+    "name": "Greed Island",
+    "fullName": "Greed Island (Hunter x Hunter)",
+    "anime": "Hunter x Hunter",
+    "bgPath": "/universes/greed_island_hxh/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "hxh_meruem",
+        "universeId": "greed_island_hxh",
+        "name": "Meruem",
+        "phaseLabel": "Meruem Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/greed_island_hxh/hxh_meruem.webp",
+        "bonusIdentity": "Dano em Boss + STR / INT",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "hxh_netero",
+        "universeId": "greed_island_hxh",
+        "name": "Isaac Netero",
+        "phaseLabel": "Netero Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/greed_island_hxh/hxh_netero.webp",
+        "bonusIdentity": "STR + MP Máx + Dano em Boss",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "hxh_killua",
+        "universeId": "greed_island_hxh",
+        "name": "Killua Zoldyck",
+        "phaseLabel": "Killua Base",
+        "rarity": "epic",
+        "imagePath": "/universes/greed_island_hxh/hxh_killua.webp",
+        "bonusIdentity": "PER + Crítico + Ouro (GP)",
+        "bonuses": {
+          "per": 6,
+          "critChancePct": 5
+        }
+      },
+      {
+        "id": "hxh_gon",
+        "universeId": "greed_island_hxh",
+        "name": "Gon Freecss",
+        "phaseLabel": "Gon Base",
+        "rarity": "epic",
+        "imagePath": "/universes/greed_island_hxh/hxh_gon.webp",
+        "bonusIdentity": "STR + Dano Bruto + Crítico",
+        "bonuses": {
+          "str": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "hxh_hisoka",
+        "universeId": "greed_island_hxh",
+        "name": "Hisoka Morow",
+        "phaseLabel": "Hisoka Base",
+        "rarity": "epic",
+        "imagePath": "/universes/greed_island_hxh/hxh_hisoka.webp",
+        "bonusIdentity": "PER + Dano Crítico + Skills",
+        "bonuses": {
+          "per": 6,
+          "skillDamagePct": 5
+        }
+      },
+      {
+        "id": "hxh_kurapika",
+        "universeId": "greed_island_hxh",
+        "name": "Kurapika",
+        "phaseLabel": "Kurapika Base",
+        "rarity": "rare",
+        "imagePath": "/universes/greed_island_hxh/hxh_kurapika.webp",
+        "bonusIdentity": "INT + Dano de Skills + MP",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "hxh_chrollo",
+        "universeId": "greed_island_hxh",
+        "name": "Chrollo Lucilfer",
+        "phaseLabel": "Chrollo Base",
+        "rarity": "rare",
+        "imagePath": "/universes/greed_island_hxh/hxh_chrollo.webp",
+        "bonusIdentity": "INT + MP Máx + Fragmentos",
+        "bonuses": {
+          "int": 4,
+          "fragmentsPct": 4
+        }
+      },
+      {
+        "id": "hxh_pitou",
+        "universeId": "greed_island_hxh",
+        "name": "Neferpitou",
+        "phaseLabel": "Neferpitou Base",
+        "rarity": "rare",
+        "imagePath": "/universes/greed_island_hxh/hxh_pitou.webp",
+        "bonusIdentity": "PER + CON + Dano de Skills",
+        "bonuses": {
+          "per": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "hxh_ging",
+        "universeId": "greed_island_hxh",
+        "name": "Ging Freecss",
+        "phaseLabel": "Ging Base",
+        "rarity": "rare",
+        "imagePath": "/universes/greed_island_hxh/hxh_ging.webp",
+        "bonusIdentity": "INT + Ouro (GP) + Chance de Drop",
+        "bonuses": {
+          "int": 4,
+          "goldPct": 4
+        }
+      },
+      {
+        "id": "hxh_biscuit",
+        "universeId": "greed_island_hxh",
+        "name": "Biscuit Krueger",
+        "phaseLabel": "Biscuit Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/greed_island_hxh/hxh_biscuit.webp",
+        "bonusIdentity": "CON + Estamina + Assistência",
+        "bonuses": {
+          "con": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "hxh_feitan",
+        "universeId": "greed_island_hxh",
+        "name": "Feitan Portor",
+        "phaseLabel": "Feitan Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/greed_island_hxh/hxh_feitan.webp",
+        "bonusIdentity": "PER + Dano de Skills + Crítico",
+        "bonuses": {
+          "per": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "hxh_illumi",
+        "universeId": "greed_island_hxh",
+        "name": "Illumi Zoldyck",
+        "phaseLabel": "Illumi Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/greed_island_hxh/hxh_illumi.webp",
+        "bonusIdentity": "INT + Precisão Crítica + MP",
+        "bonuses": {
+          "int": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "hxh_morel",
+        "universeId": "greed_island_hxh",
+        "name": "Morel Mackernasey",
+        "phaseLabel": "Morel Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/greed_island_hxh/hxh_morel.webp",
+        "bonusIdentity": "CON + Assistência em Boss + MP",
+        "bonuses": {
+          "con": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "hxh_kite",
+        "universeId": "greed_island_hxh",
+        "name": "Kite",
+        "phaseLabel": "Kite Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/greed_island_hxh/hxh_kite.webp",
+        "bonusIdentity": "PER + Chance de Drop + Crítico",
+        "bonuses": {
+          "per": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "hxh_leorio",
+        "universeId": "greed_island_hxh",
+        "name": "Leorio Paradinight",
+        "phaseLabel": "Leorio Base",
+        "rarity": "common",
+        "imagePath": "/universes/greed_island_hxh/hxh_leorio.webp",
+        "bonusIdentity": "Ouro (GP) + Estamina + Assistência",
+        "bonuses": {
+          "con": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "hxh_knuckle",
+        "universeId": "greed_island_hxh",
+        "name": "Knuckle Bine",
+        "phaseLabel": "Knuckle Base",
+        "rarity": "common",
+        "imagePath": "/universes/greed_island_hxh/hxh_knuckle.webp",
+        "bonusIdentity": "CON + STR + Assistência",
+        "bonuses": {
+          "str": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "hxh_machi",
+        "universeId": "greed_island_hxh",
+        "name": "Machi Komacine",
+        "phaseLabel": "Machi Base",
+        "rarity": "common",
+        "imagePath": "/universes/greed_island_hxh/hxh_machi.webp",
+        "bonusIdentity": "INT + Assistência + Regeneração MP",
+        "bonuses": {
+          "int": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "hxh_shalnark",
+        "universeId": "greed_island_hxh",
+        "name": "Shalnark",
+        "phaseLabel": "Shalnark Base",
+        "rarity": "common",
+        "imagePath": "/universes/greed_island_hxh/hxh_shalnark.webp",
+        "bonusIdentity": "INT + Fragmentos na Forja",
+        "bonuses": {
+          "int": 2,
+          "fragmentsPct": 2
+        }
+      },
+      {
+        "id": "hxh_uvogin",
+        "universeId": "greed_island_hxh",
+        "name": "Uvogin",
+        "phaseLabel": "Uvogin Base",
+        "rarity": "common",
+        "imagePath": "/universes/greed_island_hxh/hxh_uvogin.webp",
+        "bonusIdentity": "STR + CON + Dano Bruto",
+        "bonuses": {
+          "str": 2,
+          "bossDamagePct": 2
+        }
+      },
+      {
+        "id": "hxh_alluka",
+        "universeId": "greed_island_hxh",
+        "name": "Alluka Zoldyck",
+        "phaseLabel": "Alluka Base",
+        "rarity": "common",
+        "imagePath": "/universes/greed_island_hxh/hxh_alluka.webp",
+        "bonusIdentity": "Ouro (GP) + Sorte em Drops",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "ua_high_bnha",
+    "name": "U.A. High School",
+    "fullName": "U.A. High School (Boku no Hero)",
+    "anime": "My Hero Academia",
+    "bgPath": "/universes/ua_high_bnha/bg.webp",
+    "comingSoon": true,
+    "cards": []
+  }
+]

@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   CheckSquare,
   Coins,
+  Compass,
   Disc3,
   Hammer,
   Heart,
@@ -29,7 +30,7 @@ import { CLASS_INFO } from '@/lib/game/skills';
 import { RemoteProfile } from '@/lib/supabase/data';
 import { CharacterAvatar } from './CharacterAvatar';
 
-export type ActiveSection = 'registro' | 'quests' | 'roleta' | 'inventario' | 'loja' | 'ktz';
+export type ActiveSection = 'registro' | 'quests' | 'roleta' | 'universos' | 'inventario' | 'loja' | 'ktz';
 export type InventorySubTab = 'equipment' | 'stable' | 'forge' | 'appearance';
 export type ShopSubTab = HeroClass | 'all';
 
@@ -59,6 +60,7 @@ interface HabiticaHeaderProps {
   readyQuestsCount?: number;
   rouletteTokens?: number;
   rouletteUnlocked?: boolean;
+  readyUniverseCards?: number;
   canClaimCheckIn?: boolean;
   checkInStreak?: number;
   catchUpPercent?: number;
@@ -108,6 +110,7 @@ export function HabiticaHeader({
   readyQuestsCount = 0,
   rouletteTokens = 0,
   rouletteUnlocked = false,
+  readyUniverseCards = 0,
   canClaimCheckIn = false,
   checkInStreak = 0,
   catchUpPercent = 0,
@@ -173,6 +176,12 @@ export function HabiticaHeader({
                   label: rouletteUnlocked ? 'Roleta' : 'Roleta 🔒',
                   icon: <Disc3 className="w-4 h-4" />,
                   badge: rouletteUnlocked ? rouletteTokens : 0,
+                },
+                {
+                  id: 'universos' as ActiveSection,
+                  label: 'Universos',
+                  icon: <Compass className="w-4 h-4" />,
+                  badge: readyUniverseCards,
                 },
                 {
                   id: 'inventario' as ActiveSection,

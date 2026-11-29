@@ -22,6 +22,12 @@ import {
   DEFAULT_METRICS,
 } from '@/lib/game/achievements';
 import {
+  computeDeckBonuses,
+  formatCardBonusPills,
+  getCardById,
+  TOTAL_COLLECTIBLE_CARDS,
+} from '@/lib/game/universes';
+import {
   Attributes,
   computeTotalAttributes,
   EQUIPMENT_CATALOG,
@@ -176,11 +182,15 @@ export function MemberProfileModal({
   );
   const alloc = member.allocated_stats ?? { str: 0, int: 0, con: 0, per: 0 };
   const buffs = member.buffs ?? { str: 0, int: 0, con: 0, per: 0 };
+  const deckBonuses = computeDeckBonuses(metrics.universes?.equippedDeck ?? []);
+  const discoveredCardsCount = Object.values(metrics.universes?.ownedCards ?? {}).filter(
+    (c) => c > 0
+  ).length;
   const totalAttrs: Attributes = {
-    str: gearAttrs.str + (alloc.str ?? 0) + (buffs.str ?? 0),
-    int: gearAttrs.int + (alloc.int ?? 0) + (buffs.int ?? 0),
-    con: gearAttrs.con + (alloc.con ?? 0) + (buffs.con ?? 0),
-    per: gearAttrs.per + (alloc.per ?? 0) + (buffs.per ?? 0),
+    str: gearAttrs.str + (alloc.str ?? 0) + (buffs.str ?? 0) + deckBonuses.attrs.str,
+    int: gearAttrs.int + (alloc.int ?? 0) + (buffs.int ?? 0) + deckBonuses.attrs.int,
+    con: gearAttrs.con + (alloc.con ?? 0) + (buffs.con ?? 0) + deckBonuses.attrs.con,
+    per: gearAttrs.per + (alloc.per ?? 0) + (buffs.per ?? 0) + deckBonuses.attrs.per,
   };
 
   const studyEntries = Array.isArray(member.study_entries) ? member.study_entries : [];
@@ -414,6 +424,55 @@ export function MemberProfileModal({
                   heroClass={member.hero_class}
                   isCostume
                 />
+              </div>
+
+              {/* Deck de Cartas de Universos */}
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <h3 className="text-xs font-condensed font-bold uppercase tracking-wider text-[#ffbe5d]">
+                    🃏 Deck de Universos ({(metrics.universes?.equippedDeck ?? []).length}/3)
+                  </h3>
+                  <span className="text-[10px] font-condensed font-bold text-[#a8a1b5]">
+                    Álbum: {discoveredCardsCount}/{TOTAL_COLLECTIBLE_CARDS} cartas
+                  </span>
+                </div>
+                {(metrics.universes?.equippedDeck ?? []).length === 0 ? (
+                  <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3 text-xs text-[#8a8299]">
+                    Nenhuma carta equipada no Deck ainda.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {(metrics.universes?.equippedDeck ?? []).slice(0, 3).map((cid) => {
+                      const card = getCardById(cid);
+                      if (!card) return null;
+                      const meta = RARITY_META[card.rarity];
+                      return (
+                        <div
+                          key={card.id}
+                          style={meta.glowShadow !== 'none' ? { boxShadow: meta.glowShadow } : undefined}
+                          className={`bg-[#1a181d] border rounded-md p-2.5 flex items-center gap-2.5 ${meta.cardBorderClass}`}
+                        >
+                          <img
+                            src={card.imagePath}
+                            alt={card.name}
+                            className="w-11 h-15 rounded object-cover object-top border border-[#432874] shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <div className="text-xs font-condensed font-bold text-white truncate">
+                              {card.name}
+                            </div>
+                            <span className={`inline-block text-[9px] font-condensed font-bold px-1 py-0.2 rounded border mt-0.5 ${meta.badgeClass}`}>
+                              {meta.label}
+                            </span>
+                            <div className="text-[10px] font-condensed text-[#24cc8f] truncate mt-0.5">
+                              {formatCardBonusPills(card.bonuses).join(' · ')}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           )}

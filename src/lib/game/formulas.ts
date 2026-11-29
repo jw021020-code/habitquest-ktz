@@ -1,5 +1,6 @@
 import { Attributes, PlayableHeroClass } from './items';
 import { ClassSkill } from './skills';
+import { DeckBonusSummary } from './universes';
 
 export interface PlayerStats {
   level: number;
@@ -168,16 +169,18 @@ function computeStaminaLoss(
   attrs: Attributes,
   stats: PlayerStats,
   bossMods?: BossCombatModifiers,
-  extraMitigationMult = 1.0
+  extraMitigationMult = 1.0,
+  deckBonuses?: DeckBonusSummary
 ): number {
   const conMitigation = Math.max(0.35, 1 - attrs.con * 0.02);
   const bossWeakMult = bossMods?.weakened ? 0.75 : 1.0;
   const guardMult = (stats.guardCharges ?? 0) > 0 ? 0.5 : 1.0;
   const shadowMult = (stats.shadowCharges ?? 0) > 0 ? 0.6 : 1.0;
+  const deckMit = Math.max(0.7, 1 - (deckBonuses?.staminaMitigationPct ?? 0) / 100);
   return Math.max(
     1,
     Math.round(
-      bossAttack * 0.85 * conMitigation * bossWeakMult * guardMult * shadowMult * extraMitigationMult
+      bossAttack * 0.85 * conMitigation * bossWeakMult * guardMult * shadowMult * extraMitigationMult * deckMit
     )
   );
 }
@@ -228,7 +231,8 @@ function computeBasePreview(
   bossAttack: number,
   bossMods?: BossCombatModifiers,
   effortScale = 1.0,
-  catchUpMult = 1.0
+  catchUpMult = 1.0,
+  deckBonuses?: DeckBonusSummary
 ): RewardPreview {
   if (baseXp <= 0) {
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
@@ -236,9 +240,11 @@ function computeBasePreview(
   const exhaustMult = stats.hp <= 0 && !stats.critGuarantee ? 0.7 : 1.0;
   const vulnMult = bossMods?.vulnerable ? 1.2 : 1.0;
   const levelScale = getLevelScale(stats.level);
-  // XP é 100% neutro de classe/atributos (INT e Crítico não alteram XP)
+  const deckGoldMult = 1 + (deckBonuses?.goldPct ?? 0) / 100;
+  const deckBossMult = 1 + (deckBonuses?.bossDamagePct ?? 0) / 100;
+  // XP é 100% neutro de classe/atributos/cartas (INT, Crítico e Deck não alteram XP)
   const xp = Math.max(1, Math.round(baseXp * levelScale * Math.max(1, catchUpMult)));
-  const gold = Math.max(1, Math.round(baseGold * (1 + attrs.per * 0.02) * exhaustMult));
+  const gold = Math.max(1, Math.round(baseGold * (1 + attrs.per * 0.02) * exhaustMult * deckGoldMult));
   const bossDamage = Math.max(
     1,
     Math.round(
@@ -246,10 +252,11 @@ function computeBasePreview(
         (1 + attrs.str * 0.02 + attrs.int * 0.014 + attrs.con * 0.012 + attrs.per * 0.01) *
         exhaustMult *
         vulnMult *
-        levelScale
+        levelScale *
+        deckBossMult
     )
   );
-  const staminaLost = computeStaminaLoss(bossAttack, attrs, stats, bossMods, effortScale);
+  const staminaLost = computeStaminaLoss(bossAttack, attrs, stats, bossMods, effortScale, deckBonuses);
   return { xp, gold, bossDamage, staminaLost };
 }
 
@@ -265,7 +272,8 @@ export function previewStudyReward(
   attrs: Attributes = ZERO_ATTRS,
   bossAttack = 12,
   bossMods?: BossCombatModifiers,
-  catchUpMult = 1.0
+  catchUpMult = 1.0,
+  deckBonuses?: DeckBonusSummary
 ): RewardPreview {
   const safeMinutes = Math.max(0, minutes || 0);
   const safeQuestions = didQuestions ? Math.max(0, questionsDone || 0) : 0;
@@ -286,7 +294,8 @@ export function previewStudyReward(
     bossAttack,
     bossMods,
     effortScale,
-    catchUpMult
+    catchUpMult,
+    deckBonuses
   );
 }
 
@@ -302,7 +311,8 @@ export function previewWorkoutReward(
   bossAttack = 12,
   bossMods?: BossCombatModifiers,
   kmEq = 0,
-  catchUpMult = 1.0
+  catchUpMult = 1.0,
+  deckBonuses?: DeckBonusSummary
 ): RewardPreview {
   if (!cardio && !musculacao) {
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
@@ -327,7 +337,8 @@ export function previewWorkoutReward(
     bossAttack,
     bossMods,
     effortScale,
-    catchUpMult
+    catchUpMult,
+    deckBonuses
   );
 }
 
@@ -342,7 +353,8 @@ function applyProgressReward(
   bossMods?: BossCombatModifiers,
   effortScale = 1.0,
   effortFactor = 1.5,
-  catchUpMult = 1.0
+  catchUpMult = 1.0,
+  deckBonuses?: DeckBonusSummary
 ) {
   const guaranteedCrit = Boolean(stats.critGuarantee);
   const isExhausted = stats.hp <= 0 && !guaranteedCrit;
@@ -351,15 +363,19 @@ function applyProgressReward(
   const levelScale = getLevelScale(stats.level);
 
   const shadowBonusCrit = (stats.shadowCharges ?? 0) > 0 ? 0.2 : 0;
-  const critChance = Math.min(0.55, 0.08 + (attrs.str + attrs.per) * 0.004 + shadowBonusCrit);
+  const deckCrit = (deckBonuses?.critChancePct ?? 0) / 100;
+  const critChance = Math.min(0.6, 0.08 + (attrs.str + attrs.per) * 0.004 + shadowBonusCrit + deckCrit);
   const isCritical = guaranteedCrit || Math.random() < critChance;
   const critMult = guaranteedCrit ? 1.75 : isCritical ? 1.5 : 1.0;
 
-  // XP é 100% neutro de classe (sem bônus de INT nem de Crítico), com Impulso Catch-Up quando aplicável
+  const deckGoldMult = 1 + (deckBonuses?.goldPct ?? 0) / 100;
+  const deckBossMult = 1 + (deckBonuses?.bossDamagePct ?? 0) / 100;
+
+  // XP é 100% neutro de classe/cartas (sem bônus de INT, Crítico nem Deck), com Impulso Catch-Up quando aplicável
   const gainedXp = Math.max(1, Math.round(baseXp * levelScale * Math.max(1, catchUpMult)));
   const gainedGold = Math.max(
     1,
-    Math.round(baseGold * (1 + attrs.per * 0.02) * critMult * exhaustMult)
+    Math.round(baseGold * (1 + attrs.per * 0.02) * critMult * exhaustMult * deckGoldMult)
   );
   const bossDamage = Math.max(
     1,
@@ -369,12 +385,13 @@ function applyProgressReward(
         levelScale *
         critMult *
         exhaustMult *
-        vulnMult
+        vulnMult *
+        deckBossMult
     )
   );
   const gainedMp = Math.floor(effortFactor * (3.0 + attrs.int * 0.08));
 
-  const staminaLost = computeStaminaLoss(bossAttack, attrs, stats, bossMods, effortScale);
+  const staminaLost = computeStaminaLoss(bossAttack, attrs, stats, bossMods, effortScale, deckBonuses);
   const staminaAfterHit = Math.max(0, stats.hp - staminaLost);
 
   const maxMp = Math.max(stats.max_mp, 30 + attrs.int * 2 + stats.level * 2);
@@ -426,7 +443,8 @@ export function calculateStudyReward(
   attrs: Attributes = ZERO_ATTRS,
   bossAttack = 12,
   bossMods?: BossCombatModifiers,
-  catchUpMult = 1.0
+  catchUpMult = 1.0,
+  deckBonuses?: DeckBonusSummary
 ) {
   const safeMinutes = Math.max(0, minutes || 0);
   const safeQuestions = didQuestions ? Math.max(0, questionsDone || 0) : 0;
@@ -444,7 +462,8 @@ export function calculateStudyReward(
     bossMods,
     effortScale,
     totalFactor,
-    catchUpMult
+    catchUpMult,
+    deckBonuses
   );
 }
 
@@ -456,7 +475,8 @@ export function calculateWorkoutReward(
   bossAttack = 12,
   bossMods?: BossCombatModifiers,
   kmEq = 0,
-  catchUpMult = 1.0
+  catchUpMult = 1.0,
+  deckBonuses?: DeckBonusSummary
 ) {
   const safeKmEq = cardio ? Math.min(15, Math.max(0, Number(kmEq) || 0)) : 0;
   const baseXp = (musculacao ? 68 : 0) + (cardio ? 32 * safeKmEq : 0);
@@ -479,7 +499,8 @@ export function calculateWorkoutReward(
     bossMods,
     effortScale,
     1.5,
-    catchUpMult
+    catchUpMult,
+    deckBonuses
   );
 }
 
@@ -509,7 +530,8 @@ export function applyClassSkill(
   skill: ClassSkill,
   attrs: Attributes,
   bossAttack = 12,
-  bossMods?: BossCombatModifiers
+  bossMods?: BossCombatModifiers,
+  deckBonuses?: DeckBonusSummary
 ): SkillCastResult {
   if (stats.mp < skill.mpCost) {
     return {
@@ -765,8 +787,13 @@ export function applyClassSkill(
   }
 
   if (bossDamage > 0) {
+    const skillMult = 1 + ((deckBonuses?.skillDamagePct ?? 0) + (deckBonuses?.bossDamagePct ?? 0)) / 100;
+    bossDamage = Math.max(1, Math.round(bossDamage * skillMult));
     nextStats.guardCharges = Math.max(0, (nextStats.guardCharges ?? 0) - 1);
     nextStats.shadowCharges = Math.max(0, (nextStats.shadowCharges ?? 0) - 1);
+  }
+  if (assistPoints > 0 && (deckBonuses?.assistPct ?? 0) > 0) {
+    assistPoints = Math.round(assistPoints * (1 + (deckBonuses?.assistPct ?? 0) / 100));
   }
 
   return {

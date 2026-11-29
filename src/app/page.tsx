@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Disc3, Dumbbell, ScrollText, ShoppingBag, Store, Users } from 'lucide-react';
+import { BookOpen, Compass, Disc3, Dumbbell, ScrollText, ShoppingBag, Store, Users } from 'lucide-react';
 import { APP_VERSION } from '@/lib/version';
 import {
   applyClassSkill,
@@ -103,6 +103,21 @@ import {
   spinRoulette,
 } from '@/lib/game/roulette';
 import { RoulettePanel } from '@/components/RoulettePanel';
+import {
+  accelerateUniverseProgress,
+  CARD_CYCLE_MS,
+  CollectedCardDrop,
+  collectUniverseCards,
+  computeDeckBonuses,
+  computeStudyExpeditionBoostMs,
+  computeWorkoutExpeditionBoostMs,
+  DEFAULT_UNIVERSES_STATE,
+  MAX_STORED_CARDS,
+  switchActiveUniverse,
+  syncUniverseProgress,
+  toggleDeckCard,
+} from '@/lib/game/universes';
+import { UniversesPanel } from '@/components/UniversesPanel';
 import { AuthModal } from '@/components/AuthModal';
 import { CompensationModal, CompensationPackage } from '@/components/CompensationModal';
 import { DailyCheckInModal } from '@/components/DailyCheckInModal';
@@ -135,7 +150,7 @@ interface PartyState {
   rewardXp: number;
 }
 
-type MobileTab = 'study' | 'workout' | 'quests' | 'roleta' | 'inventario' | 'loja' | 'ktz';
+type MobileTab = 'study' | 'workout' | 'quests' | 'roleta' | 'universos' | 'inventario' | 'loja' | 'ktz';
 
 const SEASON_VERSION = '1.0.0';
 const LEGACY_STORAGE_KEY = 'habitquest_ktz_launch_v1';
@@ -235,16 +250,21 @@ export default function HomePage() {
   const [onlineLoaded, setOnlineLoaded] = useState(false);
   const [bossMods, setBossMods] = useState<BossCombatModifiers>({});
 
+  const deckBonuses = useMemo(
+    () => computeDeckBonuses(metrics.universes?.equippedDeck ?? []),
+    [metrics.universes?.equippedDeck]
+  );
+
   const totalAttributes = useMemo(() => {
     const gear = computeTotalAttributes(equipped, stats.heroClass, metrics.itemEnhancements);
     const alloc = stats.allocatedStats ?? ZERO_ATTRS;
     return {
-      str: gear.str + stats.buffs.str + alloc.str,
-      int: gear.int + stats.buffs.int + alloc.int,
-      con: gear.con + stats.buffs.con + alloc.con,
-      per: gear.per + stats.buffs.per + alloc.per,
+      str: gear.str + stats.buffs.str + alloc.str + deckBonuses.attrs.str,
+      int: gear.int + stats.buffs.int + alloc.int + deckBonuses.attrs.int,
+      con: gear.con + stats.buffs.con + alloc.con + deckBonuses.attrs.con,
+      per: gear.per + stats.buffs.per + alloc.per + deckBonuses.attrs.per,
     };
-  }, [equipped, stats.heroClass, stats.buffs, stats.allocatedStats, metrics.itemEnhancements]);
+  }, [equipped, stats.heroClass, stats.buffs, stats.allocatedStats, metrics.itemEnhancements, deckBonuses]);
 
   const unallocatedPoints = useMemo(
     () => getUnallocatedStatPoints(stats.level, stats.allocatedStats),
@@ -712,7 +732,8 @@ export default function HomePage() {
       totalAttributes,
       activeBossAttack,
       bossMods,
-      catchUpInfo.multiplier
+      catchUpInfo.multiplier,
+      deckBonuses
     );
     processDropAndToast(res, `Estudo: ${entry.subject}`);
 
@@ -721,17 +742,30 @@ export default function HomePage() {
       entry.didQuestions,
       entry.questionsDone
     );
-    if (studyEnergy > 0 && isRouletteUnlocked(now)) {
+    const studyUniBoostMs = computeStudyExpeditionBoostMs(
+      entry.minutes,
+      entry.didQuestions,
+      entry.questionsDone
+    );
+    if ((studyEnergy > 0 && isRouletteUnlocked(now)) || studyUniBoostMs > 0) {
       setMetrics((m) => {
-        const { nextState, tokensEarned } = addRouletteEnergy(
-          m.roulette ?? DEFAULT_ROULETTE_STATE,
-          studyEnergy,
-          now
-        );
-        if (tokensEarned > 0) {
-          pushActionLog(`🎡 ${heroName} ganhou +${tokensEarned} Ficha(s) da Roleta!`);
+        let nextRoulette = m.roulette ?? DEFAULT_ROULETTE_STATE;
+        if (studyEnergy > 0 && isRouletteUnlocked(now)) {
+          const r = addRouletteEnergy(nextRoulette, studyEnergy, now);
+          nextRoulette = r.nextState;
+          if (r.tokensEarned > 0) {
+            pushActionLog(`🎡 ${heroName} ganhou +${r.tokensEarned} Ficha(s) da Roleta!`);
+          }
         }
-        return { ...m, roulette: nextState };
+        let nextUniverses = m.universes ?? DEFAULT_UNIVERSES_STATE;
+        if (studyUniBoostMs > 0 && nextUniverses.activeUniverseId) {
+          const u = accelerateUniverseProgress(nextUniverses, studyUniBoostMs, now.getTime());
+          nextUniverses = u.nextState;
+          if (u.newlyReady > 0) {
+            pushActionLog(`🌌 ${heroName} completou +${u.newlyReady} carta(s) na Expedição!`);
+          }
+        }
+        return { ...m, roulette: nextRoulette, universes: nextUniverses };
       });
     }
   };
@@ -771,22 +805,32 @@ export default function HomePage() {
       activeBossAttack,
       bossMods,
       kmEq,
-      catchUpInfo.multiplier
+      catchUpInfo.multiplier,
+      deckBonuses
     );
     processDropAndToast(res, `Treino: ${label}`);
 
     const workoutEnergy = computeWorkoutRouletteEnergy(entry.cardio, kmEq, entry.musculacao);
-    if (workoutEnergy > 0 && isRouletteUnlocked(now)) {
+    const workoutUniBoostMs = computeWorkoutExpeditionBoostMs(entry.cardio, kmEq, entry.musculacao);
+    if ((workoutEnergy > 0 && isRouletteUnlocked(now)) || workoutUniBoostMs > 0) {
       setMetrics((m) => {
-        const { nextState, tokensEarned } = addRouletteEnergy(
-          m.roulette ?? DEFAULT_ROULETTE_STATE,
-          workoutEnergy,
-          now
-        );
-        if (tokensEarned > 0) {
-          pushActionLog(`🎡 ${heroName} ganhou +${tokensEarned} Ficha(s) da Roleta!`);
+        let nextRoulette = m.roulette ?? DEFAULT_ROULETTE_STATE;
+        if (workoutEnergy > 0 && isRouletteUnlocked(now)) {
+          const r = addRouletteEnergy(nextRoulette, workoutEnergy, now);
+          nextRoulette = r.nextState;
+          if (r.tokensEarned > 0) {
+            pushActionLog(`🎡 ${heroName} ganhou +${r.tokensEarned} Ficha(s) da Roleta!`);
+          }
         }
-        return { ...m, roulette: nextState };
+        let nextUniverses = m.universes ?? DEFAULT_UNIVERSES_STATE;
+        if (workoutUniBoostMs > 0 && nextUniverses.activeUniverseId) {
+          const u = accelerateUniverseProgress(nextUniverses, workoutUniBoostMs, now.getTime());
+          nextUniverses = u.nextState;
+          if (u.newlyReady > 0) {
+            pushActionLog(`🌌 ${heroName} completou +${u.newlyReady} carta(s) na Expedição!`);
+          }
+        }
+        return { ...m, roulette: nextRoulette, universes: nextUniverses };
       });
     }
   };
@@ -805,7 +849,7 @@ export default function HomePage() {
       return;
     }
 
-    const res = applyClassSkill(stats, skill, totalAttributes, activeBossAttack, bossMods);
+    const res = applyClassSkill(stats, skill, totalAttributes, activeBossAttack, bossMods, deckBonuses);
     if (!res.ok) {
       if (res.reason === 'full_stamina') {
         showToast('💚 Sua Estamina já está cheia!');
@@ -2344,6 +2388,9 @@ export default function HomePage() {
       showToast('⚠️ Nenhum item elegível para desfragmentar.');
       return;
     }
+    if (deckBonuses.fragmentsPct > 0) {
+      totalFrags = Math.round(totalFrags * (1 + deckBonuses.fragmentsPct / 100));
+    }
 
     const removedSet = new Set(salvagedIds);
     setInventory((prev) => prev.filter((id) => !removedSet.has(id)));
@@ -2362,9 +2409,58 @@ export default function HomePage() {
     showToast(`💎 +${totalFrags} Fragmentos obtidos (${salvagedIds.length} item(ns))!`);
   };
 
+  const handleSelectUniverse = (universeId: string) => {
+    const nowMs = Date.now();
+    setMetrics((m) => ({
+      ...m,
+      universes: switchActiveUniverse(m.universes ?? DEFAULT_UNIVERSES_STATE, universeId, nowMs),
+    }));
+    showToast('🌌 Expedição iniciada no novo universo!');
+  };
+
+  const handleCollectUniverseCards = (universeId: string): CollectedCardDrop[] => {
+    const nowMs = Date.now();
+    const cur = metrics.universes ?? DEFAULT_UNIVERSES_STATE;
+    const { nextState, collected } = collectUniverseCards(cur, nowMs, universeId);
+    if (collected.length === 0) return [];
+
+    setMetrics((m) => ({ ...m, universes: nextState }));
+    const labels = collected.map((d) => `${d.card.name}${d.isNew ? ' (NOVA!)' : ` (x${d.newCount})`}`);
+    pushActionLog(`🃏 ${heroName} coletou ${collected.length} carta(s) na Expedição: ${labels.join(', ')}!`);
+    showToast(`🃏 +${collected.length} carta(s) coletada(s)!`);
+    return collected;
+  };
+
+  const handleToggleDeckCard = (cardId: string) => {
+    const cur = metrics.universes ?? DEFAULT_UNIVERSES_STATE;
+    const { nextState, action } = toggleDeckCard(cur, cardId);
+    if (action === 'deck_full') {
+      showToast('🃏 Deck cheio (máx. 3 cartas)! Remova uma antes de equipar outra.');
+      return;
+    }
+    if (action === 'not_owned') return;
+    setMetrics((m) => ({ ...m, universes: nextState }));
+    showToast(action === 'equipped' ? '🃏 Carta equipada no Deck Ativo!' : '🃏 Carta removida do Deck.');
+  };
+
+  const syncedUniversesNow =
+    nowTs !== null
+      ? syncUniverseProgress(metrics.universes ?? DEFAULT_UNIVERSES_STATE, nowTs)
+      : (metrics.universes ?? DEFAULT_UNIVERSES_STATE);
+  const readyUniverseCards = syncedUniversesNow.activeUniverseId
+    ? Math.min(
+        MAX_STORED_CARDS,
+        Math.floor(
+          (syncedUniversesNow.progressByUniverse[syncedUniversesNow.activeUniverseId] ?? 0) /
+            CARD_CYCLE_MS
+        )
+      )
+    : 0;
+
   const showRegistroSection = activeSection === 'registro';
   const showQuestsSection = activeSection === 'quests';
   const showRouletteSection = activeSection === 'roleta';
+  const showUniversesSection = activeSection === 'universos';
   const showKtzSection = activeSection === 'ktz';
   const rouletteUnlockedNow = nowTs !== null ? isRouletteUnlocked(new Date(nowTs)) : false;
   const gearMode: 'inventory' | 'shop' | null =
@@ -2402,6 +2498,7 @@ export default function HomePage() {
         readyQuestsCount={readyQuestsCount}
         rouletteTokens={metrics.roulette?.tokens ?? 0}
         rouletteUnlocked={rouletteUnlockedNow}
+        readyUniverseCards={readyUniverseCards}
         canClaimCheckIn={canCheckInToday}
         checkInStreak={currentCheckInStreak}
         catchUpPercent={catchUpInfo.bonusPercent}
@@ -2412,6 +2509,7 @@ export default function HomePage() {
           if (sec === 'ktz') setMobileTab('ktz');
           else if (sec === 'quests') setMobileTab('quests');
           else if (sec === 'roleta') setMobileTab('roleta');
+          else if (sec === 'universos') setMobileTab('universos');
           else if (sec === 'inventario') setMobileTab('inventario');
           else if (sec === 'loja') setMobileTab('loja');
           else if (mobileTab !== 'study' && mobileTab !== 'workout') setMobileTab('study');
@@ -2516,6 +2614,23 @@ export default function HomePage() {
           <RoulettePanel
             roulette={metrics.roulette ?? DEFAULT_ROULETTE_STATE}
             onSpin={handleSpinRoulette}
+          />
+        </main>
+      )}
+
+      {/* Aba Exploração de Universos & Coleção de Cartas */}
+      {showUniversesSection && (
+        <main className="max-w-7xl w-full mx-auto px-4 pt-4">
+          <UniversesPanel
+            universes={metrics.universes ?? DEFAULT_UNIVERSES_STATE}
+            appearance={appearance}
+            equipped={equipped}
+            costume={costume}
+            useCostume={useCostume}
+            petId={stable.equippedPet}
+            onSelectUniverse={handleSelectUniverse}
+            onCollectCards={handleCollectUniverseCards}
+            onToggleDeckCard={handleToggleDeckCard}
           />
         </main>
       )}
@@ -2666,8 +2781,8 @@ export default function HomePage() {
         HabitQuest KTZ · v{APP_VERSION}
       </footer>
 
-      {/* Barra de Navegação Inferior no Mobile (7 Abas Estilo Habitica Mobile) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#36205d] border-t border-[#4f2a93] grid grid-cols-7">
+      {/* Barra de Navegação Inferior no Mobile (8 Abas Estilo Habitica Mobile) */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#36205d] border-t border-[#4f2a93] grid grid-cols-8">
         {[
           { id: 'study', label: 'Estudo', icon: <BookOpen className="w-4 h-4" /> },
           { id: 'workout', label: 'Treino', icon: <Dumbbell className="w-4 h-4" /> },
@@ -2677,6 +2792,12 @@ export default function HomePage() {
             label: 'Roleta',
             icon: <Disc3 className="w-4 h-4" />,
             badge: rouletteUnlockedNow ? (metrics.roulette?.tokens ?? 0) : 0,
+          },
+          {
+            id: 'universos',
+            label: 'Cartas',
+            icon: <Compass className="w-4 h-4" />,
+            badge: readyUniverseCards,
           },
           { id: 'inventario', label: 'Mochila', icon: <ShoppingBag className="w-4 h-4" /> },
           { id: 'loja', label: 'Lojas', icon: <Store className="w-4 h-4" /> },
@@ -2690,6 +2811,7 @@ export default function HomePage() {
               if (id === 'ktz') setActiveSection('ktz');
               else if (id === 'quests') setActiveSection('quests');
               else if (id === 'roleta') setActiveSection('roleta');
+              else if (id === 'universos') setActiveSection('universos');
               else if (id === 'inventario') setActiveSection('inventario');
               else if (id === 'loja') setActiveSection('loja');
               else setActiveSection('registro');

@@ -8,6 +8,7 @@ import {
 import { CheckInState } from './checkin';
 import { getCardioEquivalentKm } from './cardio';
 import { DEFAULT_ROULETTE_STATE, RouletteState } from './roulette';
+import { DEFAULT_UNIVERSES_STATE, UniversesState } from './universes';
 import { StudyEntry } from '@/components/StudyLogCard';
 import { WorkoutEntry } from '@/components/WorkoutLogCard';
 
@@ -44,6 +45,7 @@ export interface HeroMetrics {
   fragments?: number;
   itemEnhancements?: Record<string, number>;
   roulette?: RouletteState;
+  universes?: UniversesState;
 }
 
 export const DEFAULT_METRICS: HeroMetrics = {
@@ -60,6 +62,7 @@ export const DEFAULT_METRICS: HeroMetrics = {
   fragments: 0,
   itemEnhancements: {},
   roulette: { ...DEFAULT_ROULETTE_STATE },
+  universes: { ...DEFAULT_UNIVERSES_STATE },
 };
 
 export type AchievementCategory =
