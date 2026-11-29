@@ -172,7 +172,7 @@ export const DAILY_QUESTS_POOL: QuestDefinition[] = [
     cycle: 'daily',
     pillar: 'run_km',
     title: 'Fôlego do Dia: Cárdio',
-    description: 'Acumule 3 km eq. no cárdio hoje (Corrida 1x, Caminhada 0,5x, Bike 0,33x ou HIIT).',
+    description: 'Acumule 3 km eq. no cárdio hoje (Corrida/Caminhada por Pace, Bike ou HIIT).',
     icon: '🏃',
     target: 3,
     unit: 'km',
@@ -182,8 +182,8 @@ export const DAILY_QUESTS_POOL: QuestDefinition[] = [
     id: 'daily_workout',
     cycle: 'daily',
     pillar: 'workout',
-    title: 'Corpo em Movimento: Treino do Dia',
-    description: 'Realize 1 treino físico hoje (Cárdio e/ou Musculação).',
+    title: 'Treinamento Muscular (Diária)',
+    description: 'Realize 1 treino muscular hoje.',
     icon: '💪',
     target: 1,
     unit: 'treinos',
@@ -229,10 +229,10 @@ export const WEEKLY_QUESTS_POOL: QuestDefinition[] = [
     id: 'weekly_workout',
     cycle: 'weekly',
     pillar: 'workout',
-    title: 'Disciplina Física (Semanal)',
-    description: 'Realize 4 treinos físicos nesta semana.',
+    title: 'Treinamento Muscular (Semanal)',
+    description: 'Realize 3 treinos musculares nesta semana.',
     icon: '💪',
-    target: 4,
+    target: 3,
     unit: 'treinos',
     reward: { xp: 250, gold: 180, guaranteedEggOrPotion: true },
   },
@@ -276,10 +276,10 @@ export const MONTHLY_QUESTS_POOL: QuestDefinition[] = [
     id: 'monthly_workout',
     cycle: 'monthly',
     pillar: 'workout',
-    title: 'Condicionamento Físico (Mensal)',
-    description: 'Realize 16 treinos físicos no mês.',
+    title: 'Treinamento Muscular (Mensal)',
+    description: 'Realize 12 treinos musculares no mês.',
     icon: '💪',
-    target: 16,
+    target: 12,
     unit: 'treinos',
     reward: { xp: 600, gold: 500, eggs: 1, potions: 1 },
   },
@@ -376,7 +376,7 @@ function computeTotalsForMonthKey(
     const keys = getEntryPeriodKeys(w.loggedAt);
     if (!keys || keys.monthKey !== monthKey) continue;
     totals.runKm += getCardioEquivalentKm(w);
-    totals.workoutsCount += (w.cardio ? 1 : 0) + (w.musculacao ? 1 : 0);
+    totals.workoutsCount += w.musculacao ? 1 : 0;
   }
   return totals;
 }
@@ -507,7 +507,7 @@ export function computePeriodTotals(
     const keys = getEntryPeriodKeys(w.loggedAt);
     if (!keys) continue;
     const km = getCardioEquivalentKm(w);
-    const count = (w.cardio ? 1 : 0) + (w.musculacao ? 1 : 0);
+    const count = w.musculacao ? 1 : 0;
 
     if (keys.dayKey === curDay) {
       daily.runKm += km;

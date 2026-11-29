@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, Dumbbell, Flame, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Check, Dumbbell, Flame, Plus, Trash2 } from 'lucide-react';
 import { PlayerStats, previewWorkoutReward } from '@/lib/game/formulas';
 import { Attributes } from '@/lib/game/items';
 import {
@@ -31,8 +31,6 @@ interface WorkoutLogCardProps {
   stats: PlayerStats;
   totalAttributes: Attributes;
   bossAttack: number;
-  todayHasCardio?: boolean;
-  todayHasMusculacao?: boolean;
   catchUpMult?: number;
   onAddWorkout: (entry: Omit<WorkoutEntry, 'id' | 'createdAt'>) => void;
   onDeleteWorkout: (id: string) => void;
@@ -45,8 +43,6 @@ export function WorkoutLogCard({
   stats,
   totalAttributes,
   bossAttack,
-  todayHasCardio = false,
-  todayHasMusculacao = false,
   catchUpMult = 1.0,
   onAddWorkout,
   onDeleteWorkout,
@@ -80,10 +76,6 @@ export function WorkoutLogCard({
       cardioKmEq > 0 &&
       (!selectedOpt.needsDuration || parsedDuration > 0));
 
-  const hasDualDailyBonus =
-    (activeTab === 'musculacao' && todayHasCardio && !todayHasMusculacao) ||
-    (activeTab === 'cardio' && todayHasMusculacao && !todayHasCardio);
-
   const preview = previewWorkoutReward(
     stats,
     activeTab === 'cardio',
@@ -92,7 +84,6 @@ export function WorkoutLogCard({
     bossAttack,
     undefined,
     cardioKmEq,
-    hasDualDailyBonus,
     catchUpMult
   );
   const catchUpBonusPct = Math.round((Math.max(1, catchUpMult) - 1) * 100);
@@ -326,13 +317,6 @@ export function WorkoutLogCard({
               className="w-full bg-[#23202a] border border-[#3a3447] rounded px-3 py-2 text-sm text-[#f3f1f7] placeholder-[#6e677d] focus:outline-none focus:border-[#925cf3]"
             />
           </div>
-
-          {hasDualDailyBonus && (
-            <div className="bg-[#24cc8f]/15 border border-[#24cc8f]/40 rounded px-3 py-1.5 flex items-center gap-2 text-[11px] font-condensed font-bold text-[#24cc8f]">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              Bônus Treino Duplo do Dia ativo! (+25 XP base, +6 GP, +10 Dano)
-            </div>
-          )}
 
           {/* Prévia em Tempo Real */}
           <div className="bg-[#23202a] border border-[#342e40] rounded px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-condensed">

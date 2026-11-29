@@ -107,7 +107,7 @@ export function buildAchievementContext(
       workoutEntries.reduce((acc, w) => acc + getCardioEquivalentKm(w), 0) * 10
     ) / 10;
   const workoutsCount = workoutEntries.reduce(
-    (acc, w) => acc + (w.cardio ? 1 : 0) + (w.musculacao ? 1 : 0),
+    (acc, w) => acc + (w.musculacao ? 1 : 0),
     0
   );
   const comboDayKeys = new Set<string>();

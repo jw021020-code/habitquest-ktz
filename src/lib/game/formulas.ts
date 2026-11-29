@@ -292,7 +292,7 @@ export function previewStudyReward(
 
 /**
  * Prévia determinística para exibir em tempo real no card de Treino.
- * kmEq já vem convertido pela modalidade (Corrida 1x, Caminhada 0.5x, Bike 0.333x, HIIT 0.12/min).
+ * kmEq já vem convertido pela modalidade (Corrida/Caminhada por Pace, Bike por Velocidade ou HIIT).
  */
 export function previewWorkoutReward(
   stats: PlayerStats,
@@ -302,7 +302,6 @@ export function previewWorkoutReward(
   bossAttack = 12,
   bossMods?: BossCombatModifiers,
   kmEq = 0,
-  hasDualDailyBonus = false,
   catchUpMult = 1.0
 ): RewardPreview {
   if (!cardio && !musculacao) {
@@ -313,9 +312,9 @@ export function previewWorkoutReward(
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
   }
 
-  const baseXp = (musculacao ? 55 : 0) + (cardio ? 28 * safeKmEq : 0) + (hasDualDailyBonus ? 25 : 0);
-  const baseGold = (musculacao ? 8 : 0) + (cardio ? 4 * safeKmEq : 0) + (hasDualDailyBonus ? 6 : 0);
-  const baseDmg = (musculacao ? 14 : 0) + (cardio ? 8 * safeKmEq : 0) + (hasDualDailyBonus ? 10 : 0);
+  const baseXp = (musculacao ? 68 : 0) + (cardio ? 32 * safeKmEq : 0);
+  const baseGold = (musculacao ? 10 : 0) + (cardio ? 5 * safeKmEq : 0);
+  const baseDmg = (musculacao ? 17 : 0) + (cardio ? 9 * safeKmEq : 0);
   const effortScale =
     cardio && !musculacao ? Math.min(2.0, Math.max(0.2, safeKmEq / 3.0)) : 1.0;
 
@@ -457,17 +456,15 @@ export function calculateWorkoutReward(
   bossAttack = 12,
   bossMods?: BossCombatModifiers,
   kmEq = 0,
-  hasDualDailyBonus = false,
   catchUpMult = 1.0
 ) {
   const safeKmEq = cardio ? Math.min(15, Math.max(0, Number(kmEq) || 0)) : 0;
-  const baseXp = (musculacao ? 55 : 0) + (cardio ? 28 * safeKmEq : 0) + (hasDualDailyBonus ? 25 : 0);
-  const baseGold = (musculacao ? 8 : 0) + (cardio ? 4 * safeKmEq : 0) + (hasDualDailyBonus ? 6 : 0);
-  const baseDmg = (musculacao ? 14 : 0) + (cardio ? 8 * safeKmEq : 0) + (hasDualDailyBonus ? 10 : 0);
+  const baseXp = (musculacao ? 68 : 0) + (cardio ? 32 * safeKmEq : 0);
+  const baseGold = (musculacao ? 10 : 0) + (cardio ? 5 * safeKmEq : 0);
+  const baseDmg = (musculacao ? 17 : 0) + (cardio ? 9 * safeKmEq : 0);
   const baseMp =
     (musculacao ? 5 : 0) +
-    (cardio ? Math.min(10, Math.max(2, safeKmEq * 1.5)) : 0) +
-    (hasDualDailyBonus ? 2 : 0);
+    (cardio ? Math.min(10, Math.max(2, safeKmEq * 1.5)) : 0);
   const effortScale =
     cardio && !musculacao ? Math.min(2.0, Math.max(0.2, safeKmEq / 3.0)) : 1.0;
 

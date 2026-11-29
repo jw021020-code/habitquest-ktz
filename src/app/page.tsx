@@ -742,20 +742,10 @@ export default function HomePage() {
 
   const handleAddWorkout = (entry: Omit<WorkoutEntry, 'id' | 'createdAt'>) => {
     const now = new Date();
-    const todayKey = getDayKey(now);
     const nowLabel = now.toLocaleTimeString('pt-BR', {
       hour: '2-digit',
       minute: '2-digit',
     });
-
-    const todayEntries = workoutEntries.filter(
-      (w) => w.loggedAt && getDayKey(new Date(w.loggedAt)) === todayKey
-    );
-    const alreadyCardioToday = todayEntries.some((w) => w.cardio);
-    const alreadyMuscToday = todayEntries.some((w) => w.musculacao);
-    const hasDualDailyBonus =
-      (entry.musculacao && !entry.cardio && alreadyCardioToday && !alreadyMuscToday) ||
-      (entry.cardio && !entry.musculacao && alreadyMuscToday && !alreadyCardioToday);
 
     const newEntry: WorkoutEntry = {
       ...entry,
@@ -771,8 +761,7 @@ export default function HomePage() {
       ? `Musculação${entry.muscleGroup ? ` (${entry.muscleGroup})` : ''}`
       : '';
     const label = [cardioLabel, muscLabel].filter(Boolean).join(' + ');
-    const comboTag = hasDualDailyBonus ? ' [Combo Diário!]' : '';
-    pushActionLog(`💪 ${heroName} registrou Treino: ${label}${comboTag}.`);
+    pushActionLog(`💪 ${heroName} registrou Treino: ${label}.`);
 
     const res = calculateWorkoutReward(
       stats,
@@ -782,7 +771,6 @@ export default function HomePage() {
       activeBossAttack,
       bossMods,
       kmEq,
-      hasDualDailyBonus,
       catchUpInfo.multiplier
     );
     processDropAndToast(res, `Treino: ${label}`);
@@ -1905,19 +1893,6 @@ export default function HomePage() {
     [metrics.quests, nowTs, studyEntries, workoutEntries]
   );
 
-  const { todayHasCardio, todayHasMusculacao } = useMemo(() => {
-    if (nowTs === null) return { todayHasCardio: false, todayHasMusculacao: false };
-    const todayKey = getDayKey(new Date(nowTs));
-    let hasC = false;
-    let hasM = false;
-    for (const w of workoutEntries) {
-      if (!w.loggedAt || getDayKey(new Date(w.loggedAt)) !== todayKey) continue;
-      if (w.cardio) hasC = true;
-      if (w.musculacao) hasM = true;
-    }
-    return { todayHasCardio: hasC, todayHasMusculacao: hasM };
-  }, [workoutEntries, nowTs]);
-
   useEffect(() => {
     if (!questsState) return;
     const m = metrics.quests;
@@ -2506,8 +2481,6 @@ export default function HomePage() {
                 stats={stats}
                 totalAttributes={totalAttributes}
                 bossAttack={activeBossAttack}
-                todayHasCardio={todayHasCardio}
-                todayHasMusculacao={todayHasMusculacao}
                 catchUpMult={catchUpInfo.multiplier}
                 onAddWorkout={handleAddWorkout}
                 onDeleteWorkout={handleDeleteWorkout}
