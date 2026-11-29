@@ -45,6 +45,7 @@ import { CLASS_INFO } from '@/lib/game/skills';
 import { RemoteProfile } from '@/lib/supabase/data';
 import { formatCardioEntryBadge, getCardioEquivalentKm } from '@/lib/game/cardio';
 import { CharacterAvatar } from './CharacterAvatar';
+import { getStudyDisplayTitle } from './StudyLogCard';
 
 interface MemberProfileModalProps {
   member: RemoteProfile | null;
@@ -538,7 +539,7 @@ export function MemberProfileModal({
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-condensed font-bold text-white truncate">
-                              {s.subject}
+                              {getStudyDisplayTitle(s)}
                             </span>
                             <span className="text-[10px] text-[#8a8299] shrink-0">
                               {s.createdAt}

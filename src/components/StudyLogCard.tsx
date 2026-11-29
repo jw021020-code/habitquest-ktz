@@ -27,6 +27,17 @@ export interface StudyEntry {
   loggedAt?: string;
 }
 
+export function getStudyDisplayTitle(
+  entry: Pick<StudyEntry, 'subject' | 'didQuestions' | 'minutes' | 'questionsDone'>
+): string {
+  const trimmed = entry.subject?.trim();
+  if (trimmed) return trimmed;
+  if (entry.didQuestions && entry.questionsDone > 0 && entry.minutes <= 0) {
+    return 'Bateria de Questões';
+  }
+  return 'Estudo Teórico';
+}
+
 interface StudyLogCardProps {
   entries: StudyEntry[];
   stats: PlayerStats;
@@ -65,9 +76,7 @@ export function StudyLogCard({
   const didQuestions = activeTab === 'questions' && parsedQuestions > 0;
 
   const canSubmit =
-    activeTab === 'theory'
-      ? parsedMinutes > 0 && subject.trim().length > 0
-      : parsedQuestions > 0 && subject.trim().length > 0;
+    activeTab === 'theory' ? parsedMinutes > 0 : parsedQuestions > 0;
 
   const preview = previewStudyReward(
     stats,
@@ -95,7 +104,7 @@ export function StudyLogCard({
   };
 
   const filteredEntries = entries.filter((e) =>
-    e.subject.toLowerCase().includes(searchQuery.trim().toLowerCase())
+    getStudyDisplayTitle(e).toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
 
   const totalMinutes = entries.reduce((acc, cur) => acc + cur.minutes, 0);
@@ -158,11 +167,10 @@ export function StudyLogCard({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-condensed font-bold text-[#cfc8dc] mb-1">
-                    Matéria*
+                    Matéria <span className="text-[#8a8299] font-normal">(opcional)</span>
                   </label>
                   <input
                     type="text"
-                    required
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Ex.: Português, Matemática, Direito..."
@@ -210,11 +218,10 @@ export function StudyLogCard({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-condensed font-bold text-[#cfc8dc] mb-1">
-                    Matéria*
+                    Matéria <span className="text-[#8a8299] font-normal">(opcional)</span>
                   </label>
                   <input
                     type="text"
-                    required
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Ex.: Direito Constitucional, Física..."
@@ -327,7 +334,13 @@ export function StudyLogCard({
 
                   <div className="flex-1 px-3 py-2.5 min-w-0 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-white truncate">{entry.subject}</p>
+                      <p
+                        className={`text-sm font-medium truncate ${
+                          entry.subject.trim() ? 'text-white' : 'text-[#cfc8dc]'
+                        }`}
+                      >
+                        {getStudyDisplayTitle(entry)}
+                      </p>
                       <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px]">
                         {entry.minutes > 0 && (
                           <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#1a181d] text-[#ffbe5d] font-condensed font-bold">

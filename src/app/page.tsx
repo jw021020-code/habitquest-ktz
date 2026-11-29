@@ -133,7 +133,7 @@ import { PartyChatMessage, PartyPanel } from '@/components/PartyPanel';
 import { QuestsPanel, QuestsSummaryStrip } from '@/components/QuestsPanel';
 import { SkillsBar } from '@/components/SkillsBar';
 import { StatsModal } from '@/components/StatsModal';
-import { StudyEntry, StudyLogCard } from '@/components/StudyLogCard';
+import { getStudyDisplayTitle, StudyEntry, StudyLogCard } from '@/components/StudyLogCard';
 import { WelcomeSeasonModal } from '@/components/WelcomeSeasonModal';
 import { WorkoutEntry, WorkoutLogCard } from '@/components/WorkoutLogCard';
 
@@ -722,7 +722,10 @@ export default function HomePage() {
     const parts: string[] = [];
     if (entry.minutes > 0) parts.push(`${entry.minutes} min`);
     if (entry.didQuestions && entry.questionsDone > 0) parts.push(`${entry.questionsDone} questões`);
-    pushActionLog(`${heroName} registrou Estudo: ${entry.subject} (${parts.join(', ')}).`);
+    const studyLabel = getStudyDisplayTitle(entry);
+    const hasCustomSubject = entry.subject.trim().length > 0;
+    const actionLabel = hasCustomSubject ? `Estudo: ${studyLabel}` : studyLabel;
+    pushActionLog(`${heroName} registrou ${actionLabel} (${parts.join(', ')}).`);
 
     const res = calculateStudyReward(
       stats,
@@ -735,7 +738,7 @@ export default function HomePage() {
       catchUpInfo.multiplier,
       deckBonuses
     );
-    processDropAndToast(res, `Estudo: ${entry.subject}`);
+    processDropAndToast(res, actionLabel);
 
     const studyEnergy = computeStudyRouletteEnergy(
       entry.minutes,
