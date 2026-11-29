@@ -203,10 +203,10 @@ export function QuestsPanel({
   const monthlyCompletedCount = monthlyQuests.filter((q) => q.completed).length;
   const currentChestTier =
     monthlyCompletedCount >= 1
-      ? (Math.min(5, monthlyCompletedCount) as MonthlyChestTier)
+      ? (Math.min(4, monthlyCompletedCount) as MonthlyChestTier)
       : null;
   const currentChestSpec = currentChestTier ? MONTHLY_CHEST_TIERS[currentChestTier] : null;
-  const allMonthlyDone = monthlyQuests.length === 5 && monthlyCompletedCount === 5;
+  const allMonthlyDone = monthlyQuests.length === 4 && monthlyCompletedCount === 4;
   const canClaimBonus = allMonthlyDone && !monthlyBonusClaimed;
   const pendingSpec = pendingMonthlyChest ? MONTHLY_CHEST_TIERS[pendingMonthlyChest.tier] : null;
 
@@ -244,9 +244,9 @@ export function QuestsPanel({
         <div className="px-4 py-2.5 bg-[#1a181d] border-b border-[#342e40] flex flex-wrap gap-2">
           {[
             { id: 'all' as const, label: 'Todas' },
-            { id: 'daily' as const, label: 'Diária (1/5)' },
-            { id: 'weekly' as const, label: 'Semanais (2/5)' },
-            { id: 'monthly' as const, label: 'Mensais (5/5)' },
+            { id: 'daily' as const, label: 'Diária (1/4)' },
+            { id: 'weekly' as const, label: 'Semanais (2/4)' },
+            { id: 'monthly' as const, label: 'Mensais (4/4)' },
           ].map((btn) => (
             <button
               key={btn.id}
@@ -275,7 +275,7 @@ export function QuestsPanel({
                 {pendingSpec.name} de {pendingMonthlyChest.monthKey} pronto para abrir!
               </h3>
               <p className="text-xs text-[#cfc8dc]">
-                Você fechou {pendingMonthlyChest.tier}/5 metas no mês anterior: +{getQuestXpForLevel(pendingSpec.xp, level)} XP, +{pendingSpec.gold} GP e {pendingSpec.equipDesc}.
+                Você fechou {pendingMonthlyChest.tier}/4 metas no mês anterior: +{getQuestXpForLevel(pendingSpec.xp, level)} XP, +{pendingSpec.gold} GP e {pendingSpec.equipDesc}.
               </p>
             </div>
           </div>
@@ -433,15 +433,15 @@ export function QuestsPanel({
               ) : (
                 <span className="px-3 py-1.5 rounded bg-[#23202a] border border-[#3a3447] text-xs font-condensed font-bold text-[#a8a1b5]">
                   {monthlyCompletedCount === 0
-                    ? 'Falta 1 meta p/ Comum'
-                    : 'Evoluindo · Abre ao fechar 5/5 ou fim do mês'}
+                    ? 'Falta 1 meta p/ Incomum'
+                    : 'Evoluindo · Abre ao fechar 4/4 ou fim do mês'}
                 </span>
               )}
             </div>
 
-            {/* Trilha de 5 Graus do Baú */}
-            <div className="grid grid-cols-5 gap-1.5 pt-1">
-              {([1, 2, 3, 4, 5] as MonthlyChestTier[]).map((t) => {
+            {/* Trilha de 4 Graus do Baú */}
+            <div className="grid grid-cols-4 gap-1.5 pt-1">
+              {([1, 2, 3, 4] as MonthlyChestTier[]).map((t) => {
                 const spec = MONTHLY_CHEST_TIERS[t];
                 const reached = monthlyCompletedCount >= t;
                 return (
@@ -454,7 +454,7 @@ export function QuestsPanel({
                     }`}
                   >
                     <div className={`text-[10px] font-condensed font-bold uppercase ${reached ? spec.textClass : 'text-[#8a8299]'}`}>
-                      {t}/5 {spec.rarityLabel}
+                      {t}/4 {spec.rarityLabel}
                     </div>
                   </div>
                 );

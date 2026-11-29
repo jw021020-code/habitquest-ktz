@@ -255,7 +255,7 @@ function computeBasePreview(
 
 /**
  * Prévia determinística para exibir em tempo real no card de Estudo.
- * Linearidade pura: minutos=0 é permitido quando houver questões ou redação.
+ * Linearidade pura: minutos=0 é permitido quando houver questões.
  */
 export function previewStudyReward(
   stats: PlayerStats,
@@ -265,14 +265,11 @@ export function previewStudyReward(
   attrs: Attributes = ZERO_ATTRS,
   bossAttack = 12,
   bossMods?: BossCombatModifiers,
-  didEssay = false,
-  essaysDone = 0,
   catchUpMult = 1.0
 ): RewardPreview {
   const safeMinutes = Math.max(0, minutes || 0);
   const safeQuestions = didQuestions ? Math.max(0, questionsDone || 0) : 0;
-  const safeEssays = didEssay ? Math.max(0, essaysDone || 0) : 0;
-  const totalFactor = safeMinutes / 30 + safeQuestions * 0.08 + safeEssays * 2.0;
+  const totalFactor = safeMinutes / 30 + safeQuestions * 0.08;
 
   if (totalFactor <= 0) {
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
@@ -430,14 +427,11 @@ export function calculateStudyReward(
   attrs: Attributes = ZERO_ATTRS,
   bossAttack = 12,
   bossMods?: BossCombatModifiers,
-  didEssay = false,
-  essaysDone = 0,
   catchUpMult = 1.0
 ) {
   const safeMinutes = Math.max(0, minutes || 0);
   const safeQuestions = didQuestions ? Math.max(0, questionsDone || 0) : 0;
-  const safeEssays = didEssay ? Math.max(0, essaysDone || 0) : 0;
-  const totalFactor = safeMinutes / 30 + safeQuestions * 0.08 + safeEssays * 2.0;
+  const totalFactor = safeMinutes / 30 + safeQuestions * 0.08;
   const effortScale = Math.min(2.0, Math.max(0.15, totalFactor / 2.0));
 
   return applyProgressReward(

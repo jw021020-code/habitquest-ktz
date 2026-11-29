@@ -362,10 +362,6 @@ export function RoulettePanel({ roulette = DEFAULT_ROULETTE_STATE, onSpin }: Rou
               <strong className="text-[#24cc8f]">1,2 Energia / questão</strong>
             </div>
             <div className="flex items-center justify-between bg-[#1a181d] border border-[#342e40] rounded px-3 py-2">
-              <span>✍️ Redação</span>
-              <strong className="text-[#24cc8f]">30 Energia / redação</strong>
-            </div>
-            <div className="flex items-center justify-between bg-[#1a181d] border border-[#342e40] rounded px-3 py-2">
               <span>🏋️ Musculação</span>
               <strong className="text-[#24cc8f]">35 Energia / treino</strong>
             </div>

@@ -37,7 +37,7 @@ interface StudyLogCardProps {
   onDeleteStudy: (id: string) => void;
 }
 
-type StudyTab = 'theory' | 'questions' | 'essay';
+type StudyTab = 'theory' | 'questions';
 
 const TIME_PRESETS = [15, 30, 45, 60, 90, 120];
 const QUESTION_PRESETS = [10, 20, 30, 50, 100];
@@ -55,25 +55,19 @@ export function StudyLogCard({
   const [subject, setSubject] = useState('');
   const [minutesInput, setMinutesInput] = useState<string>('30');
   const [questionsInput, setQuestionsInput] = useState<string>('20');
-  const [essayNotes, setEssayNotes] = useState('');
-  const [essaysInput, setEssaysInput] = useState<string>('1');
   const [searchQuery, setSearchQuery] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const parsedMinutes = activeTab === 'theory' ? Math.max(0, parseInt(minutesInput, 10) || 0) : 0;
   const parsedQuestions =
     activeTab === 'questions' ? Math.max(0, parseInt(questionsInput, 10) || 0) : 0;
-  const parsedEssays = activeTab === 'essay' ? Math.max(0, parseInt(essaysInput, 10) || 0) : 0;
 
   const didQuestions = activeTab === 'questions' && parsedQuestions > 0;
-  const didEssay = activeTab === 'essay' && parsedEssays > 0;
 
   const canSubmit =
     activeTab === 'theory'
       ? parsedMinutes > 0 && subject.trim().length > 0
-      : activeTab === 'questions'
-        ? parsedQuestions > 0 && subject.trim().length > 0
-        : parsedEssays > 0;
+      : parsedQuestions > 0 && subject.trim().length > 0;
 
   const preview = previewStudyReward(
     stats,
@@ -83,8 +77,6 @@ export function StudyLogCard({
     totalAttributes,
     bossAttack,
     undefined,
-    didEssay,
-    parsedEssays,
     catchUpMult
   );
   const catchUpBonusPct = Math.round((Math.max(1, catchUpMult) - 1) * 100);
@@ -93,26 +85,13 @@ export function StudyLogCard({
     e.preventDefault();
     if (!canSubmit) return;
 
-    const cleanSubject =
-      activeTab === 'essay'
-        ? essayNotes.trim() || 'Redação'
-        : subject.trim();
-
     onAddStudy({
-      subject: cleanSubject,
+      subject: subject.trim(),
       minutes: parsedMinutes,
       didQuestions,
       questionsDone: parsedQuestions,
-      didEssay,
-      essaysDone: parsedEssays,
     });
-
-    if (activeTab === 'essay') {
-      setEssayNotes('');
-      setEssaysInput('1');
-    } else {
-      setSubject('');
-    }
+    setSubject('');
   };
 
   const filteredEntries = entries.filter((e) =>
@@ -121,7 +100,6 @@ export function StudyLogCard({
 
   const totalMinutes = entries.reduce((acc, cur) => acc + cur.minutes, 0);
   const totalQuestions = entries.reduce((acc, cur) => acc + (cur.questionsDone || 0), 0);
-  const totalEssays = entries.reduce((acc, cur) => acc + (cur.essaysDone || 0), 0);
 
   return (
     <section className="flex flex-col bg-[#23202a] border border-[#342e40] rounded-md overflow-hidden shadow-lg">
@@ -144,20 +122,14 @@ export function StudyLogCard({
           <span className="bg-[#1a181d] border border-[#3a3447] px-2 py-0.5 rounded text-[#24cc8f] font-bold">
             {totalQuestions} questões
           </span>
-          {totalEssays > 0 && (
-            <span className="bg-[#1a181d] border border-[#3a3447] px-2 py-0.5 rounded text-[#d6c7ff] font-bold">
-              {totalEssays} {totalEssays === 1 ? 'redação' : 'redações'}
-            </span>
-          )}
         </div>
       </div>
 
-      {/* Sub-abas Dedicadas: Teoria | Questões | Redação */}
+      {/* Sub-abas Dedicadas: Teoria | Questões */}
       <div className="bg-[#1f1c26] border-b border-[#342e40] px-3.5 pt-2.5 flex items-center gap-1.5">
         {[
           { id: 'theory' as StudyTab, label: 'Teoria', icon: <BookOpen className="w-3.5 h-3.5" /> },
           { id: 'questions' as StudyTab, label: 'Questões', icon: <HelpCircle className="w-3.5 h-3.5" /> },
-          { id: 'essay' as StudyTab, label: 'Redação', icon: <FileText className="w-3.5 h-3.5" /> },
         ].map((t) => (
           <button
             key={t.id}
@@ -285,37 +257,6 @@ export function StudyLogCard({
             </>
           )}
 
-          {activeTab === 'essay' && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-condensed font-bold text-[#cfc8dc] mb-1">
-                  Tema / Observação pessoal
-                </label>
-                <input
-                  type="text"
-                  value={essayNotes}
-                  onChange={(e) => setEssayNotes(e.target.value)}
-                  placeholder="Ex.: Tema de atualidades, nota 920..."
-                  className="w-full bg-[#23202a] border border-[#3a3447] rounded px-3 py-2 text-sm text-[#f3f1f7] placeholder-[#6e677d] focus:outline-none focus:border-[#925cf3]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-condensed font-bold text-[#cfc8dc] mb-1">
-                  Redações*
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={essaysInput}
-                  onChange={(e) => setEssaysInput(e.target.value.replace(/[^0-9]/g, ''))}
-                  placeholder="1"
-                  className="w-full bg-[#23202a] border border-[#3a3447] rounded px-3 py-2 text-sm text-[#d6c7ff] font-bold focus:outline-none focus:border-[#925cf3]"
-                />
-              </div>
-            </div>
-          )}
-
           {/* Prévia em Tempo Real de Recompensa e Contra-Ataque */}
           <div className="bg-[#23202a] border border-[#342e40] rounded px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-condensed">
             <span className="text-[#a8a1b5]">
@@ -346,9 +287,7 @@ export function StudyLogCard({
             <Plus className="w-4 h-4" />
             {activeTab === 'theory'
               ? 'Registrar Teoria & Atacar Boss'
-              : activeTab === 'questions'
-                ? 'Registrar Questões & Atacar Boss'
-                : 'Registrar Redação & Atacar Boss'}
+              : 'Registrar Questões & Atacar Boss'}
           </button>
         </form>
 

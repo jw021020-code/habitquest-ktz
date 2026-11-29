@@ -9,6 +9,7 @@ import {
   CardioType,
   formatCardioEntryBadge,
   getCardioEquivalentKm,
+  getCardioIntensityInfo,
   getCardioOption,
 } from '@/lib/game/cardio';
 
@@ -53,24 +54,31 @@ export function WorkoutLogCard({
   const [activeTab, setActiveTab] = useState<WorkoutTab>('musculacao');
   const [cardioType, setCardioType] = useState<CardioType>('running');
   const [valueInput, setValueInput] = useState('');
+  const [durationInput, setDurationInput] = useState('');
   const [muscleGroup, setMuscleGroup] = useState('');
   const [notes, setNotes] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const selectedOpt = getCardioOption(cardioType);
   const parsedRaw = Math.max(0, parseFloat(valueInput.replace(',', '.')) || 0);
+  const parsedDuration = Math.max(0, parseFloat(durationInput.replace(',', '.')) || 0);
 
-  const cardioKmEq =
+  const cardioInfo =
     activeTab === 'cardio'
-      ? getCardioEquivalentKm({
+      ? getCardioIntensityInfo({
           cardio: true,
           cardioType,
           km: selectedOpt.unit === 'km' ? parsedRaw : undefined,
-          durationMinutes: selectedOpt.unit === 'min' ? parsedRaw : undefined,
+          durationMinutes: selectedOpt.needsDuration ? parsedDuration : parsedRaw,
         })
-      : 0;
+      : { multiplier: 0, kmEq: 0, metricLabel: '', intensityLabel: '' };
+  const cardioKmEq = cardioInfo.kmEq;
 
-  const canSubmit = activeTab === 'musculacao' || (activeTab === 'cardio' && cardioKmEq > 0);
+  const canSubmit =
+    activeTab === 'musculacao' ||
+    (activeTab === 'cardio' &&
+      cardioKmEq > 0 &&
+      (!selectedOpt.needsDuration || parsedDuration > 0));
 
   const hasDualDailyBonus =
     (activeTab === 'musculacao' && todayHasCardio && !todayHasMusculacao) ||
@@ -108,11 +116,15 @@ export function WorkoutLogCard({
         musculacao: false,
         cardioType,
         km: selectedOpt.unit === 'km' ? Math.min(selectedOpt.maxRaw, parsedRaw) : undefined,
-        durationMinutes:
-          selectedOpt.unit === 'min' ? Math.min(selectedOpt.maxRaw, Math.round(parsedRaw)) : undefined,
+        durationMinutes: selectedOpt.needsDuration
+          ? Math.max(1, Math.round(parsedDuration))
+          : selectedOpt.unit === 'min'
+            ? Math.min(selectedOpt.maxRaw, Math.round(parsedRaw))
+            : undefined,
         notes: notes.trim() || undefined,
       });
       setValueInput('');
+      setDurationInput('');
       setNotes('');
     }
   };
@@ -200,7 +212,7 @@ export function WorkoutLogCard({
                 <label className="block text-xs font-condensed font-bold text-[#cfc8dc] mb-1.5">
                   Modalidade de Cárdio*
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {CARDIO_OPTIONS.map((opt) => {
                     const selected = cardioType === opt.id;
                     return (
@@ -210,6 +222,7 @@ export function WorkoutLogCard({
                         onClick={() => {
                           setCardioType(opt.id);
                           setValueInput('');
+                          setDurationInput('');
                         }}
                         className={`px-2.5 py-2 rounded border text-left transition cursor-pointer ${
                           selected
@@ -222,7 +235,11 @@ export function WorkoutLogCard({
                           <span className="truncate">{opt.label}</span>
                         </div>
                         <div className="text-[10px] text-[#8a8299] mt-0.5 truncate">
-                          {opt.unit === 'min' ? 'Em min' : `${opt.factor === 1 ? '1,0x' : opt.factor === 0.5 ? '0,5x' : '0,33x'} km eq.`}
+                          {opt.id === 'running'
+                            ? 'Por Pace (min/km)'
+                            : opt.id === 'cycling'
+                              ? 'Por Velocidade (km/h)'
+                              : 'Em minutos'}
                         </div>
                       </button>
                     );
@@ -233,7 +250,9 @@ export function WorkoutLogCard({
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <label className="text-xs font-condensed font-bold text-[#ffbe5d]">
-                    {selectedOpt.unit === 'min' ? 'Duração (minutos)*' : 'Distância percorrida (km)*'}
+                    {selectedOpt.needsDuration
+                      ? 'Distância (km) & Tempo (min)*'
+                      : 'Duração (minutos)*'}
                   </label>
                   <span className="text-[11px] text-[#a8a1b5]">
                     Equivalente:{' '}
@@ -242,15 +261,50 @@ export function WorkoutLogCard({
                     </strong>
                   </span>
                 </div>
-                <input
-                  type="number"
-                  min="0"
-                  step={selectedOpt.unit === 'min' ? '1' : '0.1'}
-                  value={valueInput}
-                  onChange={(e) => setValueInput(e.target.value)}
-                  placeholder={selectedOpt.placeholder}
-                  className="w-full bg-[#23202a] border border-[#ffbe5d]/40 rounded px-3 py-2 text-sm text-[#f3f1f7] placeholder-[#6e677d] focus:outline-none focus:border-[#ffbe5d]"
-                />
+
+                {selectedOpt.needsDuration ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      value={valueInput}
+                      onChange={(e) => setValueInput(e.target.value)}
+                      placeholder={`${selectedOpt.placeholder} km`}
+                      className="w-full bg-[#23202a] border border-[#ffbe5d]/40 rounded px-3 py-2 text-sm text-[#f3f1f7] placeholder-[#6e677d] focus:outline-none focus:border-[#ffbe5d]"
+                    />
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={durationInput}
+                      onChange={(e) => setDurationInput(e.target.value)}
+                      placeholder={`${selectedOpt.durationPlaceholder ?? 'Ex.: 27'} min`}
+                      className="w-full bg-[#23202a] border border-[#ffbe5d]/40 rounded px-3 py-2 text-sm text-[#f3f1f7] placeholder-[#6e677d] focus:outline-none focus:border-[#ffbe5d]"
+                    />
+                  </div>
+                ) : (
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={valueInput}
+                    onChange={(e) => setValueInput(e.target.value)}
+                    placeholder={selectedOpt.placeholder}
+                    className="w-full bg-[#23202a] border border-[#ffbe5d]/40 rounded px-3 py-2 text-sm text-[#f3f1f7] placeholder-[#6e677d] focus:outline-none focus:border-[#ffbe5d]"
+                  />
+                )}
+
+                {selectedOpt.needsDuration && parsedRaw > 0 && parsedDuration > 0 && (
+                  <div className="mt-1.5 inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#23202a] border border-[#24cc8f]/40 text-[11px] font-condensed font-bold text-[#24cc8f]">
+                    <span>{cardioInfo.intensityLabel}</span>
+                    <span>· {cardioInfo.metricLabel}</span>
+                    <span className="text-[#ffbe5d]">
+                      ({cardioInfo.multiplier.toFixed(2).replace('.', ',')}x)
+                    </span>
+                  </div>
+                )}
+
                 <p className="text-[11px] text-[#8a8299] mt-1">{selectedOpt.hint}</p>
               </div>
             </>

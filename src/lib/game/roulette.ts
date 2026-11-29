@@ -195,14 +195,11 @@ export function isRouletteUnlocked(now: Date = new Date()): boolean {
 export function computeStudyRouletteEnergy(
   minutes: number,
   didQuestions: boolean,
-  questionsDone: number,
-  didEssay: boolean,
-  essaysDone: number
+  questionsDone: number
 ): number {
   const m = Math.max(0, minutes || 0) * 0.5;
   const q = didQuestions ? Math.max(0, questionsDone || 0) * 1.2 : 0;
-  const e = didEssay ? Math.max(0, essaysDone || 0) * 30 : 0;
-  return Math.round((m + q + e) * 10) / 10;
+  return Math.round((m + q) * 10) / 10;
 }
 
 export function computeWorkoutRouletteEnergy(

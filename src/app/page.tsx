@@ -702,9 +702,6 @@ export default function HomePage() {
     const parts: string[] = [];
     if (entry.minutes > 0) parts.push(`${entry.minutes} min`);
     if (entry.didQuestions && entry.questionsDone > 0) parts.push(`${entry.questionsDone} questões`);
-    if (entry.didEssay && (entry.essaysDone ?? 0) > 0) {
-      parts.push(`${entry.essaysDone} ${(entry.essaysDone ?? 0) === 1 ? 'redação' : 'redações'}`);
-    }
     pushActionLog(`${heroName} registrou Estudo: ${entry.subject} (${parts.join(', ')}).`);
 
     const res = calculateStudyReward(
@@ -715,8 +712,6 @@ export default function HomePage() {
       totalAttributes,
       activeBossAttack,
       bossMods,
-      Boolean(entry.didEssay),
-      entry.essaysDone ?? 0,
       catchUpInfo.multiplier
     );
     processDropAndToast(res, `Estudo: ${entry.subject}`);
@@ -724,9 +719,7 @@ export default function HomePage() {
     const studyEnergy = computeStudyRouletteEnergy(
       entry.minutes,
       entry.didQuestions,
-      entry.questionsDone,
-      Boolean(entry.didEssay),
-      entry.essaysDone ?? 0
+      entry.questionsDone
     );
     if (studyEnergy > 0 && isRouletteUnlocked(now)) {
       setMetrics((m) => {
@@ -1943,9 +1936,9 @@ export default function HomePage() {
       nowTs !== null
         ? computePeriodTotals(studyEntries, workoutEntries, new Date(nowTs))
         : {
-            daily: { studyMinutes: 0, questionsDone: 0, essaysDone: 0, runKm: 0, workoutsCount: 0 },
-            weekly: { studyMinutes: 0, questionsDone: 0, essaysDone: 0, runKm: 0, workoutsCount: 0 },
-            monthly: { studyMinutes: 0, questionsDone: 0, essaysDone: 0, runKm: 0, workoutsCount: 0 },
+            daily: { studyMinutes: 0, questionsDone: 0, runKm: 0, workoutsCount: 0 },
+            weekly: { studyMinutes: 0, questionsDone: 0, runKm: 0, workoutsCount: 0 },
+            monthly: { studyMinutes: 0, questionsDone: 0, runKm: 0, workoutsCount: 0 },
           },
     [studyEntries, workoutEntries, nowTs]
   );
@@ -2272,13 +2265,13 @@ export default function HomePage() {
     if (equipDrop) parts.push(`🎁 ${equipDrop.label}`);
     const summary = parts.join(', ');
 
-    pushActionLog(`👑 ${heroName} abriu o ${spec.name} (${tier}/5 Metas Mensais): ${summary}!`);
+    pushActionLog(`👑 ${heroName} abriu o ${spec.name} (${tier}/4 Metas Mensais): ${summary}!`);
     showToast(`👑 ${spec.name}! ${summary}`);
   };
 
   const handleClaimMonthlyBonus = () => {
     if (!canClaimMonthlyBonus) return;
-    openMonthlyChest(5, false);
+    openMonthlyChest(4, false);
   };
 
   const handleClaimPendingChest = () => {

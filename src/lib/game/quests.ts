@@ -4,7 +4,7 @@ import { getCardioEquivalentKm } from './cardio';
 import { getQuestScale } from './formulas';
 
 export type QuestCycle = 'daily' | 'weekly' | 'monthly';
-export type QuestPillar = 'study_hours' | 'questions' | 'essay' | 'run_km' | 'workout';
+export type QuestPillar = 'study_hours' | 'questions' | 'run_km' | 'workout';
 
 export interface QuestReward {
   xp: number;
@@ -25,11 +25,11 @@ export interface QuestDefinition {
   /** Meta numérica na unidade da métrica (minutos para estudo, unid para questões/treinos, km para corrida) */
   target: number;
   /** Unidade de exibição */
-  unit: 'horas' | 'questões' | 'redações' | 'km' | 'treinos';
+  unit: 'horas' | 'questões' | 'km' | 'treinos';
   reward: QuestReward;
 }
 
-export type MonthlyChestTier = 1 | 2 | 3 | 4 | 5;
+export type MonthlyChestTier = 1 | 2 | 3 | 4;
 
 export interface PendingMonthlyChest {
   monthKey: string;
@@ -53,19 +53,6 @@ export interface MonthlyChestSpec {
 export const MONTHLY_CHEST_TIERS: Record<MonthlyChestTier, MonthlyChestSpec> = {
   1: {
     tier: 1,
-    name: 'Baú Comum',
-    rarityLabel: 'Comum',
-    xp: 150,
-    gold: 120,
-    eggs: 0,
-    potions: 0,
-    eggOrPotion: 1,
-    equipDesc: 'Equipamento Comum (75%) ou Incomum (25%)',
-    borderClass: 'border-slate-400/60',
-    textClass: 'text-slate-200',
-  },
-  2: {
-    tier: 2,
     name: 'Baú Incomum',
     rarityLabel: 'Incomum',
     xp: 250,
@@ -76,8 +63,8 @@ export const MONTHLY_CHEST_TIERS: Record<MonthlyChestTier, MonthlyChestSpec> = {
     borderClass: 'border-[#24cc8f]/70',
     textClass: 'text-[#24cc8f]',
   },
-  3: {
-    tier: 3,
+  2: {
+    tier: 2,
     name: 'Baú Raro',
     rarityLabel: 'Raro',
     xp: 400,
@@ -88,8 +75,8 @@ export const MONTHLY_CHEST_TIERS: Record<MonthlyChestTier, MonthlyChestSpec> = {
     borderClass: 'border-[#50b5e9]/80',
     textClass: 'text-[#50b5e9]',
   },
-  4: {
-    tier: 4,
+  3: {
+    tier: 3,
     name: 'Baú Épico',
     rarityLabel: 'Épico',
     xp: 520,
@@ -100,8 +87,8 @@ export const MONTHLY_CHEST_TIERS: Record<MonthlyChestTier, MonthlyChestSpec> = {
     borderClass: 'border-[#925cf3]',
     textClass: 'text-[#d6c7ff]',
   },
-  5: {
-    tier: 5,
+  4: {
+    tier: 4,
     name: 'Baú Lendário',
     rarityLabel: 'Lendário',
     xp: 650,
@@ -132,7 +119,6 @@ export interface QuestsState {
 export interface PeriodTotals {
   studyMinutes: number;
   questionsDone: number;
-  essaysDone: number;
   runKm: number;
   workoutsCount: number;
 }
@@ -203,17 +189,6 @@ export const DAILY_QUESTS_POOL: QuestDefinition[] = [
     unit: 'treinos',
     reward: { xp: 80, gold: 45, eggOrPotionChance: 0.25 },
   },
-  {
-    id: 'daily_essay',
-    cycle: 'daily',
-    pillar: 'essay',
-    title: 'Prática de Escrita: Redação do Dia',
-    description: 'Escreva e registre 1 redação hoje.',
-    icon: '📝',
-    target: 1,
-    unit: 'redações',
-    reward: { xp: 80, gold: 45, eggOrPotionChance: 0.25 },
-  },
 ];
 
 export const WEEKLY_QUESTS_POOL: QuestDefinition[] = [
@@ -261,17 +236,6 @@ export const WEEKLY_QUESTS_POOL: QuestDefinition[] = [
     unit: 'treinos',
     reward: { xp: 250, gold: 180, guaranteedEggOrPotion: true },
   },
-  {
-    id: 'weekly_essay',
-    cycle: 'weekly',
-    pillar: 'essay',
-    title: 'Oficina de Redação (Semanal)',
-    description: 'Escreva e registre 2 redações nesta semana.',
-    icon: '📝',
-    target: 2,
-    unit: 'redações',
-    reward: { xp: 250, gold: 180, guaranteedEggOrPotion: true },
-  },
 ];
 
 export const MONTHLY_QUESTS_POOL: QuestDefinition[] = [
@@ -317,17 +281,6 @@ export const MONTHLY_QUESTS_POOL: QuestDefinition[] = [
     icon: '💪',
     target: 16,
     unit: 'treinos',
-    reward: { xp: 600, gold: 500, eggs: 1, potions: 1 },
-  },
-  {
-    id: 'monthly_essay',
-    cycle: 'monthly',
-    pillar: 'essay',
-    title: 'Mestre da Redação (Mensal)',
-    description: 'Escreva e registre 8 redações no mês.',
-    icon: '📝',
-    target: 8,
-    unit: 'redações',
     reward: { xp: 600, gold: 500, eggs: 1, potions: 1 },
   },
 ];
@@ -410,7 +363,6 @@ function computeTotalsForMonthKey(
   const totals: PeriodTotals = {
     studyMinutes: 0,
     questionsDone: 0,
-    essaysDone: 0,
     runKm: 0,
     workoutsCount: 0,
   };
@@ -419,7 +371,6 @@ function computeTotalsForMonthKey(
     if (!keys || keys.monthKey !== monthKey) continue;
     totals.studyMinutes += Math.max(0, s.minutes || 0);
     totals.questionsDone += s.didQuestions ? Math.max(0, s.questionsDone || 0) : 0;
-    totals.essaysDone += s.didEssay ? Math.max(0, s.essaysDone || 0) : 0;
   }
   for (const w of workoutEntries) {
     const keys = getEntryPeriodKeys(w.loggedAt);
@@ -443,23 +394,31 @@ export function syncQuestsPeriod(
   const weekKey = getWeekKey(now);
   const monthKey = getMonthKey(now);
 
-  const dailyChanged = current.dailyKey !== dayKey || !current.dailyQuestIds?.length;
-  const weeklyChanged = current.weeklyKey !== weekKey || !current.weeklyQuestIds?.length;
+  const validDailyIds = (current.dailyQuestIds ?? []).filter((id) => Boolean(getQuestById(id)));
+  const validWeeklyIds = (current.weeklyQuestIds ?? []).filter((id) => Boolean(getQuestById(id)));
+
+  const dailyChanged = current.dailyKey !== dayKey || validDailyIds.length === 0;
+  const weeklyChanged = current.weeklyKey !== weekKey || validWeeklyIds.length < 2;
   const monthlyChanged = current.monthlyKey !== monthKey;
 
   if (!dailyChanged && !weeklyChanged && !monthlyChanged) {
     return current;
   }
 
-  let nextDailyQuestIds = current.dailyQuestIds;
-  let nextRecent = current.recentDailyQuestIds ?? [...(current.dailyQuestIds ?? [])];
+  let nextDailyQuestIds = validDailyIds;
+  let nextRecent = (current.recentDailyQuestIds ?? validDailyIds).filter((id) => Boolean(getQuestById(id)));
   if (dailyChanged) {
     const picked = pickDailyQuestNoRepeat(nextRecent);
     nextDailyQuestIds = [picked];
     nextRecent = [...nextRecent, picked].slice(-2);
   }
 
-  let nextPendingChest = current.pendingMonthlyChest ?? null;
+  let nextPendingChest = current.pendingMonthlyChest
+    ? {
+        ...current.pendingMonthlyChest,
+        tier: Math.min(4, Math.max(1, current.pendingMonthlyChest.tier)) as MonthlyChestTier,
+      }
+    : null;
   if (monthlyChanged && !current.monthlyBonusClaimed && current.monthlyKey) {
     const prevTotals = computeTotalsForMonthKey(current.monthlyKey, studyEntries, workoutEntries);
     const completedCount = MONTHLY_QUESTS_POOL.filter(
@@ -468,7 +427,7 @@ export function syncQuestsPeriod(
     if (completedCount >= 1) {
       nextPendingChest = {
         monthKey: current.monthlyKey,
-        tier: Math.min(5, completedCount) as MonthlyChestTier,
+        tier: Math.min(4, completedCount) as MonthlyChestTier,
       };
     }
   }
@@ -516,7 +475,6 @@ export function computePeriodTotals(
   const empty = (): PeriodTotals => ({
     studyMinutes: 0,
     questionsDone: 0,
-    essaysDone: 0,
     runKm: 0,
     workoutsCount: 0,
   });
@@ -530,22 +488,18 @@ export function computePeriodTotals(
     if (!keys) continue;
     const mins = Math.max(0, s.minutes || 0);
     const qs = s.didQuestions ? Math.max(0, s.questionsDone || 0) : 0;
-    const essays = s.didEssay ? Math.max(0, s.essaysDone || 0) : 0;
 
     if (keys.dayKey === curDay) {
       daily.studyMinutes += mins;
       daily.questionsDone += qs;
-      daily.essaysDone += essays;
     }
     if (keys.weekKey === curWeek) {
       weekly.studyMinutes += mins;
       weekly.questionsDone += qs;
-      weekly.essaysDone += essays;
     }
     if (keys.monthKey === curMonth) {
       monthly.studyMinutes += mins;
       monthly.questionsDone += qs;
-      monthly.essaysDone += essays;
     }
   }
 
@@ -591,8 +545,6 @@ function getRawValueForPillar(totals: PeriodTotals, pillar: QuestPillar): number
       return totals.studyMinutes;
     case 'questions':
       return totals.questionsDone;
-    case 'essay':
-      return totals.essaysDone;
     case 'run_km':
       return Math.round(totals.runKm * 100) / 100;
     case 'workout':

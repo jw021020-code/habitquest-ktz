@@ -5,52 +5,49 @@ export interface CardioOptionMeta {
   label: string;
   icon: string;
   unit: 'km' | 'min';
+  needsDuration: boolean;
   factor: number;
   maxRaw: number;
   placeholder: string;
+  durationPlaceholder?: string;
   hint: string;
 }
 
 export const CARDIO_OPTIONS: CardioOptionMeta[] = [
   {
     id: 'running',
-    label: 'Corrida',
+    label: 'Corrida / Caminhada',
     icon: '🏃',
     unit: 'km',
+    needsDuration: true,
     factor: 1.0,
     maxRaw: 15,
     placeholder: 'Ex.: 3.0',
-    hint: '1 km = 1,0 km eq. (máx. 15 km)',
-  },
-  {
-    id: 'walking',
-    label: 'Caminhada',
-    icon: '🚶',
-    unit: 'km',
-    factor: 0.5,
-    maxRaw: 25,
-    placeholder: 'Ex.: 6.0',
-    hint: '2 km = 1,0 km eq. (máx. 25 km)',
+    durationPlaceholder: 'Ex.: 27',
+    hint: 'Multiplicador contínuo pelo Pace (min/km): 12:00 = 0,50x · 9:00 = 0,75x · 6:00 = 1,05x · ≤4:00 = 1,35x',
   },
   {
     id: 'cycling',
     label: 'Bicicleta',
     icon: '🚴',
     unit: 'km',
+    needsDuration: true,
     factor: 1 / 3,
     maxRaw: 45,
     placeholder: 'Ex.: 9.0',
-    hint: '3 km = 1,0 km eq. (máx. 45 km)',
+    durationPlaceholder: 'Ex.: 30',
+    hint: 'Proporcional à velocidade (km/h): ≤12 km/h = 0,22x · 18 km/h = 0,33x · 24 km/h = 0,42x · ≥30 km/h = 0,50x',
   },
   {
     id: 'hiit',
     label: 'HIIT / Funcional',
     icon: '🔥',
     unit: 'min',
+    needsDuration: false,
     factor: 0.12,
     maxRaw: 60,
     placeholder: 'Ex.: 25',
-    hint: '25 min = 3,0 km eq. (máx. 60 min)',
+    hint: 'Intensidade alta fixa: 25 min = 3,0 km eq. (máx. 60 min)',
   },
 ];
 
@@ -59,7 +56,70 @@ const CARDIO_MAP = new Map<CardioType, CardioOptionMeta>(
 );
 
 export function getCardioOption(type?: CardioType): CardioOptionMeta {
+  if (type === 'walking') return CARDIO_OPTIONS[0];
   return CARDIO_MAP.get(type ?? 'running') ?? CARDIO_OPTIONS[0];
+}
+
+function interpolatePiecewise(x: number, points: [number, number][]): number {
+  if (x <= points[0][0]) return points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    const [x1, y1] = points[i];
+    if (x <= x1) {
+      const [x0, y0] = points[i - 1];
+      const t = (x - x0) / (x1 - x0);
+      return y0 + t * (y1 - y0);
+    }
+  }
+  return points[points.length - 1][1];
+}
+
+const PACE_POINTS: [number, number][] = [
+  [4.0, 1.35],
+  [5.0, 1.2],
+  [6.0, 1.05],
+  [7.5, 0.9],
+  [9.0, 0.75],
+  [12.0, 0.5],
+  [15.0, 0.45],
+];
+
+const CYCLING_SPEED_POINTS: [number, number][] = [
+  [12, 0.22],
+  [18, 0.33],
+  [24, 0.42],
+  [30, 0.5],
+];
+
+export function getRunningPaceMultiplier(paceMinPerKm: number): number {
+  return Math.round(interpolatePiecewise(paceMinPerKm, PACE_POINTS) * 1000) / 1000;
+}
+
+export function getCyclingSpeedMultiplier(speedKmh: number): number {
+  return Math.round(interpolatePiecewise(speedKmh, CYCLING_SPEED_POINTS) * 1000) / 1000;
+}
+
+export function formatPace(paceMinPerKm: number): string {
+  const totalSec = Math.max(1, Math.round(paceMinPerKm * 60));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins}:${String(secs).padStart(2, '0')} min/km`;
+}
+
+export function getRunningIntensityLabel(paceMinPerKm: number): string {
+  if (paceMinPerKm <= 4.25) return '⚡ Ritmo Elite';
+  if (paceMinPerKm <= 5.5) return '🔥 Corrida Forte';
+  if (paceMinPerKm <= 6.75) return '🏃 Corrida Padrão';
+  if (paceMinPerKm <= 8.25) return '🏃 Trote Moderado';
+  if (paceMinPerKm <= 10.5) return '🏃 Trote Leve';
+  if (paceMinPerKm <= 13.5) return '🚶 Caminhada Rápida';
+  return '🚶 Caminhada Leve';
+}
+
+export function getCyclingIntensityLabel(speedKmh: number): string {
+  if (speedKmh >= 27) return '🔥 Pedal Intenso';
+  if (speedKmh >= 21) return '🚴 Pedal Forte';
+  if (speedKmh >= 15) return '🚴 Pedal Moderado';
+  return '🚴 Passeio Leve';
 }
 
 export interface CardioLikeEntry {
@@ -69,32 +129,101 @@ export interface CardioLikeEntry {
   durationMinutes?: number;
 }
 
+export interface CardioIntensityInfo {
+  multiplier: number;
+  kmEq: number;
+  metricLabel: string;
+  intensityLabel: string;
+}
+
+export function getCardioIntensityInfo(entry: CardioLikeEntry): CardioIntensityInfo {
+  if (!entry.cardio) {
+    return { multiplier: 0, kmEq: 0, metricLabel: '', intensityLabel: '' };
+  }
+  const type = entry.cardioType ?? 'running';
+
+  if (type === 'hiit') {
+    const mins = Math.min(60, Math.max(0, Number(entry.durationMinutes) || 0));
+    const kmEq = Math.round(mins * 0.12 * 100) / 100;
+    return {
+      multiplier: 0.12,
+      kmEq,
+      metricLabel: `${mins} min`,
+      intensityLabel: '🔥 Alta Intensidade',
+    };
+  }
+
+  const km = Math.min(type === 'cycling' ? 45 : 15, Math.max(0, Number(entry.km) || 0));
+  const mins = Math.max(0, Number(entry.durationMinutes) || 0);
+
+  if (type === 'cycling') {
+    if (km > 0 && mins > 0) {
+      const speedKmh = km / (mins / 60);
+      const mult = getCyclingSpeedMultiplier(speedKmh);
+      return {
+        multiplier: mult,
+        kmEq: Math.round(km * mult * 100) / 100,
+        metricLabel: `${speedKmh.toFixed(1).replace('.', ',')} km/h`,
+        intensityLabel: getCyclingIntensityLabel(speedKmh),
+      };
+    }
+    const mult = 1 / 3;
+    return {
+      multiplier: mult,
+      kmEq: Math.round(km * mult * 100) / 100,
+      metricLabel: '',
+      intensityLabel: '🚴 Pedal Moderado',
+    };
+  }
+
+  // Corrida / Caminhada (inclui legado 'walking')
+  if (km > 0 && mins > 0) {
+    const pace = mins / km;
+    const mult = getRunningPaceMultiplier(pace);
+    return {
+      multiplier: mult,
+      kmEq: Math.round(km * mult * 100) / 100,
+      metricLabel: `Pace ${formatPace(pace)}`,
+      intensityLabel: getRunningIntensityLabel(pace),
+    };
+  }
+
+  const fallbackMult = type === 'walking' ? 0.5 : 1.0;
+  return {
+    multiplier: fallbackMult,
+    kmEq: Math.round(km * fallbackMult * 100) / 100,
+    metricLabel: '',
+    intensityLabel: type === 'walking' ? '🚶 Caminhada' : '🏃 Corrida',
+  };
+}
+
 /**
  * Converte qualquer modalidade de cárdio para KM Equivalente (km eq.),
- * mantendo compatibilidade retroativa com registros antigos (corrida 1:1).
+ * usando Pace (Corrida/Caminhada), Velocidade Média (Bicicleta) ou Duração (HIIT),
+ * mantendo compatibilidade retroativa com registros antigos sem tempo.
  */
 export function getCardioEquivalentKm(entry: CardioLikeEntry): number {
-  if (!entry.cardio) return 0;
-  const opt = getCardioOption(entry.cardioType);
-  const raw =
-    opt.unit === 'min'
-      ? Number(entry.durationMinutes) || 0
-      : Number(entry.km) || 0;
-  const safeRaw = Math.min(opt.maxRaw, Math.max(0, raw));
-  return Math.round(safeRaw * opt.factor * 100) / 100;
+  return getCardioIntensityInfo(entry).kmEq;
 }
 
 export function formatCardioEntryBadge(entry: CardioLikeEntry): string {
-  const opt = getCardioOption(entry.cardioType);
-  const eq = getCardioEquivalentKm(entry);
-  if (opt.unit === 'min') {
+  const info = getCardioIntensityInfo(entry);
+  const type = entry.cardioType ?? 'running';
+
+  if (type === 'hiit') {
     const mins = Math.max(0, Math.round(Number(entry.durationMinutes) || 0));
-    return mins > 0 ? `${opt.label} ${mins} min (${eq.toFixed(1).replace('.', ',')} km eq.)` : opt.label;
+    return mins > 0
+      ? `HIIT ${mins} min (${info.kmEq.toFixed(1).replace('.', ',')} km eq.)`
+      : 'HIIT / Funcional';
   }
+
   const km = Math.max(0, Number(entry.km) || 0);
-  if (km <= 0) return opt.label;
-  if (opt.id === 'running') {
-    return `${opt.label} (${km} km)`;
+  const mins = Math.max(0, Math.round(Number(entry.durationMinutes) || 0));
+  const baseLabel = type === 'cycling' ? 'Bicicleta' : type === 'walking' ? 'Caminhada' : 'Corrida';
+
+  if (km <= 0) return baseLabel;
+  if (mins > 0 && info.metricLabel) {
+    return `${baseLabel} ${km} km · ${mins} min (${info.metricLabel} · ${info.kmEq.toFixed(1).replace('.', ',')} km eq.)`;
   }
-  return `${opt.label} ${km} km (${eq.toFixed(1).replace('.', ',')} km eq.)`;
+  return `${baseLabel} ${km} km (${info.kmEq.toFixed(1).replace('.', ',')} km eq.)`;
 }

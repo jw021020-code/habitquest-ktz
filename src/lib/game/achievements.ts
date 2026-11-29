@@ -35,7 +35,7 @@ export interface HeroMetrics {
     monthlyBonusClaimed: boolean;
     totalQuestsCompleted: number;
     recentDailyQuestIds?: string[];
-    pendingMonthlyChest?: { monthKey: string; tier: 1 | 2 | 3 | 4 | 5 } | null;
+    pendingMonthlyChest?: { monthKey: string; tier: 1 | 2 | 3 | 4 } | null;
   };
   checkin?: CheckInState;
   seasonSeen?: string;
@@ -84,7 +84,6 @@ export interface AchievementCheckContext {
   metrics: HeroMetrics;
   studyMinutes: number;
   questionsDone: number;
-  essaysDone: number;
   runKm: number;
   workoutsCount: number;
   comboCount: number;
@@ -101,10 +100,6 @@ export function buildAchievementContext(
   const studyMinutes = studyEntries.reduce((acc, s) => acc + Math.max(0, s.minutes || 0), 0);
   const questionsDone = studyEntries.reduce(
     (acc, s) => acc + (s.didQuestions ? Math.max(0, s.questionsDone || 0) : 0),
-    0
-  );
-  const essaysDone = studyEntries.reduce(
-    (acc, s) => acc + (s.didEssay ? Math.max(0, s.essaysDone || 0) : 0),
     0
   );
   const runKm =
@@ -147,7 +142,6 @@ export function buildAchievementContext(
     metrics,
     studyMinutes,
     questionsDone,
-    essaysDone,
     runKm,
     workoutsCount,
     comboCount,
@@ -235,28 +229,6 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     getCurrent: (c) => c.studyMinutes,
     formatProgress: (c) => fmtHours(c.studyMinutes, 30000),
     check: (c) => c.studyMinutes >= 30000,
-  },
-  {
-    id: 'essay_1',
-    category: 'study',
-    title: 'Primeira Redação',
-    description: 'Escreva sua primeira redação.',
-    icon: '✍️',
-    target: 1,
-    getCurrent: (c) => c.essaysDone,
-    formatProgress: (c) => `${Math.min(c.essaysDone, 1)} / 1`,
-    check: (c) => c.essaysDone >= 1,
-  },
-  {
-    id: 'essay_20',
-    category: 'study',
-    title: 'Redação Nota Máxima',
-    description: 'Complete 20 redações.',
-    icon: '📄',
-    target: 20,
-    getCurrent: (c) => c.essaysDone,
-    formatProgress: (c) => `${Math.min(c.essaysDone, 20)} / 20`,
-    check: (c) => c.essaysDone >= 20,
   },
 
   // 2. Domínio de Questões
@@ -640,23 +612,21 @@ export function rollEquipmentFromWeights(
 }
 
 /**
- * Sorteia um equipamento inédito para o Baú de Honra Mensal conforme o grau (1..5):
- * 1 Comum (75% Comum / 25% Incomum)
- * 2 Incomum (65% Incomum / 35% Raro)
- * 3 Raro (65% Raro / 30% Épico / 5% Lendário)
- * 4 Épico (80% Épico / 20% Lendário)
- * 5 Lendário (100% LENDÁRIO GARANTIDO!)
+ * Sorteia um equipamento inédito para o Baú de Honra Mensal conforme o grau (1..4):
+ * 1 Incomum (65% Incomum / 35% Raro)
+ * 2 Raro (65% Raro / 30% Épico / 5% Lendário)
+ * 3 Épico (80% Épico / 20% Lendário)
+ * 4 Lendário (100% LENDÁRIO GARANTIDO!)
  */
 export function rollMonthlyChestEquipment(
-  tier: 1 | 2 | 3 | 4 | 5,
+  tier: 1 | 2 | 3 | 4,
   ownedIds: string[] = []
 ): { item: EquipmentItem; rarity: ItemRarity; label: string } | null {
-  const weightsByTier: Record<1 | 2 | 3 | 4 | 5, Partial<Record<ItemRarity, number>>> = {
-    1: { common: 75, uncommon: 25 },
-    2: { uncommon: 65, rare: 35 },
-    3: { rare: 65, epic: 30, legendary: 5 },
-    4: { epic: 80, legendary: 20 },
-    5: { legendary: 100 },
+  const weightsByTier: Record<1 | 2 | 3 | 4, Partial<Record<ItemRarity, number>>> = {
+    1: { uncommon: 65, rare: 35 },
+    2: { rare: 65, epic: 30, legendary: 5 },
+    3: { epic: 80, legendary: 20 },
+    4: { legendary: 100 },
   };
   return rollEquipmentFromWeights(ownedIds, weightsByTier[tier]);
 }
@@ -664,7 +634,7 @@ export function rollMonthlyChestEquipment(
 export function rollGuaranteedEquipment(
   ownedIds: string[] = []
 ): { item: EquipmentItem; rarity: ItemRarity; label: string } | null {
-  return rollMonthlyChestEquipment(5, ownedIds);
+  return rollMonthlyChestEquipment(4, ownedIds);
 }
 
 /**
