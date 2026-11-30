@@ -407,12 +407,16 @@ export function UniversesPanel({
         </div>
       </div>
 
-      {/* 3. Seletor dos 8 Universos */}
+      {/* 3. Seletor dos Universos */}
       <div className="space-y-2.5">
         <h3 className="font-condensed font-bold text-sm uppercase tracking-wider text-[#d6c7ff]">
-          Universos Disponíveis (7 Ativos + 1 Em Breve)
+          {(() => {
+            const activeCount = UNIVERSES_CATALOG.filter((u) => !u.comingSoon).length;
+            const soonCount = UNIVERSES_CATALOG.length - activeCount;
+            return `Universos Disponíveis (${activeCount} Ativos${soonCount > 0 ? ` + ${soonCount} Em Breve` : ''})`;
+          })()}
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {UNIVERSES_CATALOG.map((u) => {
             const isActive = synced.activeUniverseId === u.id;
             const isViewing = viewingUniverseId === u.id;
@@ -425,25 +429,24 @@ export function UniversesPanel({
                 <div
                   key={u.id}
                   aria-disabled="true"
-                  className="relative h-32 rounded-lg overflow-hidden border border-[#342e40] bg-[#141218] opacity-60 grayscale cursor-not-allowed select-none"
-                  title="Em breve — Universo em desenvolvimento"
+                  className="relative h-32 rounded-lg overflow-hidden border border-[#342e40] bg-[#09080c] cursor-not-allowed select-none"
+                  title="Em breve — Novo universo passará a existir"
                 >
-                  <img
-                    src={u.bgPath}
-                    alt={u.name}
-                    className="absolute inset-0 w-full h-full object-cover opacity-35"
-                  />
-                  <div className="absolute inset-0 bg-black/60" />
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <span className="font-condensed font-extrabold text-6xl text-white/15 leading-none select-none">
+                      ?
+                    </span>
+                  </div>
                   <div className="relative z-10 h-full p-3 flex flex-col justify-between">
-                    <span className="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/75 border border-[#6e677d] text-[10px] font-condensed font-extrabold uppercase text-[#cfc8dc]">
+                    <span className="self-start inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/80 border border-[#524b63] text-[10px] font-condensed font-extrabold uppercase text-[#cfc8dc]">
                       <Lock className="w-3 h-3" />
                       Em Breve · Coming Soon
                     </span>
                     <div>
-                      <div className="text-xs font-condensed font-bold text-[#a8a1b5]">
+                      <div className="text-[10px] font-condensed font-bold text-[#9c94ad]">
                         {u.anime}
                       </div>
-                      <div className="text-sm font-condensed font-extrabold text-white/80">
+                      <div className="text-xs sm:text-sm font-condensed font-extrabold text-white/85">
                         {u.name}
                       </div>
                     </div>

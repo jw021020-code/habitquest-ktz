@@ -1895,6 +1895,546 @@
     "fullName": "U.A. High School (Boku no Hero)",
     "anime": "My Hero Academia",
     "bgPath": "/universes/ua_high_bnha/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "bnha_midoriya",
+        "universeId": "ua_high_bnha",
+        "name": "Izuku Midoriya",
+        "phaseLabel": "Midoriya Escolar",
+        "rarity": "legendary",
+        "imagePath": "/universes/ua_high_bnha/bnha_midoriya.webp",
+        "bonusIdentity": "Dano em Boss + STR / One For All",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "bnha_allmight",
+        "universeId": "ua_high_bnha",
+        "name": "All Might",
+        "phaseLabel": "All Might Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/ua_high_bnha/bnha_allmight.webp",
+        "bonusIdentity": "Símbolo da Paz · CON + Dano em Boss",
+        "bonuses": {
+          "con": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "bnha_bakugo",
+        "universeId": "ua_high_bnha",
+        "name": "Katsuki Bakugo",
+        "phaseLabel": "Bakugo Escolar",
+        "rarity": "epic",
+        "imagePath": "/universes/ua_high_bnha/bnha_bakugo.webp",
+        "bonusIdentity": "STR + Explosão Crítica",
+        "bonuses": {
+          "str": 6,
+          "critChancePct": 5
+        }
+      },
+      {
+        "id": "bnha_todoroki",
+        "universeId": "ua_high_bnha",
+        "name": "Shoto Todoroki",
+        "phaseLabel": "Todoroki U.A.",
+        "rarity": "epic",
+        "imagePath": "/universes/ua_high_bnha/bnha_todoroki.webp",
+        "bonusIdentity": "INT + Dano de Skills (Fogo & Gelo)",
+        "bonuses": {
+          "int": 6,
+          "skillDamagePct": 5
+        }
+      },
+      {
+        "id": "bnha_shigaraki",
+        "universeId": "ua_high_bnha",
+        "name": "Tomura Shigaraki",
+        "phaseLabel": "Shigaraki Base",
+        "rarity": "epic",
+        "imagePath": "/universes/ua_high_bnha/bnha_shigaraki.webp",
+        "bonusIdentity": "INT + Decadência em Boss",
+        "bonuses": {
+          "int": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "bnha_afo",
+        "universeId": "ua_high_bnha",
+        "name": "All For One",
+        "phaseLabel": "All For One Base",
+        "rarity": "rare",
+        "imagePath": "/universes/ua_high_bnha/bnha_afo.webp",
+        "bonusIdentity": "INT + Dano de Skills + MP",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "bnha_endeavor",
+        "universeId": "ua_high_bnha",
+        "name": "Endeavor",
+        "phaseLabel": "Endeavor Base",
+        "rarity": "rare",
+        "imagePath": "/universes/ua_high_bnha/bnha_endeavor.webp",
+        "bonusIdentity": "STR + Chamas em Boss",
+        "bonuses": {
+          "str": 4,
+          "bossDamagePct": 4
+        }
+      },
+      {
+        "id": "bnha_aizawa",
+        "universeId": "ua_high_bnha",
+        "name": "Shota Aizawa",
+        "phaseLabel": "Eraser Head Base",
+        "rarity": "rare",
+        "imagePath": "/universes/ua_high_bnha/bnha_aizawa.webp",
+        "bonusIdentity": "PER + Controle & Assistência",
+        "bonuses": {
+          "per": 4,
+          "assistPct": 4
+        }
+      },
+      {
+        "id": "bnha_hawks",
+        "universeId": "ua_high_bnha",
+        "name": "Hawks",
+        "phaseLabel": "Hawks Base",
+        "rarity": "rare",
+        "imagePath": "/universes/ua_high_bnha/bnha_hawks.webp",
+        "bonusIdentity": "PER + Velocidade & Crítico",
+        "bonuses": {
+          "per": 4,
+          "critChancePct": 4
+        }
+      },
+      {
+        "id": "bnha_mirko",
+        "universeId": "ua_high_bnha",
+        "name": "Mirko",
+        "phaseLabel": "Mirko Heroína",
+        "rarity": "uncommon",
+        "imagePath": "/universes/ua_high_bnha/bnha_mirko.webp",
+        "bonusIdentity": "STR + Ataque Veloz & Crítico",
+        "bonuses": {
+          "str": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "bnha_tokoyami",
+        "universeId": "ua_high_bnha",
+        "name": "Fumikage Tokoyami",
+        "phaseLabel": "Tokoyami Escolar",
+        "rarity": "uncommon",
+        "imagePath": "/universes/ua_high_bnha/bnha_tokoyami.webp",
+        "bonusIdentity": "INT + Dark Shadow (Skills)",
+        "bonuses": {
+          "int": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "bnha_dabi",
+        "universeId": "ua_high_bnha",
+        "name": "Dabi",
+        "phaseLabel": "Dabi Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/ua_high_bnha/bnha_dabi.webp",
+        "bonusIdentity": "INT + Chamas Azuis em Boss",
+        "bonuses": {
+          "int": 3,
+          "bossDamagePct": 3
+        }
+      },
+      {
+        "id": "bnha_toga",
+        "universeId": "ua_high_bnha",
+        "name": "Himiko Toga",
+        "phaseLabel": "Toga Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/ua_high_bnha/bnha_toga.webp",
+        "bonusIdentity": "PER + Sorte em Drops",
+        "bonuses": {
+          "per": 3,
+          "dropChancePct": 3
+        }
+      },
+      {
+        "id": "bnha_mirio",
+        "universeId": "ua_high_bnha",
+        "name": "Mirio Togata",
+        "phaseLabel": "Lemillion Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/ua_high_bnha/bnha_mirio.webp",
+        "bonusIdentity": "CON + Permeação (Redução Dano STA)",
+        "bonuses": {
+          "con": 3,
+          "staminaMitigationPct": 3
+        }
+      },
+      {
+        "id": "bnha_uraraka",
+        "universeId": "ua_high_bnha",
+        "name": "Ochaco Uraraka",
+        "phaseLabel": "Uraraka Escolar",
+        "rarity": "common",
+        "imagePath": "/universes/ua_high_bnha/bnha_uraraka.webp",
+        "bonusIdentity": "CON + Gravidade Zero & Assistência",
+        "bonuses": {
+          "con": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "bnha_kirishima",
+        "universeId": "ua_high_bnha",
+        "name": "Eijiro Kirishima",
+        "phaseLabel": "Kirishima Escolar",
+        "rarity": "common",
+        "imagePath": "/universes/ua_high_bnha/bnha_kirishima.webp",
+        "bonusIdentity": "CON + Endurecimento (Dano STA)",
+        "bonuses": {
+          "con": 2,
+          "staminaMitigationPct": 2
+        }
+      },
+      {
+        "id": "bnha_iida",
+        "universeId": "ua_high_bnha",
+        "name": "Tenya Iida",
+        "phaseLabel": "Iida Escolar",
+        "rarity": "common",
+        "imagePath": "/universes/ua_high_bnha/bnha_iida.webp",
+        "bonusIdentity": "PER + Motor & Assistência",
+        "bonuses": {
+          "per": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "bnha_tsuyu",
+        "universeId": "ua_high_bnha",
+        "name": "Tsuyu Asui",
+        "phaseLabel": "Tsuyu Escolar",
+        "rarity": "common",
+        "imagePath": "/universes/ua_high_bnha/bnha_tsuyu.webp",
+        "bonusIdentity": "CON + Versatilidade & Drops",
+        "bonuses": {
+          "con": 2,
+          "dropChancePct": 2
+        }
+      },
+      {
+        "id": "bnha_kaminari",
+        "universeId": "ua_high_bnha",
+        "name": "Denki Kaminari",
+        "phaseLabel": "Kaminari Escolar",
+        "rarity": "common",
+        "imagePath": "/universes/ua_high_bnha/bnha_kaminari.webp",
+        "bonusIdentity": "INT + Descarga de Skills",
+        "bonuses": {
+          "int": 2,
+          "skillDamagePct": 2
+        }
+      },
+      {
+        "id": "bnha_yaoyorozu",
+        "universeId": "ua_high_bnha",
+        "name": "Momo Yaoyorozu",
+        "phaseLabel": "Yaoyorozu Escolar",
+        "rarity": "common",
+        "imagePath": "/universes/ua_high_bnha/bnha_yaoyorozu.webp",
+        "bonusIdentity": "INT + Criação (Ouro GP)",
+        "bonuses": {
+          "int": 2,
+          "goldPct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "aureole_frieren",
+    "name": "Aureole",
+    "fullName": "Aureole (Frieren)",
+    "anime": "Frieren: Beyond Journey's End",
+    "bgPath": "/universes/aureole_frieren/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "fri_frieren",
+        "universeId": "aureole_frieren",
+        "name": "Frieren",
+        "phaseLabel": "Frieren Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/aureole_frieren/fri_frieren.webp",
+        "bonusIdentity": "INT + Dano de Skills (Zoltraak)",
+        "bonuses": {
+          "int": 8,
+          "skillDamagePct": 7
+        }
+      },
+      {
+        "id": "fri_himmel",
+        "universeId": "aureole_frieren",
+        "name": "Himmel",
+        "phaseLabel": "Himmel Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/aureole_frieren/fri_himmel.webp",
+        "bonusIdentity": "Herói Lendário · STR + Dano em Boss",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "fri_fern",
+        "universeId": "aureole_frieren",
+        "name": "Fern",
+        "phaseLabel": "Fern Base",
+        "rarity": "epic",
+        "imagePath": "/universes/aureole_frieren/fri_fern.webp",
+        "bonusIdentity": "INT + Disparo Rápido de Skills",
+        "bonuses": {
+          "int": 6,
+          "skillDamagePct": 5
+        }
+      },
+      {
+        "id": "fri_serie",
+        "universeId": "aureole_frieren",
+        "name": "Serie",
+        "phaseLabel": "Serie Base",
+        "rarity": "epic",
+        "imagePath": "/universes/aureole_frieren/fri_serie.webp",
+        "bonusIdentity": "Grimório Vivo · INT + Dano em Boss",
+        "bonuses": {
+          "int": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "fri_flamme",
+        "universeId": "aureole_frieren",
+        "name": "Flamme",
+        "phaseLabel": "Flamme Base",
+        "rarity": "epic",
+        "imagePath": "/universes/aureole_frieren/fri_flamme.webp",
+        "bonusIdentity": "Grande Maga · INT + Crítico Arcano",
+        "bonuses": {
+          "int": 6,
+          "critChancePct": 5
+        }
+      },
+      {
+        "id": "fri_stark",
+        "universeId": "aureole_frieren",
+        "name": "Stark",
+        "phaseLabel": "Stark Base",
+        "rarity": "rare",
+        "imagePath": "/universes/aureole_frieren/fri_stark.webp",
+        "bonusIdentity": "Guerreiro · STR + Dano em Boss",
+        "bonuses": {
+          "str": 4,
+          "bossDamagePct": 4
+        }
+      },
+      {
+        "id": "fri_eisen",
+        "universeId": "aureole_frieren",
+        "name": "Eisen",
+        "phaseLabel": "Eisen Base",
+        "rarity": "rare",
+        "imagePath": "/universes/aureole_frieren/fri_eisen.webp",
+        "bonusIdentity": "Muralha Anã · CON + Redução Dano STA",
+        "bonuses": {
+          "con": 4,
+          "staminaMitigationPct": 4
+        }
+      },
+      {
+        "id": "fri_heiter",
+        "universeId": "aureole_frieren",
+        "name": "Heiter",
+        "phaseLabel": "Heiter Base",
+        "rarity": "rare",
+        "imagePath": "/universes/aureole_frieren/fri_heiter.webp",
+        "bonusIdentity": "Sacerdote da Deusa · CON + Assistência",
+        "bonuses": {
+          "con": 4,
+          "assistPct": 4
+        }
+      },
+      {
+        "id": "fri_ubel",
+        "universeId": "aureole_frieren",
+        "name": "Übel",
+        "phaseLabel": "Übel Base",
+        "rarity": "rare",
+        "imagePath": "/universes/aureole_frieren/fri_ubel.webp",
+        "bonusIdentity": "Reelseiden · PER + Precisão Crítica",
+        "bonuses": {
+          "per": 4,
+          "critChancePct": 4
+        }
+      },
+      {
+        "id": "fri_denken",
+        "universeId": "aureole_frieren",
+        "name": "Denken",
+        "phaseLabel": "Denken Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/aureole_frieren/fri_denken.webp",
+        "bonusIdentity": "Mago Imperial · INT + Dano em Boss",
+        "bonuses": {
+          "int": 3,
+          "bossDamagePct": 3
+        }
+      },
+      {
+        "id": "fri_aura",
+        "universeId": "aureole_frieren",
+        "name": "Aura",
+        "phaseLabel": "Aura Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/aureole_frieren/fri_aura.webp",
+        "bonusIdentity": "Balança da Obediência · INT + Skills",
+        "bonuses": {
+          "int": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "fri_sein",
+        "universeId": "aureole_frieren",
+        "name": "Sein",
+        "phaseLabel": "Sein Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/aureole_frieren/fri_sein.webp",
+        "bonusIdentity": "Sacerdote Prodigioso · CON + Assistência",
+        "bonuses": {
+          "con": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "fri_sense",
+        "universeId": "aureole_frieren",
+        "name": "Sense",
+        "phaseLabel": "Sense Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/aureole_frieren/fri_sense.webp",
+        "bonusIdentity": "Examinadora 1ª Classe · PER + Defesa STA",
+        "bonuses": {
+          "per": 3,
+          "staminaMitigationPct": 3
+        }
+      },
+      {
+        "id": "fri_kraft",
+        "universeId": "aureole_frieren",
+        "name": "Kraft",
+        "phaseLabel": "Kraft Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/aureole_frieren/fri_kraft.webp",
+        "bonusIdentity": "Monge Elfo · STR + Resistência STA",
+        "bonuses": {
+          "str": 3,
+          "staminaMitigationPct": 3
+        }
+      },
+      {
+        "id": "fri_methode",
+        "universeId": "aureole_frieren",
+        "name": "Methode",
+        "phaseLabel": "Methode Base",
+        "rarity": "common",
+        "imagePath": "/universes/aureole_frieren/fri_methode.webp",
+        "bonusIdentity": "Magia de Restrição · PER + Assistência",
+        "bonuses": {
+          "per": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "fri_wirbel",
+        "universeId": "aureole_frieren",
+        "name": "Wirbel",
+        "phaseLabel": "Wirbel Base",
+        "rarity": "common",
+        "imagePath": "/universes/aureole_frieren/fri_wirbel.webp",
+        "bonusIdentity": "Capitão do Norte · STR + Crítico",
+        "bonuses": {
+          "str": 2,
+          "critChancePct": 2
+        }
+      },
+      {
+        "id": "fri_land",
+        "universeId": "aureole_frieren",
+        "name": "Land",
+        "phaseLabel": "Land Base",
+        "rarity": "common",
+        "imagePath": "/universes/aureole_frieren/fri_land.webp",
+        "bonusIdentity": "Clones Estratégicos · INT + Ouro (GP)",
+        "bonuses": {
+          "int": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "fri_lawine",
+        "universeId": "aureole_frieren",
+        "name": "Lawine",
+        "phaseLabel": "Lawine Base",
+        "rarity": "common",
+        "imagePath": "/universes/aureole_frieren/fri_lawine.webp",
+        "bonusIdentity": "Magia de Gelo · INT + Skills",
+        "bonuses": {
+          "int": 2,
+          "skillDamagePct": 2
+        }
+      },
+      {
+        "id": "fri_kanne",
+        "universeId": "aureole_frieren",
+        "name": "Kanne",
+        "phaseLabel": "Kanne Base",
+        "rarity": "common",
+        "imagePath": "/universes/aureole_frieren/fri_kanne.webp",
+        "bonusIdentity": "Magia de Água · PER + Sorte em Drops",
+        "bonuses": {
+          "per": 2,
+          "dropChancePct": 2
+        }
+      },
+      {
+        "id": "fri_laufen",
+        "universeId": "aureole_frieren",
+        "name": "Laufen",
+        "phaseLabel": "Laufen Base",
+        "rarity": "common",
+        "imagePath": "/universes/aureole_frieren/fri_laufen.webp",
+        "bonusIdentity": "Jilwer (Velocidade) · PER + Fragmentos",
+        "bonuses": {
+          "per": 2,
+          "fragmentsPct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "mystery_universe_soon",
+    "name": "Em Breve",
+    "fullName": "Novo Universo (Em Breve)",
+    "anime": "???",
+    "bgPath": "/universes/coming_soon/bg.webp",
     "comingSoon": true,
     "cards": []
   }
