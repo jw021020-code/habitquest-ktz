@@ -112,7 +112,35 @@ export interface QuestsState {
   monthlyClaimedIds: string[];
   monthlyBonusClaimed: boolean;
   pendingMonthlyChest?: PendingMonthlyChest | null;
+  pendingMonthlyChests?: PendingMonthlyChest[];
   totalQuestsCompleted: number;
+}
+
+export function normalizePendingMonthlyChests(
+  state?: Pick<QuestsState, 'pendingMonthlyChest' | 'pendingMonthlyChests'> | null
+): PendingMonthlyChest[] {
+  if (!state) return [];
+  const map = new Map<string, PendingMonthlyChest>();
+  if (Array.isArray(state.pendingMonthlyChests)) {
+    for (const c of state.pendingMonthlyChests) {
+      if (c && c.monthKey) {
+        map.set(c.monthKey, {
+          monthKey: c.monthKey,
+          tier: Math.min(4, Math.max(1, c.tier)) as MonthlyChestTier,
+        });
+      }
+    }
+  }
+  if (state.pendingMonthlyChest && state.pendingMonthlyChest.monthKey) {
+    const c = state.pendingMonthlyChest;
+    if (!map.has(c.monthKey)) {
+      map.set(c.monthKey, {
+        monthKey: c.monthKey,
+        tier: Math.min(4, Math.max(1, c.tier)) as MonthlyChestTier,
+      });
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => a.monthKey.localeCompare(b.monthKey));
 }
 
 export interface PeriodTotals {
@@ -345,24 +373,23 @@ export function createInitialQuestsState(now: Date = new Date()): QuestsState {
     monthlyClaimedIds: [],
     monthlyBonusClaimed: false,
     pendingMonthlyChest: null,
+    pendingMonthlyChests: [],
     totalQuestsCompleted: 0,
   };
 }
 
-const NOV_2026_WORKOUT_GRANT_USERS = new Set(['milca', 'zxmcz']);
 const NOV_2026_MONTH_KEY = '2026-11';
 const MONTHLY_WORKOUT_TARGET = 12;
 
-export function hasNov2026WorkoutGrant(monthKey: string, username?: string): boolean {
-  if (monthKey !== NOV_2026_MONTH_KEY || !username) return false;
-  return NOV_2026_WORKOUT_GRANT_USERS.has(username.trim().toLowerCase());
+export function hasNov2026WorkoutGrant(monthKey: string, grantActive = false): boolean {
+  return monthKey === NOV_2026_MONTH_KEY && Boolean(grantActive);
 }
 
 function computeTotalsForMonthKey(
   monthKey: string,
   studyEntries: StudyEntry[],
   workoutEntries: WorkoutEntry[],
-  username?: string
+  hasNovWorkoutGrant = false
 ): PeriodTotals {
   const totals: PeriodTotals = {
     studyMinutes: 0,
@@ -382,19 +409,19 @@ function computeTotalsForMonthKey(
     totals.runKm += getCardioEquivalentKm(w);
     totals.workoutsCount += w.musculacao ? 1 : 0;
   }
-  if (hasNov2026WorkoutGrant(monthKey, username)) {
+  if (hasNov2026WorkoutGrant(monthKey, hasNovWorkoutGrant)) {
     totals.workoutsCount = Math.max(totals.workoutsCount, MONTHLY_WORKOUT_TARGET);
   }
   return totals;
 }
 
-/** Garante que as missões sorteadas correspondam ao dia/semana/mês atuais, com anti-repetição diária e fechamento do Baú Mensal. */
+/** Garante que as missões sorteadas correspondam ao dia/semana/mês atuais, com anti-repetição diária e fila de Baús Mensais. */
 export function syncQuestsPeriod(
   current: QuestsState | undefined,
   now: Date = new Date(),
   studyEntries: StudyEntry[] = [],
   workoutEntries: WorkoutEntry[] = [],
-  username?: string
+  hasNovWorkoutGrant = false
 ): QuestsState {
   if (!current) return createInitialQuestsState(now);
 
@@ -409,8 +436,9 @@ export function syncQuestsPeriod(
   const dailyChanged = current.dailyKey !== dayKey || validDailyIds.length === 0;
   const weeklyChanged = current.weeklyKey !== weekKey || validWeeklyIds.length < 2;
   const monthlyChanged = current.monthlyKey !== monthKey;
+  const needsChestMigration = Boolean(current.pendingMonthlyChest) && !Array.isArray(current.pendingMonthlyChests);
 
-  if (!dailyChanged && !weeklyChanged && !monthlyChanged && !hadObsoleteWeekly) {
+  if (!dailyChanged && !weeklyChanged && !monthlyChanged && !hadObsoleteWeekly && !needsChestMigration) {
     return current;
   }
 
@@ -422,27 +450,22 @@ export function syncQuestsPeriod(
     nextRecent = [...nextRecent, picked].slice(-2);
   }
 
-  let nextPendingChest = current.pendingMonthlyChest
-    ? {
-        ...current.pendingMonthlyChest,
-        tier: Math.min(4, Math.max(1, current.pendingMonthlyChest.tier)) as MonthlyChestTier,
-      }
-    : null;
+  const nextPendingChests = normalizePendingMonthlyChests(current);
   if (monthlyChanged && !current.monthlyBonusClaimed && current.monthlyKey) {
     const prevTotals = computeTotalsForMonthKey(
       current.monthlyKey,
       studyEntries,
       workoutEntries,
-      username
+      hasNovWorkoutGrant
     );
     const completedCount = MONTHLY_QUESTS_POOL.filter(
       (q) => getRawValueForPillar(prevTotals, q.pillar) >= q.target
     ).length;
-    if (completedCount >= 1) {
-      nextPendingChest = {
+    if (completedCount >= 1 && !nextPendingChests.some((c) => c.monthKey === current.monthlyKey)) {
+      nextPendingChests.push({
         monthKey: current.monthlyKey,
         tier: Math.min(4, completedCount) as MonthlyChestTier,
-      };
+      });
     }
   }
 
@@ -457,7 +480,8 @@ export function syncQuestsPeriod(
     monthlyKey: monthKey,
     monthlyClaimedIds: monthlyChanged ? [] : current.monthlyClaimedIds ?? [],
     monthlyBonusClaimed: monthlyChanged ? false : Boolean(current.monthlyBonusClaimed),
-    pendingMonthlyChest: nextPendingChest,
+    pendingMonthlyChest: null,
+    pendingMonthlyChests: nextPendingChests,
     totalQuestsCompleted: current.totalQuestsCompleted ?? 0,
   };
 }
@@ -481,7 +505,7 @@ export function computePeriodTotals(
   studyEntries: StudyEntry[],
   workoutEntries: WorkoutEntry[],
   now: Date = new Date(),
-  username?: string
+  hasNovWorkoutGrant = false
 ): { daily: PeriodTotals; weekly: PeriodTotals; monthly: PeriodTotals } {
   const curDay = getDayKey(now);
   const curWeek = getWeekKey(now);
@@ -538,7 +562,7 @@ export function computePeriodTotals(
     }
   }
 
-  if (hasNov2026WorkoutGrant(curMonth, username)) {
+  if (hasNov2026WorkoutGrant(curMonth, hasNovWorkoutGrant)) {
     monthly.workoutsCount = Math.max(monthly.workoutsCount, MONTHLY_WORKOUT_TARGET);
   }
 

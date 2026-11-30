@@ -18,14 +18,14 @@ interface QuestsPanelProps {
   weeklyQuests: QuestProgressItem[];
   monthlyQuests: QuestProgressItem[];
   monthlyBonusClaimed: boolean;
-  pendingMonthlyChest?: PendingMonthlyChest | null;
+  pendingMonthlyChests?: PendingMonthlyChest[];
   totalQuestsCompleted: number;
   dailyKey: string;
   weeklyKey: string;
   monthlyKey: string;
   onClaimQuest: (questId: string, cycle: QuestCycle) => void;
   onClaimMonthlyBonus: () => void;
-  onClaimPendingChest?: () => void;
+  onClaimPendingChest?: (monthKey: string) => void;
   onPeriodTick?: () => void;
 }
 
@@ -82,7 +82,7 @@ function RewardChips({ item }: { item: QuestProgressItem }) {
       )}
       {cycle === 'weekly' && (
         <span className="px-2 py-0.5 rounded bg-[#50b5e9]/15 text-[#50b5e9] border border-[#50b5e9]/35">
-          45% Equipamento
+          15% Equipamento
         </span>
       )}
     </div>
@@ -180,7 +180,7 @@ export function QuestsPanel({
   weeklyQuests,
   monthlyQuests,
   monthlyBonusClaimed,
-  pendingMonthlyChest,
+  pendingMonthlyChests = [],
   totalQuestsCompleted,
   dailyKey,
   weeklyKey,
@@ -217,13 +217,11 @@ export function QuestsPanel({
   const currentChestSpec = currentChestTier ? MONTHLY_CHEST_TIERS[currentChestTier] : null;
   const allMonthlyDone = monthlyQuests.length === 4 && monthlyCompletedCount === 4;
   const canClaimBonus = allMonthlyDone && !monthlyBonusClaimed;
-  const pendingSpec = pendingMonthlyChest ? MONTHLY_CHEST_TIERS[pendingMonthlyChest.tier] : null;
-
   const readyCount =
     [...dailyQuests, ...weeklyQuests, ...monthlyQuests].filter((q) => q.completed && !q.claimed)
       .length +
     (canClaimBonus ? 1 : 0) +
-    (pendingMonthlyChest ? 1 : 0);
+    pendingMonthlyChests.length;
 
   return (
     <main className="max-w-7xl w-full mx-auto px-4 pt-4 pb-8 space-y-4">
@@ -272,31 +270,38 @@ export function QuestsPanel({
         </div>
       </section>
 
-      {/* Banner de Baú Pendente do Mês Anterior */}
-      {pendingMonthlyChest && pendingSpec && (
-        <section className={`rounded-md border-2 ${pendingSpec.borderClass} bg-gradient-to-r from-[#36205d] to-[#23202a] p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg`}>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-md bg-[#1a181d] border border-[#ffbe5d]/50 flex items-center justify-center shrink-0">
-              <Crown className={`w-5 h-5 ${pendingSpec.textClass}`} />
-            </div>
-            <div>
-              <h3 className={`font-condensed font-bold text-sm sm:text-base ${pendingSpec.textClass}`}>
-                {pendingSpec.name} de {pendingMonthlyChest.monthKey} pronto para abrir!
-              </h3>
-              <p className="text-xs text-[#cfc8dc]">
-                Você fechou {pendingMonthlyChest.tier}/{monthlyTotal} metas no mês anterior: +{getQuestXpForLevel(pendingSpec.xp, level)} XP, +{pendingSpec.gold} GP, +{pendingSpec.eggs} Ovo, +{pendingSpec.potions} Poção e {pendingSpec.equipDesc}.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClaimPendingChest}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[#ffbe5d] hover:brightness-110 text-[#1a181d] text-xs font-condensed font-bold uppercase tracking-wider transition shadow cursor-pointer"
+      {/* Banners de Baús Pendentes de Meses Anteriores */}
+      {pendingMonthlyChests.map((chest) => {
+        const chestSpec = MONTHLY_CHEST_TIERS[chest.tier];
+        if (!chestSpec) return null;
+        return (
+          <section
+            key={chest.monthKey}
+            className={`rounded-md border-2 ${chestSpec.borderClass} bg-gradient-to-r from-[#36205d] to-[#23202a] p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg`}
           >
-            <Sparkles className="w-4 h-4" />
-            Abrir {pendingSpec.name}
-          </button>
-        </section>
-      )}
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-md bg-[#1a181d] border border-[#ffbe5d]/50 flex items-center justify-center shrink-0">
+                <Crown className={`w-5 h-5 ${chestSpec.textClass}`} />
+              </div>
+              <div>
+                <h3 className={`font-condensed font-bold text-sm sm:text-base ${chestSpec.textClass}`}>
+                  {chestSpec.name} de {chest.monthKey} pronto para abrir!
+                </h3>
+                <p className="text-xs text-[#cfc8dc]">
+                  Você fechou {chest.tier}/{monthlyTotal} metas no mês ({chest.monthKey}): +{getQuestXpForLevel(chestSpec.xp, level)} XP, +{chestSpec.gold} GP, +{chestSpec.eggs} Ovo, +{chestSpec.potions} Poção e {chestSpec.equipDesc}.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => onClaimPendingChest?.(chest.monthKey)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[#ffbe5d] hover:brightness-110 text-[#1a181d] text-xs font-condensed font-bold uppercase tracking-wider transition shadow cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" />
+              Abrir {chestSpec.name}
+            </button>
+          </section>
+        );
+      })}
 
       {/* 1. Missão Diária (1 sorteada dentre as 4) */}
       {(tab === 'all' || tab === 'daily') && (

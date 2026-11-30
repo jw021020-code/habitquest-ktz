@@ -20,11 +20,16 @@ export interface HeroMetrics {
   totalGoldEarned: number;
   armoireOpened: number;
   currentBossStage?: number;
+  currentBossInstanceId?: string;
   currentBossDamage?: number;
   currentBossAssist?: number;
   bossStageHistory?: Record<string, { damage: number; assist: number }>;
+  bossInstanceHistory?: Record<string, { damage: number; assist: number }>;
   totalBossDamage?: number;
   lastClaimedBossStage?: number;
+  claimedBossDefeatIds?: string[];
+  peakLevel?: number;
+  purchasedShopIds?: string[];
   quests?: QuestsState;
   checkin?: CheckInState;
   seasonSeen?: string;
@@ -54,6 +59,9 @@ export const DEFAULT_METRICS: HeroMetrics = {
   currentBossAssist: 0,
   totalBossDamage: 0,
   lastClaimedBossStage: 0,
+  claimedBossDefeatIds: [],
+  peakLevel: 1,
+  purchasedShopIds: [],
   fragments: 0,
   itemEnhancements: {},
   roulette: { ...DEFAULT_ROULETTE_STATE },

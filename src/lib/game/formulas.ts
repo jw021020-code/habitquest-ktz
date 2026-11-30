@@ -40,6 +40,16 @@ export interface RewardPreview {
 
 export const ZERO_ATTRS: Attributes = { str: 0, int: 0, con: 0, per: 0 };
 
+export const MAX_STUDY_MINUTES_PER_ENTRY = 480;
+export const MAX_STUDY_QUESTIONS_PER_ENTRY = 250;
+export const MAX_STUDY_TOTAL_FACTOR = 20;
+export const MAX_DAILY_STUDY_MINUTES = 960;
+export const MAX_DAILY_QUESTIONS = 600;
+
+export function computeExpectedMaxMp(level: number, totalInt: number): number {
+  return 30 + Math.max(0, Math.round(totalInt)) * 2 + Math.max(1, level) * 2;
+}
+
 /**
  * Curva polinomial equilibrada de XP para o próximo nível:
  * Nível 1->2 = 350 | Nível 5->6 = 1.054 | Nível 10->11 = 2.339 | Nível 50->51 = 28.819
@@ -122,7 +132,7 @@ export function grantXpAndResources(
       }
     : attrs;
 
-  const baseMaxMp = Math.max(stats.max_mp, 30 + effectiveAttrs.int * 2 + stats.level * 2);
+  const baseMaxMp = computeExpectedMaxMp(stats.level, effectiveAttrs.int);
   const startHp = opts.fullRestore
     ? stats.max_hp
     : opts.bossVictoryRestore
@@ -131,8 +141,8 @@ export function grantXpAndResources(
   const startMp = opts.fullRestore
     ? baseMaxMp
     : opts.bossVictoryRestore
-    ? Math.min(baseMaxMp, stats.mp + Math.round(baseMaxMp * 0.15))
-    : stats.mp;
+    ? Math.min(baseMaxMp, Math.min(baseMaxMp, stats.mp) + Math.round(baseMaxMp * 0.15))
+    : Math.min(baseMaxMp, stats.mp);
 
   const progressed = applyLevelUps(
     stats.level,
@@ -209,12 +219,15 @@ export function getGuildReferenceLevel(memberLevels: number[]): number {
  * Impulso da Guilda (Catch-Up de XP):
  * Jogadores 2+ níveis abaixo da referência da KTZ ganham +12% XP por nível de atraso (até +100% / 2.0x)
  * exclusivamente em Estudos e Treinos Físicos.
+ * Usa `peakLevel` (maior nível alcançado) para impedir loop de Renascimento <-> Catch-Up.
  */
 export function getCatchUpInfo(
   playerLevel: number,
-  referenceLevel: number
+  referenceLevel: number,
+  peakLevel?: number
 ): { diff: number; bonusPercent: number; multiplier: number } {
-  const diff = Math.max(0, referenceLevel - playerLevel);
+  const effectiveLevel = Math.max(playerLevel, peakLevel ?? playerLevel);
+  const diff = Math.max(0, referenceLevel - effectiveLevel);
   if (diff < 2) {
     return { diff, bonusPercent: 0, multiplier: 1.0 };
   }
@@ -276,9 +289,11 @@ export function previewStudyReward(
   catchUpMult = 1.0,
   deckBonuses?: DeckBonusSummary
 ): RewardPreview {
-  const safeMinutes = Math.max(0, minutes || 0);
-  const safeQuestions = didQuestions ? Math.max(0, questionsDone || 0) : 0;
-  const totalFactor = safeMinutes / 30 + safeQuestions * 0.08;
+  const safeMinutes = Math.min(MAX_STUDY_MINUTES_PER_ENTRY, Math.max(0, minutes || 0));
+  const safeQuestions = didQuestions
+    ? Math.min(MAX_STUDY_QUESTIONS_PER_ENTRY, Math.max(0, questionsDone || 0))
+    : 0;
+  const totalFactor = Math.min(MAX_STUDY_TOTAL_FACTOR, safeMinutes / 30 + safeQuestions * 0.08);
 
   if (totalFactor <= 0) {
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
@@ -395,8 +410,8 @@ function applyProgressReward(
   const staminaLost = computeStaminaLoss(bossAttack, attrs, stats, bossMods, effortScale, deckBonuses);
   const staminaAfterHit = Math.max(0, stats.hp - staminaLost);
 
-  const maxMp = Math.max(stats.max_mp, 30 + attrs.int * 2 + stats.level * 2);
-  const regeneratedMp = Math.min(maxMp, stats.mp + gainedMp);
+  const maxMp = computeExpectedMaxMp(stats.level, attrs.int);
+  const regeneratedMp = Math.min(maxMp, Math.min(maxMp, stats.mp) + gainedMp);
 
   const progressed = applyLevelUps(
     stats.level,
@@ -447,9 +462,11 @@ export function calculateStudyReward(
   catchUpMult = 1.0,
   deckBonuses?: DeckBonusSummary
 ) {
-  const safeMinutes = Math.max(0, minutes || 0);
-  const safeQuestions = didQuestions ? Math.max(0, questionsDone || 0) : 0;
-  const totalFactor = safeMinutes / 30 + safeQuestions * 0.08;
+  const safeMinutes = Math.min(MAX_STUDY_MINUTES_PER_ENTRY, Math.max(0, minutes || 0));
+  const safeQuestions = didQuestions
+    ? Math.min(MAX_STUDY_QUESTIONS_PER_ENTRY, Math.max(0, questionsDone || 0))
+    : 0;
+  const totalFactor = Math.min(MAX_STUDY_TOTAL_FACTOR, safeMinutes / 30 + safeQuestions * 0.08);
   if (totalFactor <= 0) {
     return {
       nextStats: stats,
@@ -535,7 +552,13 @@ export function calculateWorkoutReward(
 
 export interface SkillCastResult {
   ok: boolean;
-  reason?: 'no_mp' | 'full_stamina' | 'buff_maxed';
+  reason?:
+    | 'no_mp'
+    | 'full_stamina'
+    | 'buff_maxed'
+    | 'party_full_stamina'
+    | 'allies_full_mana'
+    | 'boss_already_weakened';
   nextStats: PlayerStats;
   bossDamage: number;
   assistPoints?: number;
@@ -551,6 +574,11 @@ export interface SkillCastResult {
   appliedBossWeakened?: boolean;
 }
 
+export interface ClassSkillCastOptions {
+  partyNeedsHeal?: boolean;
+  alliesNeedMana?: boolean;
+}
+
 /**
  * Executa qualquer uma das 18 habilidades (ZERO XP concedido por skills).
  */
@@ -560,7 +588,8 @@ export function applyClassSkill(
   attrs: Attributes,
   bossAttack = 12,
   bossMods?: BossCombatModifiers,
-  deckBonuses?: DeckBonusSummary
+  deckBonuses?: DeckBonusSummary,
+  options?: ClassSkillCastOptions
 ): SkillCastResult {
   if (stats.mp < skill.mpCost) {
     return {
@@ -578,6 +607,42 @@ export function applyClassSkill(
     return {
       ok: false,
       reason: 'full_stamina',
+      nextStats: stats,
+      bossDamage: 0,
+      healedHp: 0,
+      gainedGold: 0,
+      staminaLost: 0,
+    };
+  }
+
+  if (skill.id === 'guild_wall' && options?.partyNeedsHeal === false) {
+    return {
+      ok: false,
+      reason: 'party_full_stamina',
+      nextStats: stats,
+      bossDamage: 0,
+      healedHp: 0,
+      gainedGold: 0,
+      staminaLost: 0,
+    };
+  }
+
+  if (skill.id === 'ethereal_wave' && options?.alliesNeedMana === false) {
+    return {
+      ok: false,
+      reason: 'allies_full_mana',
+      nextStats: stats,
+      bossDamage: 0,
+      healedHp: 0,
+      gainedGold: 0,
+      staminaLost: 0,
+    };
+  }
+
+  if (skill.id === 'curse_weakness' && bossMods?.weakened) {
+    return {
+      ok: false,
+      reason: 'boss_already_weakened',
       nextStats: stats,
       bossDamage: 0,
       healedHp: 0,
@@ -656,7 +721,8 @@ export function applyClassSkill(
     case 'guild_bastion': {
       const bonus = Math.max(8, Math.round(attrs.con * 0.15));
       const nextCon = Math.min(PARTY_BUFF_CAP, nextStats.buffs.con + bonus);
-      if (nextCon === nextStats.buffs.con) {
+      const appliedCon = nextCon - nextStats.buffs.con;
+      if (appliedCon <= 0) {
         return {
           ok: false,
           reason: 'buff_maxed',
@@ -668,7 +734,7 @@ export function applyClassSkill(
         };
       }
       nextStats.buffs = { ...nextStats.buffs, con: nextCon };
-      groupBuffDelta = { con: bonus };
+      groupBuffDelta = { con: appliedCon };
       assistPoints = Math.round(65 * levelScale);
       gainedGold = 12;
       nextStats.gold += gainedGold;
@@ -709,7 +775,8 @@ export function applyClassSkill(
     case 'war_cry': {
       const bonus = Math.max(8, Math.round(attrs.str * 0.15));
       const nextStr = Math.min(PARTY_BUFF_CAP, nextStats.buffs.str + bonus);
-      if (nextStr === nextStats.buffs.str) {
+      const appliedStr = nextStr - nextStats.buffs.str;
+      if (appliedStr <= 0) {
         return {
           ok: false,
           reason: 'buff_maxed',
@@ -721,7 +788,7 @@ export function applyClassSkill(
         };
       }
       nextStats.buffs = { ...nextStats.buffs, str: nextStr };
-      groupBuffDelta = { str: bonus };
+      groupBuffDelta = { str: appliedStr };
       assistPoints = Math.round(65 * levelScale);
       gainedGold = 12;
       nextStats.gold += gainedGold;
@@ -753,7 +820,8 @@ export function applyClassSkill(
     case 'mark_prey': {
       const bonus = Math.max(8, Math.round(attrs.per * 0.15));
       const nextPer = Math.min(PARTY_BUFF_CAP, nextStats.buffs.per + bonus);
-      if (nextPer === nextStats.buffs.per) {
+      const appliedPer = nextPer - nextStats.buffs.per;
+      if (appliedPer <= 0) {
         return {
           ok: false,
           reason: 'buff_maxed',
@@ -765,7 +833,7 @@ export function applyClassSkill(
         };
       }
       nextStats.buffs = { ...nextStats.buffs, per: nextPer };
-      groupBuffDelta = { per: bonus };
+      groupBuffDelta = { per: appliedPer };
       assistPoints = Math.round(65 * levelScale);
       gainedGold = 15;
       nextStats.gold += gainedGold;

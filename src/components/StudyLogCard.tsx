@@ -1,22 +1,26 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
   Check,
   CheckCircle2,
   Clock,
-  FileText,
   HelpCircle,
+  Lock,
   Plus,
   Search,
-  Trash2,
 } from 'lucide-react';
 import {
   BossCombatModifiers,
+  MAX_DAILY_QUESTIONS,
+  MAX_DAILY_STUDY_MINUTES,
+  MAX_STUDY_MINUTES_PER_ENTRY,
+  MAX_STUDY_QUESTIONS_PER_ENTRY,
   PlayerStats,
   previewStudyReward,
 } from '@/lib/game/formulas';
+import { getDayKey } from '@/lib/game/quests';
 import type { Attributes } from '@/lib/game/items';
 import type { DeckBonusSummary } from '@/lib/game/universes';
 
@@ -26,22 +30,18 @@ export interface StudyEntry {
   minutes: number;
   didQuestions: boolean;
   questionsDone: number;
-  didEssay?: boolean;
-  essaysDone?: number;
   createdAt: string;
   loggedAt?: string;
+  rewardApplied?: boolean;
 }
 
 export function getStudyDisplayTitle(
-  entry: Pick<StudyEntry, 'subject' | 'didQuestions' | 'minutes' | 'questionsDone' | 'didEssay' | 'essaysDone'>
+  entry: Pick<StudyEntry, 'subject' | 'didQuestions' | 'minutes' | 'questionsDone'>
 ): string {
   const trimmed = entry.subject?.trim();
   if (trimmed) return trimmed;
   if (entry.didQuestions && entry.questionsDone > 0 && entry.minutes <= 0) {
     return 'Bateria de Questões';
-  }
-  if (entry.didEssay && (entry.essaysDone ?? 0) > 0 && entry.minutes <= 0) {
-    return 'Redação';
   }
   return 'Estudo Teórico';
 }
@@ -54,8 +54,9 @@ interface StudyLogCardProps {
   bossMods?: BossCombatModifiers;
   catchUpMult?: number;
   deckBonuses?: DeckBonusSummary;
+  nowTs?: number | null;
+  disabled?: boolean;
   onAddStudy: (entry: Omit<StudyEntry, 'id' | 'createdAt'>) => void;
-  onDeleteStudy: (id: string) => void;
 }
 
 type StudyTab = 'theory' | 'questions';
@@ -71,15 +72,15 @@ export function StudyLogCard({
   bossMods,
   catchUpMult = 1.0,
   deckBonuses,
+  nowTs,
+  disabled = false,
   onAddStudy,
-  onDeleteStudy,
 }: StudyLogCardProps) {
   const [activeTab, setActiveTab] = useState<StudyTab>('theory');
   const [subject, setSubject] = useState('');
   const [minutesInput, setMinutesInput] = useState<string>('30');
   const [questionsInput, setQuestionsInput] = useState<string>('20');
   const [searchQuery, setSearchQuery] = useState('');
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const parsedMinutes = activeTab === 'theory' ? Math.max(0, parseInt(minutesInput, 10) || 0) : 0;
   const parsedQuestions =
@@ -87,8 +88,43 @@ export function StudyLogCard({
 
   const didQuestions = activeTab === 'questions' && parsedQuestions > 0;
 
+  const todayStats = useMemo(() => {
+    if (nowTs == null) return { minutes: 0, questions: 0 };
+    const todayKey = getDayKey(new Date(nowTs));
+    let minutes = 0;
+    let questions = 0;
+    for (const e of entries) {
+      if (!e.loggedAt) continue;
+      const dt = new Date(e.loggedAt);
+      if (Number.isNaN(dt.getTime()) || getDayKey(dt) !== todayKey) continue;
+      minutes += Math.max(0, e.minutes || 0);
+      if (e.didQuestions) questions += Math.max(0, e.questionsDone || 0);
+    }
+    return { minutes, questions };
+  }, [entries, nowTs]);
+
+  const remainingMinutesToday = Math.max(0, MAX_DAILY_STUDY_MINUTES - todayStats.minutes);
+  const remainingQuestionsToday = Math.max(0, MAX_DAILY_QUESTIONS - todayStats.questions);
+
+  let validationError: string | null = null;
+  if (activeTab === 'theory') {
+    if (parsedMinutes > MAX_STUDY_MINUTES_PER_ENTRY) {
+      validationError = `Máximo de ${MAX_STUDY_MINUTES_PER_ENTRY} min (8h) por lançamento.`;
+    } else if (parsedMinutes > 0 && parsedMinutes > remainingMinutesToday) {
+      validationError = `Limite diário (${MAX_DAILY_STUDY_MINUTES} min): restam ${remainingMinutesToday} min hoje.`;
+    }
+  } else {
+    if (parsedQuestions > MAX_STUDY_QUESTIONS_PER_ENTRY) {
+      validationError = `Máximo de ${MAX_STUDY_QUESTIONS_PER_ENTRY} questões por lançamento.`;
+    } else if (parsedQuestions > 0 && parsedQuestions > remainingQuestionsToday) {
+      validationError = `Limite diário (${MAX_DAILY_QUESTIONS} questões): restam ${remainingQuestionsToday} hoje.`;
+    }
+  }
+
   const canSubmit =
-    activeTab === 'theory' ? parsedMinutes > 0 : parsedQuestions > 0;
+    !disabled &&
+    !validationError &&
+    (activeTab === 'theory' ? parsedMinutes > 0 : parsedQuestions > 0);
 
   const preview = previewStudyReward(
     stats,
@@ -108,7 +144,7 @@ export function StudyLogCard({
     if (!canSubmit) return;
 
     onAddStudy({
-      subject: subject.trim(),
+      subject: subject.trim().slice(0, 120),
       minutes: parsedMinutes,
       didQuestions,
       questionsDone: parsedQuestions,
@@ -148,25 +184,32 @@ export function StudyLogCard({
       </div>
 
       {/* Sub-abas Dedicadas: Teoria | Questões */}
-      <div className="bg-[#1f1c26] border-b border-[#342e40] px-3.5 pt-2.5 flex items-center gap-1.5">
-        {[
-          { id: 'theory' as StudyTab, label: 'Teoria', icon: <BookOpen className="w-3.5 h-3.5" /> },
-          { id: 'questions' as StudyTab, label: 'Questões', icon: <HelpCircle className="w-3.5 h-3.5" /> },
-        ].map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setActiveTab(t.id)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-t text-xs font-condensed font-bold uppercase tracking-wide border-b-2 transition cursor-pointer ${
-              activeTab === t.id
-                ? 'bg-[#2c2836] text-[#ffbe5d] border-[#ffbe5d]'
-                : 'text-[#a8a1b5] border-transparent hover:text-white hover:bg-[#23202a]'
-            }`}
-          >
-            {t.icon}
-            {t.label}
-          </button>
-        ))}
+      <div className="bg-[#1f1c26] border-b border-[#342e40] px-3.5 pt-2.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          {[
+            { id: 'theory' as StudyTab, label: 'Teoria', icon: <BookOpen className="w-3.5 h-3.5" /> },
+            { id: 'questions' as StudyTab, label: 'Questões', icon: <HelpCircle className="w-3.5 h-3.5" /> },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-t text-xs font-condensed font-bold uppercase tracking-wide border-b-2 transition cursor-pointer ${
+                activeTab === t.id
+                  ? 'bg-[#2c2836] text-[#ffbe5d] border-[#ffbe5d]'
+                  : 'text-[#a8a1b5] border-transparent hover:text-white hover:bg-[#23202a]'
+              }`}
+            >
+              {t.icon}
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <span className="text-[10px] font-condensed text-[#8a8299] pb-1.5">
+          {activeTab === 'theory'
+            ? `Hoje: ${todayStats.minutes}/${MAX_DAILY_STUDY_MINUTES} min`
+            : `Hoje: ${todayStats.questions}/${MAX_DAILY_QUESTIONS} q`}
+        </span>
       </div>
 
       <div className="p-3.5 space-y-3">
@@ -184,6 +227,7 @@ export function StudyLogCard({
                   </label>
                   <input
                     type="text"
+                    maxLength={120}
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Ex.: Português, Matemática, Direito..."
@@ -199,8 +243,8 @@ export function StudyLogCard({
                     type="text"
                     inputMode="numeric"
                     value={minutesInput}
-                    onChange={(e) => setMinutesInput(e.target.value.replace(/[^0-9]/g, ''))}
-                    placeholder="30"
+                    onChange={(e) => setMinutesInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+                    placeholder={`1-${MAX_STUDY_MINUTES_PER_ENTRY}`}
                     className="w-full bg-[#23202a] border border-[#3a3447] rounded px-3 py-2 text-sm text-[#ffbe5d] font-bold focus:outline-none focus:border-[#925cf3]"
                   />
                 </div>
@@ -235,6 +279,7 @@ export function StudyLogCard({
                   </label>
                   <input
                     type="text"
+                    maxLength={120}
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Ex.: Direito Constitucional, Física..."
@@ -250,8 +295,8 @@ export function StudyLogCard({
                     type="text"
                     inputMode="numeric"
                     value={questionsInput}
-                    onChange={(e) => setQuestionsInput(e.target.value.replace(/[^0-9]/g, ''))}
-                    placeholder="20"
+                    onChange={(e) => setQuestionsInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+                    placeholder={`1-${MAX_STUDY_QUESTIONS_PER_ENTRY}`}
                     className="w-full bg-[#23202a] border border-[#3a3447] rounded px-3 py-2 text-sm text-[#24cc8f] font-bold focus:outline-none focus:border-[#925cf3]"
                   />
                 </div>
@@ -275,6 +320,12 @@ export function StudyLogCard({
                 ))}
               </div>
             </>
+          )}
+
+          {validationError && (
+            <p className="text-[11px] font-condensed font-bold text-[#ff8b8e] bg-[#ff6165]/10 border border-[#ff6165]/40 rounded px-2.5 py-1.5">
+              ⚠️ {validationError}
+            </p>
           )}
 
           {/* Prévia em Tempo Real de Recompensa e Contra-Ataque */}
@@ -305,9 +356,11 @@ export function StudyLogCard({
             }`}
           >
             <Plus className="w-4 h-4" />
-            {activeTab === 'theory'
-              ? 'Registrar Teoria & Atacar Boss'
-              : 'Registrar Questões & Atacar Boss'}
+            {disabled
+              ? 'Registrando...'
+              : activeTab === 'theory'
+                ? 'Registrar Teoria & Atacar Boss'
+                : 'Registrar Questões & Atacar Boss'}
           </button>
         </form>
 
@@ -334,80 +387,50 @@ export function StudyLogCard({
               </p>
             </div>
           ) : (
-            filteredEntries.map((entry) => {
-              const isConfirming = confirmDeleteId === entry.id;
-              return (
-                <div
-                  key={entry.id}
-                  className="group flex items-stretch bg-[#2c2836] hover:bg-[#322d3d] border border-[#3a3447] rounded-md overflow-hidden transition shadow-sm"
-                >
-                  <div className="w-10 bg-[#ffbe5d] flex items-center justify-center shrink-0 text-[#1a181d]">
-                    <Check className="w-5 h-5 stroke-[2.5]" />
-                  </div>
-
-                  <div className="flex-1 px-3 py-2.5 min-w-0 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p
-                        className={`text-sm font-medium truncate ${
-                          entry.subject.trim() ? 'text-white' : 'text-[#cfc8dc]'
-                        }`}
-                      >
-                        {getStudyDisplayTitle(entry)}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px]">
-                        {entry.minutes > 0 && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#1a181d] text-[#ffbe5d] font-condensed font-bold">
-                            <Clock className="w-3 h-3" />
-                            {entry.minutes} min
-                          </span>
-                        )}
-                        {entry.didQuestions && entry.questionsDone > 0 && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#1a181d] text-[#24cc8f] font-condensed font-bold">
-                            <CheckCircle2 className="w-3 h-3" />
-                            {entry.questionsDone} questões feitas
-                          </span>
-                        )}
-                        {entry.didEssay && (entry.essaysDone ?? 0) > 0 && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#1a181d] text-[#d6c7ff] font-condensed font-bold">
-                            <FileText className="w-3 h-3" />
-                            {entry.essaysDone} {(entry.essaysDone ?? 0) === 1 ? 'redação' : 'redações'}
-                          </span>
-                        )}
-                        <span className="text-[#8a8299]">{entry.createdAt}</span>
-                      </div>
-                    </div>
-
-                    {isConfirming ? (
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          onClick={() => {
-                            onDeleteStudy(entry.id);
-                            setConfirmDeleteId(null);
-                          }}
-                          className="px-2 py-1 rounded bg-[#ff6165] text-white text-[10px] font-condensed font-bold uppercase"
-                        >
-                          Apagar
-                        </button>
-                        <button
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="px-2 py-1 rounded bg-[#1a181d] text-[#a8a1b5] text-[10px] font-condensed font-bold"
-                        >
-                          Não
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => setConfirmDeleteId(entry.id)}
-                        className="p-1.5 rounded text-[#8a8299] hover:text-[#ff6165] hover:bg-[#1a181d] shrink-0 transition"
-                        title="Remover do histórico"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
+            filteredEntries.map((entry) => (
+              <div
+                key={entry.id}
+                className="group flex items-stretch bg-[#2c2836] hover:bg-[#322d3d] border border-[#3a3447] rounded-md overflow-hidden transition shadow-sm"
+              >
+                <div className="w-10 bg-[#ffbe5d] flex items-center justify-center shrink-0 text-[#1a181d]">
+                  <Check className="w-5 h-5 stroke-[2.5]" />
                 </div>
-              );
-            })
+
+                <div className="flex-1 px-3 py-2.5 min-w-0 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p
+                      className={`text-sm font-medium truncate ${
+                        entry.subject.trim() ? 'text-white' : 'text-[#cfc8dc]'
+                      }`}
+                    >
+                      {getStudyDisplayTitle(entry)}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px]">
+                      {entry.minutes > 0 && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#1a181d] text-[#ffbe5d] font-condensed font-bold">
+                          <Clock className="w-3 h-3" />
+                          {entry.minutes} min
+                        </span>
+                      )}
+                      {entry.didQuestions && entry.questionsDone > 0 && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#1a181d] text-[#24cc8f] font-condensed font-bold">
+                          <CheckCircle2 className="w-3 h-3" />
+                          {entry.questionsDone} questões feitas
+                        </span>
+                      )}
+                      <span className="text-[#8a8299]">{entry.createdAt}</span>
+                    </div>
+                  </div>
+
+                  <span
+                    className="p-1.5 rounded text-[#6e677d] shrink-0"
+                    title="Registro contabilizado no combate (não removível)"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+            ))
           )}
         </div>
       </div>

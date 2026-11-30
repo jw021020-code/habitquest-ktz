@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Check, Dumbbell, Flame, Plus, Trash2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Check, Dumbbell, Flame, Lock, Plus } from 'lucide-react';
 import {
   BossCombatModifiers,
   PlayerStats,
   previewWorkoutReward,
 } from '@/lib/game/formulas';
+import { getDayKey } from '@/lib/game/quests';
 import type { Attributes } from '@/lib/game/items';
 import type { DeckBonusSummary } from '@/lib/game/universes';
 import {
@@ -16,6 +17,11 @@ import {
   getCardioEquivalentKm,
   getCardioIntensityInfo,
   getCardioOption,
+  MAX_DAILY_CARDIO_KM_EQ,
+  MAX_DAILY_MUSC_WORKOUTS,
+  MAX_MUSC_DURATION_MINUTES,
+  MIN_MUSC_DURATION_MINUTES,
+  validateCardioInput,
 } from '@/lib/game/cardio';
 
 export interface WorkoutEntry {
@@ -29,6 +35,7 @@ export interface WorkoutEntry {
   notes?: string;
   createdAt: string;
   loggedAt?: string;
+  rewardApplied?: boolean;
 }
 
 interface WorkoutLogCardProps {
@@ -39,11 +46,14 @@ interface WorkoutLogCardProps {
   bossMods?: BossCombatModifiers;
   catchUpMult?: number;
   deckBonuses?: DeckBonusSummary;
+  nowTs?: number | null;
+  disabled?: boolean;
   onAddWorkout: (entry: Omit<WorkoutEntry, 'id' | 'createdAt'>) => void;
-  onDeleteWorkout: (id: string) => void;
 }
 
 type WorkoutTab = 'musculacao' | 'cardio';
+
+const MUSC_DURATION_PRESETS = [30, 45, 60, 75, 90];
 
 export function WorkoutLogCard({
   entries,
@@ -53,30 +63,53 @@ export function WorkoutLogCard({
   bossMods,
   catchUpMult = 1.0,
   deckBonuses,
+  nowTs,
+  disabled = false,
   onAddWorkout,
-  onDeleteWorkout,
 }: WorkoutLogCardProps) {
   const [activeTab, setActiveTab] = useState<WorkoutTab>('musculacao');
   const [cardioType, setCardioType] = useState<CardioType>('running');
   const [valueInput, setValueInput] = useState('');
   const [durationInput, setDurationInput] = useState('');
+  const [muscDurationInput, setMuscDurationInput] = useState('45');
   const [muscleGroup, setMuscleGroup] = useState('');
   const [notes, setNotes] = useState('');
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const selectedOpt = getCardioOption(cardioType);
   const parsedRaw = Math.max(0, parseFloat(valueInput.replace(',', '.')) || 0);
   const parsedDuration = Math.max(0, parseFloat(durationInput.replace(',', '.')) || 0);
+  const parsedMuscDuration = Math.max(0, parseInt(muscDurationInput, 10) || 0);
+
   const normalizedDuration = selectedOpt.needsDuration
     ? parsedDuration > 0
       ? Math.max(1, Math.round(parsedDuration))
       : 0
     : parsedRaw > 0
-      ? Math.min(selectedOpt.maxRaw, Math.max(1, Math.round(parsedRaw)))
+      ? Math.max(1, Math.round(parsedRaw))
       : 0;
 
+  const todayStats = useMemo(() => {
+    if (nowTs == null) return { muscCount: 0, cardioKmEq: 0 };
+    const todayKey = getDayKey(new Date(nowTs));
+    let muscCount = 0;
+    let cardioKmEq = 0;
+    for (const w of entries) {
+      if (!w.loggedAt) continue;
+      const dt = new Date(w.loggedAt);
+      if (Number.isNaN(dt.getTime()) || getDayKey(dt) !== todayKey) continue;
+      if (w.musculacao) muscCount += 1;
+      cardioKmEq += getCardioEquivalentKm(w);
+    }
+    return { muscCount, cardioKmEq: Math.round(cardioKmEq * 100) / 100 };
+  }, [entries, nowTs]);
+
+  const cardioValidation =
+    activeTab === 'cardio' && parsedRaw > 0
+      ? validateCardioInput(cardioType, parsedRaw, normalizedDuration)
+      : { valid: true };
+
   const cardioInfo =
-    activeTab === 'cardio'
+    activeTab === 'cardio' && cardioValidation.valid
       ? getCardioIntensityInfo({
           cardio: true,
           cardioType,
@@ -86,11 +119,33 @@ export function WorkoutLogCard({
       : { multiplier: 0, kmEq: 0, metricLabel: '', intensityLabel: '' };
   const cardioKmEq = cardioInfo.kmEq;
 
+  let validationError: string | null = null;
+  if (activeTab === 'musculacao') {
+    if (todayStats.muscCount >= MAX_DAILY_MUSC_WORKOUTS) {
+      validationError = `Limite diário de ${MAX_DAILY_MUSC_WORKOUTS} treino muscular por dia atingido.`;
+    } else if (parsedMuscDuration < MIN_MUSC_DURATION_MINUTES || parsedMuscDuration > MAX_MUSC_DURATION_MINUTES) {
+      validationError = `Informe uma duração entre ${MIN_MUSC_DURATION_MINUTES} e ${MAX_MUSC_DURATION_MINUTES} minutos.`;
+    }
+  } else if (parsedRaw > 0) {
+    if (selectedOpt.needsDuration && parsedDuration <= 0) {
+      validationError = null;
+    } else if (!cardioValidation.valid) {
+      validationError = cardioValidation.error ?? 'Valores inválidos para esta modalidade.';
+    } else if (todayStats.cardioKmEq + cardioKmEq > MAX_DAILY_CARDIO_KM_EQ) {
+      validationError = `Limite diário de ${MAX_DAILY_CARDIO_KM_EQ} km eq. no cárdio atingido hoje.`;
+    }
+  }
+
   const canSubmit =
-    activeTab === 'musculacao' ||
-    (activeTab === 'cardio' &&
-      cardioKmEq > 0 &&
-      (!selectedOpt.needsDuration || normalizedDuration > 0));
+    !disabled &&
+    !validationError &&
+    (activeTab === 'musculacao'
+      ? parsedMuscDuration >= MIN_MUSC_DURATION_MINUTES &&
+        parsedMuscDuration <= MAX_MUSC_DURATION_MINUTES &&
+        todayStats.muscCount < MAX_DAILY_MUSC_WORKOUTS
+      : cardioValidation.valid &&
+        cardioKmEq > 0 &&
+        (!selectedOpt.needsDuration || normalizedDuration > 0));
 
   const preview = previewWorkoutReward(
     stats,
@@ -113,8 +168,9 @@ export function WorkoutLogCard({
       onAddWorkout({
         cardio: false,
         musculacao: true,
-        muscleGroup: muscleGroup.trim() || undefined,
-        notes: notes.trim() || undefined,
+        durationMinutes: parsedMuscDuration,
+        muscleGroup: muscleGroup.trim().slice(0, 80) || undefined,
+        notes: notes.trim().slice(0, 160) || undefined,
       });
       setMuscleGroup('');
       setNotes('');
@@ -124,12 +180,8 @@ export function WorkoutLogCard({
         musculacao: false,
         cardioType,
         km: selectedOpt.unit === 'km' ? Math.min(selectedOpt.maxRaw, parsedRaw) : undefined,
-        durationMinutes: selectedOpt.needsDuration
-          ? Math.max(1, Math.round(parsedDuration))
-          : selectedOpt.unit === 'min'
-            ? Math.min(selectedOpt.maxRaw, Math.round(parsedRaw))
-            : undefined,
-        notes: notes.trim() || undefined,
+        durationMinutes: normalizedDuration,
+        notes: notes.trim().slice(0, 160) || undefined,
       });
       setValueInput('');
       setDurationInput('');
@@ -167,32 +219,40 @@ export function WorkoutLogCard({
       </div>
 
       {/* Sub-abas Dedicadas: Musculação | Cárdio */}
-      <div className="bg-[#1f1c26] border-b border-[#342e40] px-3.5 pt-2.5 flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => setActiveTab('musculacao')}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-t text-xs font-condensed font-bold uppercase tracking-wide border-b-2 transition cursor-pointer ${
-            activeTab === 'musculacao'
-              ? 'bg-[#2c2836] text-[#d6c7ff] border-[#925cf3]'
-              : 'text-[#a8a1b5] border-transparent hover:text-white hover:bg-[#23202a]'
-          }`}
-        >
-          <Dumbbell className="w-3.5 h-3.5" />
-          Musculação
-        </button>
+      <div className="bg-[#1f1c26] border-b border-[#342e40] px-3.5 pt-2.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab('musculacao')}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-t text-xs font-condensed font-bold uppercase tracking-wide border-b-2 transition cursor-pointer ${
+              activeTab === 'musculacao'
+                ? 'bg-[#2c2836] text-[#d6c7ff] border-[#925cf3]'
+                : 'text-[#a8a1b5] border-transparent hover:text-white hover:bg-[#23202a]'
+            }`}
+          >
+            <Dumbbell className="w-3.5 h-3.5" />
+            Musculação
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('cardio')}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-t text-xs font-condensed font-bold uppercase tracking-wide border-b-2 transition cursor-pointer ${
-            activeTab === 'cardio'
-              ? 'bg-[#2c2836] text-[#ffbe5d] border-[#ffbe5d]'
-              : 'text-[#a8a1b5] border-transparent hover:text-white hover:bg-[#23202a]'
-          }`}
-        >
-          <Flame className="w-3.5 h-3.5" />
-          Cárdio
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('cardio')}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-t text-xs font-condensed font-bold uppercase tracking-wide border-b-2 transition cursor-pointer ${
+              activeTab === 'cardio'
+                ? 'bg-[#2c2836] text-[#ffbe5d] border-[#ffbe5d]'
+                : 'text-[#a8a1b5] border-transparent hover:text-white hover:bg-[#23202a]'
+            }`}
+          >
+            <Flame className="w-3.5 h-3.5" />
+            Cárdio
+          </button>
+        </div>
+
+        <span className="text-[10px] font-condensed text-[#8a8299] pb-1.5">
+          {activeTab === 'musculacao'
+            ? `Hoje: ${todayStats.muscCount}/${MAX_DAILY_MUSC_WORKOUTS} treino`
+            : `Hoje: ${todayStats.cardioKmEq.toFixed(1).replace('.', ',')}/${MAX_DAILY_CARDIO_KM_EQ} km eq.`}
+        </span>
       </div>
 
       <div className="p-3.5 space-y-3">
@@ -201,17 +261,52 @@ export function WorkoutLogCard({
           className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3.5 space-y-3 text-sm shadow-inner"
         >
           {activeTab === 'musculacao' ? (
-            <div>
-              <label className="block text-xs font-condensed font-bold text-[#cfc8dc] mb-1">
-                Grupo Muscular / Foco (opcional)
-              </label>
-              <input
-                type="text"
-                value={muscleGroup}
-                onChange={(e) => setMuscleGroup(e.target.value)}
-                placeholder="Ex.: Peito e Tríceps, Costas, Pernas, Full Body..."
-                className="w-full bg-[#23202a] border border-[#3a3447] rounded px-3 py-2 text-sm text-[#f3f1f7] placeholder-[#6e677d] focus:outline-none focus:border-[#925cf3]"
-              />
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-condensed font-bold text-[#cfc8dc] mb-1">
+                    Grupo Muscular / Foco (opcional)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={muscleGroup}
+                    onChange={(e) => setMuscleGroup(e.target.value)}
+                    placeholder="Ex.: Peito e Tríceps, Costas, Pernas, Full Body..."
+                    className="w-full bg-[#23202a] border border-[#3a3447] rounded px-3 py-2 text-sm text-[#f3f1f7] placeholder-[#6e677d] focus:outline-none focus:border-[#925cf3]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-condensed font-bold text-[#d6c7ff] mb-1">
+                    Duração (min)*
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={muscDurationInput}
+                    onChange={(e) => setMuscDurationInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
+                    placeholder={`${MIN_MUSC_DURATION_MINUTES}-${MAX_MUSC_DURATION_MINUTES}`}
+                    className="w-full bg-[#23202a] border border-[#925cf3]/40 rounded px-3 py-2 text-sm text-[#d6c7ff] font-bold focus:outline-none focus:border-[#925cf3]"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-[#8a8299] mr-1">Duração rápida (mín. {MIN_MUSC_DURATION_MINUTES}m · 1x/dia):</span>
+                {MUSC_DURATION_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setMuscDurationInput(String(preset))}
+                    className={`px-2 py-0.5 rounded text-[11px] font-condensed font-bold border transition cursor-pointer ${
+                      parsedMuscDuration === preset
+                        ? 'bg-[#6133b4] border-[#925cf3] text-white'
+                        : 'bg-[#23202a] border-[#3a3447] text-[#a8a1b5] hover:text-white'
+                    }`}
+                  >
+                    {preset}m
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <>
@@ -274,7 +369,8 @@ export function WorkoutLogCard({
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       type="number"
-                      min="0"
+                      min="0.1"
+                      max={selectedOpt.maxRaw}
                       step="0.1"
                       value={valueInput}
                       onChange={(e) => setValueInput(e.target.value)}
@@ -283,7 +379,8 @@ export function WorkoutLogCard({
                     />
                     <input
                       type="number"
-                      min="1"
+                      min="2"
+                      max="360"
                       step="1"
                       value={durationInput}
                       onChange={(e) => setDurationInput(e.target.value)}
@@ -294,7 +391,8 @@ export function WorkoutLogCard({
                 ) : (
                   <input
                     type="number"
-                    min="0"
+                    min="5"
+                    max={selectedOpt.maxRaw}
                     step="1"
                     value={valueInput}
                     onChange={(e) => setValueInput(e.target.value)}
@@ -303,7 +401,7 @@ export function WorkoutLogCard({
                   />
                 )}
 
-                {selectedOpt.needsDuration && parsedRaw > 0 && parsedDuration > 0 && (
+                {selectedOpt.needsDuration && parsedRaw > 0 && parsedDuration > 0 && cardioValidation.valid && (
                   <div className="mt-1.5 inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#23202a] border border-[#24cc8f]/40 text-[11px] font-condensed font-bold text-[#24cc8f]">
                     <span>{cardioInfo.intensityLabel}</span>
                     <span>· {cardioInfo.metricLabel}</span>
@@ -324,16 +422,23 @@ export function WorkoutLogCard({
             </label>
             <input
               type="text"
+              maxLength={160}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={
                 activeTab === 'musculacao'
-                  ? 'Ex.: Carga progressiva, 50 min de treino'
+                  ? 'Ex.: Carga progressiva, série até a falha'
                   : 'Ex.: Ritmo leve, parque ou esteira'
               }
               className="w-full bg-[#23202a] border border-[#3a3447] rounded px-3 py-2 text-sm text-[#f3f1f7] placeholder-[#6e677d] focus:outline-none focus:border-[#925cf3]"
             />
           </div>
+
+          {validationError && (
+            <p className="text-[11px] font-condensed font-bold text-[#ff8b8e] bg-[#ff6165]/10 border border-[#ff6165]/40 rounded px-2.5 py-1.5">
+              ⚠️ {validationError}
+            </p>
+          )}
 
           {/* Prévia em Tempo Real */}
           <div className="bg-[#23202a] border border-[#342e40] rounded px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-condensed">
@@ -356,9 +461,11 @@ export function WorkoutLogCard({
               <span className="text-[#6e677d]">
                 {activeTab === 'cardio'
                   ? selectedOpt.needsDuration
-                    ? 'Informe distância e duração'
-                    : 'Informe a duração (min)'
-                  : 'Pronto para registrar'}
+                    ? 'Informe distância e duração válidas'
+                    : 'Informe duração entre 5 e 60 min'
+                  : validationError
+                    ? 'Aguardando próximo dia / ajuste'
+                    : 'Pronto para registrar'}
               </span>
             )}
           </div>
@@ -373,9 +480,11 @@ export function WorkoutLogCard({
             }`}
           >
             <Plus className="w-4 h-4" />
-            {activeTab === 'musculacao'
-              ? 'Registrar Musculação & Atacar Boss'
-              : `Registrar ${selectedOpt.label} & Atacar Boss`}
+            {disabled
+              ? 'Registrando...'
+              : activeTab === 'musculacao'
+                ? 'Registrar Musculação & Atacar Boss'
+                : `Registrar ${selectedOpt.label} & Atacar Boss`}
           </button>
         </form>
 
@@ -390,7 +499,6 @@ export function WorkoutLogCard({
           ) : (
             entries.map((entry) => {
               const isCombo = entry.cardio && entry.musculacao;
-              const isConfirming = confirmDeleteId === entry.id;
               return (
                 <div
                   key={entry.id}
@@ -411,6 +519,7 @@ export function WorkoutLogCard({
                         {entry.musculacao && (
                           <span className="text-xs font-condensed font-bold px-2 py-0.5 rounded bg-[#925cf3]/20 text-[#d6c7ff] border border-[#925cf3]/40">
                             Musculação{entry.muscleGroup ? ` · ${entry.muscleGroup}` : ''}
+                            {!entry.cardio && entry.durationMinutes ? ` (${entry.durationMinutes} min)` : ''}
                           </span>
                         )}
                         {isCombo && (
@@ -425,33 +534,12 @@ export function WorkoutLogCard({
                       )}
                     </div>
 
-                    {isConfirming ? (
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          onClick={() => {
-                            onDeleteWorkout(entry.id);
-                            setConfirmDeleteId(null);
-                          }}
-                          className="px-2 py-1 rounded bg-[#ff6165] text-white text-[10px] font-condensed font-bold uppercase"
-                        >
-                          Apagar
-                        </button>
-                        <button
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="px-2 py-1 rounded bg-[#1a181d] text-[#a8a1b5] text-[10px] font-condensed font-bold"
-                        >
-                          Não
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => setConfirmDeleteId(entry.id)}
-                        className="p-1.5 rounded text-[#8a8299] hover:text-[#ff6165] hover:bg-[#1a181d] shrink-0 transition"
-                        title="Remover do histórico"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
+                    <span
+                      className="p-1.5 rounded text-[#6e677d] shrink-0"
+                      title="Registro contabilizado no combate (não removível)"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                    </span>
                   </div>
                 </div>
               );

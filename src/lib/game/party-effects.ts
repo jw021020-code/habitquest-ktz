@@ -38,6 +38,8 @@ export interface ReconcilePartyEffectsResult {
 }
 
 export const PARTY_BUFF_CAP = 25;
+export const MAX_PARTY_HEAL_AMOUNT = 150;
+export const MAX_PARTY_MANA_AMOUNT = 24;
 const OFFLINE_EFFECT_WINDOW_MS = 48 * 60 * 60 * 1000;
 const MAX_STORED_EFFECT_IDS = 120;
 
@@ -46,27 +48,32 @@ export function parsePartySkillMessage(content: string): ParsedPartyEffect | nul
 
   const healMatch = content.match(/\+(\d+) STA para toda a KTZ/);
   if (healMatch) {
-    return { kind: 'heal', amount: Number(healMatch[1]), skillName: 'Muralha da Guilda' };
+    const amount = Math.min(MAX_PARTY_HEAL_AMOUNT, Math.max(1, Number(healMatch[1]) || 0));
+    return { kind: 'heal', amount, skillName: 'Muralha da Guilda' };
   }
 
   const manaMatch = content.match(/\+(\d+) MP para toda a KTZ/);
   if (manaMatch) {
-    return { kind: 'mana', amount: Number(manaMatch[1]), skillName: 'Onda Etérea' };
+    const amount = Math.min(MAX_PARTY_MANA_AMOUNT, Math.max(1, Number(manaMatch[1]) || 0));
+    return { kind: 'mana', amount, skillName: 'Onda Etérea' };
   }
 
   const conMatch = content.match(/\+(\d+) CON para toda a KTZ/);
   if (conMatch) {
-    return { kind: 'buff_con', amount: Number(conMatch[1]), skillName: 'Bastião da Guilda' };
+    const amount = Math.min(PARTY_BUFF_CAP, Math.max(1, Number(conMatch[1]) || 0));
+    return { kind: 'buff_con', amount, skillName: 'Bastião da Guilda' };
   }
 
   const strMatch = content.match(/\+(\d+) STR para toda a KTZ/);
   if (strMatch) {
-    return { kind: 'buff_str', amount: Number(strMatch[1]), skillName: 'Grito de Guerra' };
+    const amount = Math.min(PARTY_BUFF_CAP, Math.max(1, Number(strMatch[1]) || 0));
+    return { kind: 'buff_str', amount, skillName: 'Grito de Guerra' };
   }
 
   const perMatch = content.match(/\+(\d+) PER para toda a KTZ/);
   if (perMatch) {
-    return { kind: 'buff_per', amount: Number(perMatch[1]), skillName: 'Marcar Presa' };
+    const amount = Math.min(PARTY_BUFF_CAP, Math.max(1, Number(perMatch[1]) || 0));
+    return { kind: 'buff_per', amount, skillName: 'Marcar Presa' };
   }
 
   if (content.includes('Boss Vulnerável')) {
@@ -152,7 +159,7 @@ export function reconcilePartySkillMessages({
     const parsed = parsePartySkillMessage(m.content);
     if (!parsed) continue;
 
-    // Restaura sempre debuffs do Boss atual (mesmo na 1ª inicialização pós-v1.2.2 ou após F5)
+    // Restaura debuffs e buffs ativos do Boss atual (inclusive na 1ª inicialização ou após F5)
     const isBossDebuff = parsed.kind === 'boss_vulnerable' || parsed.kind === 'boss_weaken';
     if (isBossDebuff && msgMs > lastBossDefeatMs) {
       if (parsed.kind === 'boss_vulnerable' && !nextBossMods.vulnerable) {
@@ -176,11 +183,18 @@ export function reconcilePartySkillMessages({
       continue;
     }
 
+    const isAttrBuff =
+      parsed.kind === 'buff_con' || parsed.kind === 'buff_str' || parsed.kind === 'buff_per';
+
     if (isFirstInit) {
-      // Marca como visto sem aplicar retroativamente
+      // Na 1ª inicialização, buffs de atributo do Boss atual não são re-aplicados manualmente
+      // se o banco já contém stats.buffs sincronizado, mas são marcados como vistos com watermark atualizado.
       if (!knownIds.has(m.id)) {
         knownIds.add(m.id);
         nextAppliedIds.push(m.id);
+      }
+      if (isAttrBuff && msgMs > lastBossDefeatMs && msgMs > maxSeenMs) {
+        maxSeenMs = msgMs;
       }
       continue;
     }
@@ -198,8 +212,6 @@ export function reconcilePartySkillMessages({
     if (nowMs - msgMs > OFFLINE_EFFECT_WINDOW_MS) continue;
 
     // Buffs de atributo só valem para o Boss atual (após a última derrota)
-    const isAttrBuff =
-      parsed.kind === 'buff_con' || parsed.kind === 'buff_str' || parsed.kind === 'buff_per';
     if (isAttrBuff && msgMs <= lastBossDefeatMs) {
       knownIds.add(m.id);
       nextAppliedIds.push(m.id);

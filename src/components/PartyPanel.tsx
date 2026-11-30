@@ -44,6 +44,7 @@ export interface PartyChatMessage {
 interface PartyPanelProps {
   visible: boolean;
   isOnline: boolean;
+  currentUserId?: string | null;
   heroName: string;
   heroStats: PlayerStats;
   heroMetrics: HeroMetrics;
@@ -93,6 +94,7 @@ function getLogBorderStyle(text: string): string {
 export function PartyPanel({
   visible,
   isOnline,
+  currentUserId,
   heroName,
   heroStats,
   heroMetrics,
@@ -129,15 +131,22 @@ export function PartyPanel({
 
   if (!visible) return null;
 
+  const isLeader = !isOnline || Boolean(currentUserId && remoteParty?.leader_id === currentUserId);
+  const matchesCurrentBoss = (mMetrics?: Partial<HeroMetrics> | null): boolean => {
+    if (!mMetrics || mMetrics.currentBossStage !== bossStage) return false;
+    if (remoteParty?.boss_instance_id && mMetrics.currentBossInstanceId) {
+      return mMetrics.currentBossInstanceId === remoteParty.boss_instance_id;
+    }
+    return true;
+  };
+
   const bossPct = Math.max(0, Math.min(100, Math.round((bossHp / Math.max(1, bossMaxHp)) * 100)));
   const bossMeta = getBossById(bossId);
   const historyLogs = messages.filter((m) => m.kind === 'system');
   const chatMessages = messages.filter((m) => m.kind === 'chat');
 
-  const localBossDmg =
-    heroMetrics.currentBossStage === bossStage ? (heroMetrics.currentBossDamage ?? 0) : 0;
-  const localBossAssist =
-    heroMetrics.currentBossStage === bossStage ? (heroMetrics.currentBossAssist ?? 0) : 0;
+  const localBossDmg = matchesCurrentBoss(heroMetrics) ? (heroMetrics.currentBossDamage ?? 0) : 0;
+  const localBossAssist = matchesCurrentBoss(heroMetrics) ? (heroMetrics.currentBossAssist ?? 0) : 0;
   const myContribution = getBossContributionReward(
     localBossDmg,
     bossMaxHp,
@@ -154,10 +163,8 @@ export function PartyPanel({
       ? Math.max(
           0,
           ...remoteMembers.map((m) => {
-            const d =
-              m.metrics?.currentBossStage === bossStage ? (m.metrics?.currentBossDamage ?? 0) : 0;
-            const a =
-              m.metrics?.currentBossStage === bossStage ? (m.metrics?.currentBossAssist ?? 0) : 0;
+            const d = matchesCurrentBoss(m.metrics) ? (m.metrics?.currentBossDamage ?? 0) : 0;
+            const a = matchesCurrentBoss(m.metrics) ? (m.metrics?.currentBossAssist ?? 0) : 0;
             return getContribTotal(d, a);
           })
         )
@@ -385,22 +392,10 @@ export function PartyPanel({
               {remoteParty && remoteMembers.length > 0 ? (
                 [...remoteMembers]
                   .sort((a, b) => {
-                    const da =
-                      a.metrics?.currentBossStage === bossStage
-                        ? (a.metrics?.currentBossDamage ?? 0)
-                        : 0;
-                    const aa =
-                      a.metrics?.currentBossStage === bossStage
-                        ? (a.metrics?.currentBossAssist ?? 0)
-                        : 0;
-                    const db =
-                      b.metrics?.currentBossStage === bossStage
-                        ? (b.metrics?.currentBossDamage ?? 0)
-                        : 0;
-                    const ab =
-                      b.metrics?.currentBossStage === bossStage
-                        ? (b.metrics?.currentBossAssist ?? 0)
-                        : 0;
+                    const da = matchesCurrentBoss(a.metrics) ? (a.metrics?.currentBossDamage ?? 0) : 0;
+                    const aa = matchesCurrentBoss(a.metrics) ? (a.metrics?.currentBossAssist ?? 0) : 0;
+                    const db = matchesCurrentBoss(b.metrics) ? (b.metrics?.currentBossDamage ?? 0) : 0;
+                    const ab = matchesCurrentBoss(b.metrics) ? (b.metrics?.currentBossAssist ?? 0) : 0;
                     return getContribTotal(db, ab) - getContribTotal(da, aa) || b.level - a.level;
                   })
                   .map((member) => {
@@ -413,14 +408,12 @@ export function PartyPanel({
                       Math.min(100, Math.round((member.mp / Math.max(1, member.max_mp)) * 100))
                     );
                     const clsMeta = CLASS_INFO[member.hero_class] ?? CLASS_INFO.warrior;
-                    const dmg =
-                      member.metrics?.currentBossStage === bossStage
-                        ? (member.metrics?.currentBossDamage ?? 0)
-                        : 0;
-                    const assist =
-                      member.metrics?.currentBossStage === bossStage
-                        ? (member.metrics?.currentBossAssist ?? 0)
-                        : 0;
+                    const dmg = matchesCurrentBoss(member.metrics)
+                      ? (member.metrics?.currentBossDamage ?? 0)
+                      : 0;
+                    const assist = matchesCurrentBoss(member.metrics)
+                      ? (member.metrics?.currentBossAssist ?? 0)
+                      : 0;
                     const totalContrib = getContribTotal(dmg, assist);
                     const dmgPct =
                       bossMaxHp > 0
@@ -830,13 +823,28 @@ export function PartyPanel({
                         Drops: 1 a 3 Ovos/Poções (por contribuição)
                       </span>
                       <button
+                        disabled={!isLeader}
                         onClick={() => {
+                          if (!isLeader) return;
                           onSelectBossMission(index, selectedCycle);
                           setCatalogOpen(false);
                         }}
-                        className="px-3 py-1.5 rounded bg-[#6133b4] hover:bg-[#7241cc] text-white text-[11px] font-condensed font-bold uppercase tracking-wider transition"
+                        title={
+                          !isLeader
+                            ? 'Apenas o líder da guilda pode trocar ou reiniciar o Boss'
+                            : undefined
+                        }
+                        className={`px-3 py-1.5 rounded text-[11px] font-condensed font-bold uppercase tracking-wider transition ${
+                          isLeader
+                            ? 'bg-[#6133b4] hover:bg-[#7241cc] text-white cursor-pointer'
+                            : 'bg-[#2c2836] text-[#8a8299] border border-[#3a3447] cursor-not-allowed'
+                        }`}
                       >
-                        {isCurrent ? 'Reiniciar Boss' : '⚔️ Desafiar'}
+                        {!isLeader
+                          ? '🔒 Somente Líder'
+                          : isCurrent
+                            ? 'Reiniciar Boss'
+                            : '⚔️ Desafiar'}
                       </button>
                     </div>
                   </div>

@@ -90,6 +90,94 @@ const CYCLING_SPEED_POINTS: [number, number][] = [
   [30, 0.5],
 ];
 
+export const MAX_DAILY_CARDIO_KM_EQ = 30;
+export const MIN_MUSC_DURATION_MINUTES = 20;
+export const MAX_MUSC_DURATION_MINUTES = 240;
+export const MAX_DAILY_MUSC_WORKOUTS = 1;
+
+export interface CardioValidationResult {
+  valid: boolean;
+  error?: string;
+}
+
+/**
+ * Valida coerência física (pace/velocidade/duração) do cárdio para bloquear valores irreais.
+ */
+export function validateCardioInput(
+  type: CardioType,
+  kmOrMinutes: number,
+  durationMinutes: number
+): CardioValidationResult {
+  if (!Number.isFinite(kmOrMinutes) || kmOrMinutes <= 0) {
+    return { valid: false, error: 'Informe um valor positivo.' };
+  }
+
+  if (type === 'hiit') {
+    if (!Number.isFinite(kmOrMinutes) || kmOrMinutes < 5) {
+      return { valid: false, error: 'Duração mínima para HIIT / Funcional é de 5 minutos.' };
+    }
+    if (kmOrMinutes > 60) {
+      return { valid: false, error: 'Duração máxima por registro de HIIT é de 60 minutos.' };
+    }
+    return { valid: true };
+  }
+
+  if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) {
+    return { valid: false, error: 'Informe a duração em minutos.' };
+  }
+
+  if (type === 'cycling') {
+    if (kmOrMinutes < 0.5) {
+      return { valid: false, error: 'Distância mínima para bicicleta é 0,5 km.' };
+    }
+    if (kmOrMinutes > 45) {
+      return { valid: false, error: 'Distância máxima por registro de bicicleta é 45 km.' };
+    }
+    if (durationMinutes < 3 || durationMinutes > 360) {
+      return { valid: false, error: 'Duração do pedal deve ficar entre 3 e 360 minutos.' };
+    }
+    const speedKmh = kmOrMinutes / (durationMinutes / 60);
+    if (speedKmh > 55) {
+      return {
+        valid: false,
+        error: `Velocidade irreal (${speedKmh.toFixed(1).replace('.', ',')} km/h > 55 km/h). Confira distância e tempo.`,
+      };
+    }
+    if (speedKmh < 5) {
+      return {
+        valid: false,
+        error: `Velocidade muito baixa (${speedKmh.toFixed(1).replace('.', ',')} km/h < 5 km/h). Confira os dados.`,
+      };
+    }
+    return { valid: true };
+  }
+
+  // Corrida / Caminhada
+  if (kmOrMinutes < 0.1) {
+    return { valid: false, error: 'Distância mínima é 0,1 km.' };
+  }
+  if (kmOrMinutes > 15) {
+    return { valid: false, error: 'Distância máxima por registro é 15 km.' };
+  }
+  if (durationMinutes < 2 || durationMinutes > 300) {
+    return { valid: false, error: 'Duração deve ficar entre 2 e 300 minutos.' };
+  }
+  const pace = durationMinutes / kmOrMinutes;
+  if (pace < 2.5) {
+    return {
+      valid: false,
+      error: `Pace irreal (${formatPace(pace)} < 2:30 min/km). Confira distância e tempo.`,
+    };
+  }
+  if (pace > 30) {
+    return {
+      valid: false,
+      error: `Ritmo muito lento (${formatPace(pace)} > 30:00 min/km). Confira distância e tempo.`,
+    };
+  }
+  return { valid: true };
+}
+
 export function getRunningPaceMultiplier(paceMinPerKm: number): number {
   return Math.round(interpolatePiecewise(paceMinPerKm, PACE_POINTS) * 1000) / 1000;
 }

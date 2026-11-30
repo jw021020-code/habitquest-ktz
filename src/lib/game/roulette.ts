@@ -179,6 +179,8 @@ export interface RouletteState {
   pityCounter: number;
   totalSpins: number;
   lastPrizeLabel?: string;
+  lastSlotIndex?: number;
+  lastSpinAt?: number;
 }
 
 export const DEFAULT_ROULETTE_STATE: RouletteState = {
@@ -397,6 +399,8 @@ export function spinRoulette(
     pityCounter: isJackpot ? 0 : state.pityCounter + 1,
     totalSpins: state.totalSpins + 1,
     lastPrizeLabel: prizeSummary,
+    lastSlotIndex: slotIndex,
+    lastSpinAt: now.getTime(),
   };
 
   return {

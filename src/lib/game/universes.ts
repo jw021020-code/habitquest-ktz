@@ -99,27 +99,34 @@ export function syncUniverseProgress(
   state: UniversesState = DEFAULT_UNIVERSES_STATE,
   nowMs: number = Date.now()
 ): UniversesState {
+  const safeNowMs = Math.max(0, Number.isFinite(nowMs) ? nowMs : Date.now());
+  const rawLast = Number.isFinite(state.lastTickAt) ? state.lastTickAt : 0;
+  // Protege contra clock tampering: nunca aceita lastTickAt no futuro nem negativo
+  const clampedLast = rawLast > 0 ? Math.min(safeNowMs, rawLast) : safeNowMs;
+
   const activeId = state.activeUniverseId;
   if (!activeId) {
-    return state.lastTickAt === 0 ? { ...state, lastTickAt: nowMs } : state;
+    if (rawLast === 0 || rawLast > safeNowMs) {
+      return { ...state, lastTickAt: safeNowMs };
+    }
+    return state;
   }
   const uni = getUniverseById(activeId);
   if (!uni || uni.comingSoon) {
-    return { ...state, activeUniverseId: null, lastTickAt: nowMs };
+    return { ...state, activeUniverseId: null, lastTickAt: safeNowMs };
   }
 
-  const last = state.lastTickAt > 0 ? state.lastTickAt : nowMs;
-  const elapsed = Math.max(0, nowMs - last);
-  const prevMs = Math.max(0, state.progressByUniverse[activeId] ?? 0);
+  const elapsed = Math.max(0, safeNowMs - clampedLast);
+  const prevMs = Math.min(MAX_PROGRESS_MS, Math.max(0, state.progressByUniverse[activeId] ?? 0));
   const nextMs = Math.min(MAX_PROGRESS_MS, prevMs + elapsed);
 
-  if (nextMs === prevMs && state.lastTickAt === nowMs) {
+  if (nextMs === prevMs && state.lastTickAt === safeNowMs) {
     return state;
   }
 
   return {
     ...state,
-    lastTickAt: nowMs,
+    lastTickAt: safeNowMs,
     progressByUniverse: {
       ...state.progressByUniverse,
       [activeId]: nextMs,

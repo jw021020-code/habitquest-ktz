@@ -9,7 +9,7 @@ create table if not exists public.app_config (
 );
 
 insert into public.app_config (id, min_client_info)
-values ('global', 'habitquest-ktz/2.0.1')
+values ('global', 'habitquest-ktz/2.0.2')
 on conflict (id) do update
 set min_client_info = excluded.min_client_info,
     updated_at = now();

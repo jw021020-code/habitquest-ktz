@@ -70,6 +70,7 @@ interface EquipmentPanelProps {
   costume: EquippedGear;
   useCostume: boolean;
   inventory: string[];
+  purchasedShopIds?: string[];
   stable: StableState;
   totalAttributes: Attributes;
   fragments?: number;
@@ -79,7 +80,7 @@ interface EquipmentPanelProps {
   onSalvageItems?: (itemIds: string[]) => void;
   onChangeAppearance: (next: CharacterAppearance) => void;
   onBuyItem: (item: EquipmentItem, afterBuy?: 'bag' | 'equip' | 'costume') => void;
-  onBuyBatchItems: (items: EquipmentItem[]) => void;
+  onBuyBatchItems: (items: EquipmentItem[], afterBuy?: 'bag' | 'equip' | 'costume') => void;
   onBuyPotion: () => void;
   onBuyArmoire: (count?: number) => void;
   onBuyHatchPotion: (count?: number) => void;
@@ -198,6 +199,7 @@ export function EquipmentPanel({
   costume,
   useCostume,
   inventory,
+  purchasedShopIds = [],
   stable,
   totalAttributes,
   fragments = 0,
@@ -259,10 +261,31 @@ export function EquipmentPanel({
   const q = searchQuery.trim().toLowerCase();
 
   const getEquippedDelta = (item: EquipmentItem): number => {
-    const cur = getEquipmentById(equipped[item.slot]);
     const itemEff = getItemEffectiveStats(item, heroClass, enhancements[item.id] ?? 0);
+    if (item.slot === 'weapon' && item.twoHanded) {
+      const curWeapon = getEquipmentById(equipped.weapon);
+      const curShield = getEquipmentById(equipped.shield);
+      const curWeaponSum = curWeapon
+        ? getStatSum(getItemEffectiveStats(curWeapon, heroClass, enhancements[curWeapon.id] ?? 0))
+        : 0;
+      const curShieldSum = curShield
+        ? getStatSum(getItemEffectiveStats(curShield, heroClass, enhancements[curShield.id] ?? 0))
+        : 0;
+      return getStatSum(itemEff) - (curWeaponSum + curShieldSum);
+    }
+    const cur = getEquipmentById(equipped[item.slot]);
     const curEff = cur ? getItemEffectiveStats(cur, heroClass, enhancements[cur.id] ?? 0) : undefined;
-    return getStatSum(itemEff) - (curEff ? getStatSum(curEff) : 0);
+    let delta = getStatSum(itemEff) - (curEff ? getStatSum(curEff) : 0);
+    if (item.slot === 'shield') {
+      const curWeapon = getEquipmentById(equipped.weapon);
+      if (curWeapon?.twoHanded) {
+        const curWeaponSum = getStatSum(
+          getItemEffectiveStats(curWeapon, heroClass, enhancements[curWeapon.id] ?? 0)
+        );
+        delta -= curWeaponSum;
+      }
+    }
+    return delta;
   };
 
   const ownedCountBySlot = ALL_SLOTS.reduce(
@@ -318,7 +341,7 @@ export function EquipmentPanel({
   const visibleOwnedItems = ownedItems.slice(0, invVisibleLimit);
 
   const filteredShopItems = EQUIPMENT_CATALOG.filter((item) => {
-    if (inventory.includes(item.id)) return false;
+    if (inventory.includes(item.id) || purchasedShopIds.includes(item.id)) return false;
     const rarity = getItemRarity(item);
     if (isDropOnlyRarity(rarity)) return false;
     if (shopFilter !== 'all' && item.heroClass !== shopFilter) return false;
@@ -2045,9 +2068,15 @@ export function EquipmentPanel({
                   {visibleShopItems.length > 0 && (
                     <button
                       disabled={gold < visibleShopTotalCost}
-                      onClick={() => onBuyBatchItems(visibleShopItems)}
+                      onClick={() => onBuyBatchItems(visibleShopItems, afterBuyMode)}
                       className="px-3 py-1.5 rounded bg-[#ffbe5d]/20 hover:bg-[#ffbe5d]/30 disabled:opacity-40 border border-[#ffbe5d]/50 text-[#ffbe5d] text-[11px] font-condensed font-bold flex items-center gap-1 transition"
-                      title="Compra todos os itens visíveis nesta página e guarda na mochila"
+                      title={
+                        afterBuyMode === 'equip'
+                          ? 'Compra todos os itens visíveis e já equipa'
+                          : afterBuyMode === 'costume'
+                            ? 'Compra todos os itens visíveis e veste como Fantasia'
+                            : 'Compra todos os itens visíveis nesta página e guarda na mochila'
+                      }
                     >
                       <Coins className="w-3.5 h-3.5" />
                       Comprar Página ({visibleShopItems.length} · {visibleShopTotalCost} GP)

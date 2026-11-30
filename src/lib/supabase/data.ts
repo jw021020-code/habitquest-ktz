@@ -4,6 +4,7 @@ import { StableState } from '@/lib/game/pets';
 import { HeroMetrics } from '@/lib/game/achievements';
 import { StudyEntry } from '@/components/StudyLogCard';
 import { WorkoutEntry } from '@/components/WorkoutLogCard';
+import { CompensationPackage } from '@/components/CompensationModal';
 
 export interface RemoteProfile {
   id: string;
@@ -17,7 +18,6 @@ export interface RemoteProfile {
   xp: number;
   xp_to_next: number;
   gold: number;
-  is_sleeping: boolean;
   rebirths: number;
   allocated_stats: Attributes;
   buffs?: Attributes;
@@ -31,6 +31,7 @@ export interface RemoteProfile {
   study_entries?: StudyEntry[];
   workout_entries?: WorkoutEntry[];
   party_id: string | null;
+  created_at?: string;
 }
 
 export interface RemoteParty {
@@ -39,6 +40,8 @@ export interface RemoteParty {
   invite_code: string;
   leader_id: string | null;
   boss_stage?: number;
+  boss_instance_id?: string;
+  last_transition_reason?: string;
   boss_id: string;
   boss_name: string;
   boss_sprite: string;
@@ -47,6 +50,8 @@ export interface RemoteParty {
   boss_attack: number;
   reward_gold: number;
   reward_xp: number;
+  boss_vulnerable?: boolean;
+  boss_weakened?: boolean;
 }
 
 export interface RemotePartyMessage {
@@ -57,6 +62,50 @@ export interface RemotePartyMessage {
   kind: 'chat' | 'system';
   content: string;
   created_at: string;
+}
+
+export interface RemotePlayerGrant {
+  user_id: string;
+  nov2026_workout_grant: boolean;
+  pending_compensation: CompensationPackage | null;
+}
+
+export interface RpcActionResponse<T = Record<string, unknown>> {
+  ok: boolean;
+  error?: string;
+  outdated?: boolean;
+  profile?: RemoteProfile;
+  party?: RemoteParty | null;
+  result?: T;
+}
+
+export async function fetchServerNowMs(): Promise<number | null> {
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase.rpc('get_server_now');
+    if (!error && typeof data === 'string') {
+      const parsed = Date.parse(data);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+  } catch {
+    // fallback para /api/time abaixo
+  }
+
+  try {
+    const res = await fetch(`/api/time?t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { nowMs?: number };
+      if (typeof json.nowMs === 'number' && Number.isFinite(json.nowMs)) {
+        return json.nowMs;
+      }
+    }
+  } catch {
+    // fallback null
+  }
+  return null;
 }
 
 export async function fetchUserBundle(userId: string) {
@@ -73,6 +122,14 @@ export async function fetchUserBundle(userId: string) {
   let party: RemoteParty | null = null;
   let members: RemoteProfile[] = [];
   let messages: RemotePartyMessage[] = [];
+  let grant: RemotePlayerGrant | null = null;
+
+  const { data: grantRow } = await supabase
+    .from('player_grants')
+    .select('user_id, nov2026_workout_grant, pending_compensation')
+    .eq('user_id', userId)
+    .maybeSingle<RemotePlayerGrant>();
+  grant = grantRow ?? null;
 
   if (profile.party_id) {
     const { data: partyData } = await supabase
@@ -98,7 +155,7 @@ export async function fetchUserBundle(userId: string) {
     messages = (msgRows as RemotePartyMessage[]) ?? [];
   }
 
-  return { profile, party, members, messages };
+  return { profile, party, members, messages, grant };
 }
 
 export interface SupabaseWriteResult {
@@ -107,14 +164,18 @@ export interface SupabaseWriteResult {
   outdated?: boolean;
 }
 
-export async function syncProfileToSupabase(
+/**
+ * Atualiza APENAS campos visuais/cosméticos permitidos diretamente em profiles
+ * (appearance, costume, use_costume). Toda progressão usa RPCs SECURITY DEFINER.
+ */
+export async function syncCosmeticsToSupabase(
   userId: string,
-  patch: Partial<RemoteProfile>
+  patch: Pick<Partial<RemoteProfile>, 'appearance' | 'costume' | 'use_costume'>
 ): Promise<SupabaseWriteResult> {
   const supabase = createClient();
   const { error } = await supabase.from('profiles').update(patch).eq('id', userId);
   if (error) {
-    console.error('[Supabase] Erro ao salvar perfil:', error.message);
+    console.error('[Supabase] Erro ao salvar cosméticos:', error.message);
     return {
       ok: false,
       error: error.message,
@@ -124,60 +185,65 @@ export async function syncProfileToSupabase(
   return { ok: true };
 }
 
-export async function joinOrCreateKtzParty(
-  userId: string,
-  fallbackUsername = 'Aprendiz'
-): Promise<RemoteParty | null> {
-  const supabase = createClient();
-
-  let { data: ktz } = await supabase
-    .from('parties')
-    .select('*')
-    .eq('name', 'KTZ - Know The Zero')
-    .limit(1)
-    .maybeSingle<RemoteParty>();
-
-  if (!ktz) {
-    const { data: created } = await supabase
-      .from('parties')
-      .insert({ name: 'KTZ - Know The Zero', invite_code: 'KTZ000', leader_id: userId })
-      .select()
-      .maybeSingle<RemoteParty>();
-    ktz = created ?? null;
-  }
-
-  if (ktz) {
-    // Garante que o perfil exista e esteja na KTZ
-    await supabase.from('profiles').upsert(
-      {
-        id: userId,
-        username: fallbackUsername,
-        party_id: ktz.id,
-      },
-      { onConflict: 'id' }
-    );
-  }
-
-  return ktz;
+export async function ensureKtzMembershipRpc(): Promise<RpcActionResponse> {
+  return callGameRpc('ensure_ktz_membership');
 }
 
-export async function sendRemotePartyMessage(
+export interface ClaimBossDefeatsResponse {
+  ok: boolean;
+  claimedCount: number;
+  totalXp?: number;
+  totalGold?: number;
+  totalEggs?: number;
+  totalPotions?: number;
+  gearLabels?: string[];
+  bossName?: string;
+  nextBossName?: string;
+  leveledUp?: boolean;
+  nextLevel?: number;
+  profile?: RemoteProfile;
+  party?: RemoteParty | null;
+  error?: string;
+}
+
+export async function claimBossDefeatRewardsRpc(): Promise<ClaimBossDefeatsResponse> {
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase.rpc('claim_boss_defeat_rewards');
+    if (error) {
+      return { ok: false, claimedCount: 0, error: error.message };
+    }
+    const payload = (data ?? {}) as Omit<ClaimBossDefeatsResponse, 'ok' | 'error'>;
+    return {
+      ok: true,
+      ...payload,
+      claimedCount: payload.claimedCount ?? 0,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      claimedCount: 0,
+      error: err instanceof Error ? err.message : 'Erro ao resgatar recompensas.',
+    };
+  }
+}
+
+export async function sendRemoteChatMessage(
   partyId: string,
-  userId: string | null,
+  userId: string,
   username: string,
-  content: string,
-  kind: 'chat' | 'system' = 'chat'
+  content: string
 ): Promise<SupabaseWriteResult> {
   const supabase = createClient();
   const { error } = await supabase.from('party_messages').insert({
     party_id: partyId,
     user_id: userId,
     username,
-    kind,
+    kind: 'chat',
     content,
   });
   if (error) {
-    console.error('[Supabase] Erro ao enviar mensagem da guilda:', error.message);
+    console.error('[Supabase] Erro ao enviar chat da guilda:', error.message);
     return {
       ok: false,
       error: error.message,
@@ -211,30 +277,35 @@ export async function fetchLatestPartyMessages(
   return (data as RemotePartyMessage[]) ?? [];
 }
 
-export async function updateRemotePartyBoss(
-  partyId: string,
-  patch: Partial<
-    Pick<
-      RemoteParty,
-      | 'boss_stage'
-      | 'boss_id'
-      | 'boss_name'
-      | 'boss_sprite'
-      | 'boss_hp'
-      | 'boss_max_hp'
-      | 'boss_attack'
-      | 'reward_gold'
-      | 'reward_xp'
-    >
-  >,
-  expectedStage?: number
-): Promise<boolean> {
-  const supabase = createClient();
-  let query = supabase.from('parties').update(patch).eq('id', partyId);
-  if (expectedStage !== undefined) {
-    query = query.eq('boss_stage', expectedStage);
+export async function callGameRpc<T = Record<string, unknown>>(
+  fnName: string,
+  params?: Record<string, unknown>
+): Promise<RpcActionResponse<T>> {
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase.rpc(fnName, params ?? {});
+    if (error) {
+      return {
+        ok: false,
+        error: error.message,
+        outdated: error.message.includes('APP_OUTDATED'),
+      };
+    }
+    const payload = (data ?? {}) as {
+      profile?: RemoteProfile;
+      party?: RemoteParty | null;
+      result?: T;
+    };
+    return {
+      ok: true,
+      profile: payload.profile,
+      party: payload.party,
+      result: payload.result,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Erro de comunicação com o servidor.',
+    };
   }
-  const { data, error } = await query.select('id');
-  if (error) return false;
-  return Array.isArray(data) ? data.length > 0 : true;
 }

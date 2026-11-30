@@ -36,8 +36,9 @@ interface UniversesPanelProps {
   costume?: EquippedGear;
   useCostume?: boolean;
   petId?: string;
+  nowTs?: number | null;
   onSelectUniverse: (universeId: string) => void;
-  onCollectCards: (universeId: string) => CollectedCardDrop[];
+  onCollectCards: (universeId: string) => Promise<CollectedCardDrop[]> | CollectedCardDrop[];
   onToggleDeckCard: (cardId: string) => void;
 }
 
@@ -56,11 +57,12 @@ export function UniversesPanel({
   costume,
   useCostume,
   petId,
+  nowTs,
   onSelectUniverse,
   onCollectCards,
   onToggleDeckCard,
 }: UniversesPanelProps) {
-  const [nowMs, setNowMs] = useState<number | null>(null);
+  const [localNowMs, setLocalNowMs] = useState<number | null>(null);
   const [selectedUniverseId, setSelectedUniverseId] = useState<string | null>(null);
   const [albumFilter, setAlbumFilter] = useState<'all' | 'owned' | 'missing'>('all');
   const [lastDrops, setLastDrops] = useState<CollectedCardDrop[]>([]);
@@ -69,14 +71,17 @@ export function UniversesPanel({
     selectedUniverseId ?? universes.activeUniverseId ?? UNIVERSES_CATALOG[0].id;
   const setViewingUniverseId = (id: string) => setSelectedUniverseId(id);
 
+  const nowMs = nowTs !== undefined ? nowTs : localNowMs;
+
   useEffect(() => {
-    const initId = setTimeout(() => setNowMs(Date.now()), 0);
-    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    if (nowTs !== undefined) return;
+    const initId = setTimeout(() => setLocalNowMs(Date.now()), 0);
+    const id = setInterval(() => setLocalNowMs(Date.now()), 1000);
     return () => {
       clearTimeout(initId);
       clearInterval(id);
     };
-  }, []);
+  }, [nowTs]);
 
   const synced = useMemo(
     () => (nowMs !== null ? syncUniverseProgress(universes, nowMs) : universes),
@@ -108,8 +113,8 @@ export function UniversesPanel({
     [synced.ownedCards]
   );
 
-  const handleCollect = (uid: string) => {
-    const drops = onCollectCards(uid);
+  const handleCollect = async (uid: string) => {
+    const drops = await onCollectCards(uid);
     if (drops.length > 0) {
       setLastDrops(drops);
     }
@@ -510,8 +515,7 @@ export function UniversesPanel({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            const collected = onCollectCards(u.id);
-                            if (collected.length > 0) setLastDrops(collected);
+                            void handleCollect(u.id);
                           }}
                           className="px-2 py-1 rounded text-[10px] font-condensed font-extrabold bg-[#ffbe5d] hover:brightness-110 text-[#1a181d] cursor-pointer transition"
                           title={`Coletar ${uReady} carta(s) pronta(s) sem trocar sua expedição ativa`}

@@ -16,7 +16,8 @@ import { getEquipmentShopIconPath } from '@/lib/game/items';
 
 interface RoulettePanelProps {
   roulette: RouletteState;
-  onSpin: () => RouletteSpinResult;
+  nowTs?: number | null;
+  onSpin: () => Promise<RouletteSpinResult> | RouletteSpinResult;
 }
 
 const SLOT_W = 88;
@@ -31,10 +32,16 @@ function formatCountdown(msRemaining: number): string {
   return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
 }
 
-export function RoulettePanel({ roulette = DEFAULT_ROULETTE_STATE, onSpin }: RoulettePanelProps) {
-  const [nowMs, setNowMs] = useState<number | null>(null);
+export function RoulettePanel({
+  roulette = DEFAULT_ROULETTE_STATE,
+  nowTs,
+  onSpin,
+}: RoulettePanelProps) {
+  const [localNowMs, setLocalNowMs] = useState<number | null>(null);
   const [isSpinning, setIsSpinning] = useState(false);
-  const [currentSlot, setCurrentSlot] = useState<number>(50);
+  const [currentSlot, setCurrentSlot] = useState<number>(() =>
+    typeof roulette.lastSlotIndex === 'number' ? roulette.lastSlotIndex : 50
+  );
   const [revealedResult, setRevealedResult] = useState<RouletteSpinResult | null>(null);
   const [trackOffsetX, setTrackOffsetX] = useState<number>(0);
   const [trackTransition, setTrackTransition] = useState<string>('none');
@@ -42,18 +49,27 @@ export function RoulettePanel({ roulette = DEFAULT_ROULETTE_STATE, onSpin }: Rou
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const unlocked = nowMs !== null ? isRouletteUnlocked(new Date(nowMs)) : true;
+  const nowMs = nowTs !== undefined ? nowTs : localNowMs;
+  const unlocked = nowMs !== null ? isRouletteUnlocked(new Date(nowMs)) : false;
   const msRemaining = nowMs !== null ? Math.max(0, ROULETTE_UNLOCK_MS - nowMs) : 0;
 
-  // Atualiza cronômetro regressivo até 27/11 00h00 BRT
+  // Atualiza cronômetro regressivo até 27/11 00h00 BRT quando nowTs externo não for passado
   useEffect(() => {
-    const initId = setTimeout(() => setNowMs(Date.now()), 0);
-    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    if (nowTs !== undefined) return;
+    const initId = setTimeout(() => setLocalNowMs(Date.now()), 0);
+    const id = setInterval(() => setLocalNowMs(Date.now()), 1000);
     return () => {
       clearTimeout(initId);
       clearInterval(id);
     };
-  }, []);
+  }, [nowTs]);
+
+  useEffect(() => {
+    if (!isSpinning && typeof roulette.lastSlotIndex === 'number') {
+      const id = setTimeout(() => setCurrentSlot(roulette.lastSlotIndex!), 0);
+      return () => clearTimeout(id);
+    }
+  }, [isSpinning, roulette.lastSlotIndex]);
 
   // Limpa timer de animação ao desmontar
   useEffect(() => {
@@ -92,10 +108,20 @@ export function RoulettePanel({ roulette = DEFAULT_ROULETTE_STATE, onSpin }: Rou
     return out;
   }, []);
 
-  const handleStartSpin = () => {
+  const handleStartSpin = async () => {
     if (!unlocked || isSpinning || roulette.tokens < 1) return;
-    const res = onSpin();
-    if (!res.ok) return;
+    setIsSpinning(true);
+    let res: RouletteSpinResult;
+    try {
+      res = await onSpin();
+    } catch {
+      setIsSpinning(false);
+      return;
+    }
+    if (!res.ok) {
+      setIsSpinning(false);
+      return;
+    }
 
     const vw = viewportRef.current?.clientWidth ?? 640;
     const startIdx = 100 + currentSlot;
@@ -106,7 +132,6 @@ export function RoulettePanel({ roulette = DEFAULT_ROULETTE_STATE, onSpin }: Rou
     const targetOffset = vw / 2 - (targetIdx * SLOT_STEP + SLOT_W / 2) + jitter;
 
     setRevealedResult(null);
-    setIsSpinning(true);
     setTrackTransition('none');
     setTrackOffsetX(startOffset);
 
@@ -194,6 +219,7 @@ export function RoulettePanel({ roulette = DEFAULT_ROULETTE_STATE, onSpin }: Rou
             </div>
             <div className="text-[11px] text-[#8a8299] mt-0.5">
               {roulette.totalSpins} giro(s) realizados
+              {roulette.lastPrizeLabel ? ` · Último: ${roulette.lastPrizeLabel}` : ''}
             </div>
           </div>
           <button

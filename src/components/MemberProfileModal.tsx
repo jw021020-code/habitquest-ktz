@@ -52,6 +52,7 @@ import { getStudyDisplayTitle } from './StudyLogCard';
 interface MemberProfileModalProps {
   member: RemoteProfile | null;
   bossStage: number;
+  bossInstanceId?: string | null;
   onClose: () => void;
 }
 
@@ -168,6 +169,7 @@ function SlotGrid({
 export function MemberProfileModal({
   member,
   bossStage,
+  bossInstanceId,
   onClose,
 }: MemberProfileModalProps) {
   if (!member) return null;
@@ -176,6 +178,7 @@ export function MemberProfileModal({
       key={member.id}
       member={member}
       bossStage={bossStage}
+      bossInstanceId={bossInstanceId}
       onClose={onClose}
     />
   );
@@ -184,10 +187,12 @@ export function MemberProfileModal({
 function MemberProfileModalContent({
   member,
   bossStage,
+  bossInstanceId,
   onClose,
 }: {
   member: RemoteProfile;
   bossStage: number;
+  bossInstanceId?: string | null;
   onClose: () => void;
 }) {
   const [tab, setTab] = useState<'gear' | 'history' | 'collection'>('gear');
@@ -229,8 +234,11 @@ function MemberProfileModalContent({
     (acc, w) => acc + getCardioEquivalentKm(w),
     0
   );
-  const bossDmg =
-    metrics.currentBossStage === bossStage ? (metrics.currentBossDamage ?? 0) : 0;
+  const sameBoss =
+    metrics.currentBossStage === bossStage &&
+    (!bossInstanceId || !metrics.currentBossInstanceId || metrics.currentBossInstanceId === bossInstanceId);
+  const bossDmg = sameBoss ? (metrics.currentBossDamage ?? 0) : 0;
+  const bossAssist = sameBoss ? (metrics.currentBossAssist ?? 0) : 0;
 
   const staPct = Math.max(0, Math.min(100, Math.round((member.hp / Math.max(1, member.max_hp)) * 100)));
   const mpPct = Math.max(0, Math.min(100, Math.round((member.mp / Math.max(1, member.max_mp)) * 100)));
@@ -379,7 +387,7 @@ function MemberProfileModalContent({
                   <Coins className="w-3.5 h-3.5" /> {member.gold} GP
                 </span>
                 <span className="px-2.5 py-1 rounded bg-[#23202a] border border-[#3a3447] text-[#24cc8f]">
-                  ⚔️ Boss Atual: {bossDmg} dano
+                  ⚔️ Boss Atual: {bossDmg} dano{bossAssist > 0 ? ` · 🤝 ${bossAssist} assist.` : ''}
                 </span>
                 <span className="px-2.5 py-1 rounded bg-[#23202a] border border-[#3a3447] text-[#d6c7ff]">
                   🏆 {metrics.bossesDefeated} bosses vencidos
@@ -573,11 +581,6 @@ function MemberProfileModalContent({
                             )}
                             {s.didQuestions && s.questionsDone > 0 && (
                               <span className="text-[#ffbe5d]">📝 {s.questionsDone} questões</span>
-                            )}
-                            {s.didEssay && (s.essaysDone ?? 0) > 0 && (
-                              <span className="text-[#24cc8f]">
-                                📄 {s.essaysDone} {(s.essaysDone ?? 0) === 1 ? 'redação' : 'redações'}
-                              </span>
                             )}
                           </div>
                         </div>

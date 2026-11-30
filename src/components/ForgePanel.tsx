@@ -89,19 +89,20 @@ export function ForgePanel({
   );
 
   const bulkSummary = useMemo(() => {
+    const uniqueInv = Array.from(new Set(inventory));
     const calc = (target: 'common' | 'uncommon') => {
-      const list = inventory
+      const list = uniqueInv
         .map((id) => getEquipmentById(id))
         .filter((item): item is EquipmentItem => Boolean(item))
         .filter(
           (item) =>
             getItemRarity(item) === target && canSalvageItem(item, equipped, costume)
         );
-      const baseFrag = list.reduce(
-        (acc, item) => acc + getItemSalvageFragments(item, enhancements[item.id] ?? 0),
+      const totalFrag = list.reduce(
+        (acc, item) =>
+          acc + Math.round(getItemSalvageFragments(item, enhancements[item.id] ?? 0) * fragMult),
         0
       );
-      const totalFrag = Math.round(baseFrag * fragMult);
       return { ids: list.map((i) => i.id), totalFrag };
     };
     return {

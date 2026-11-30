@@ -16,6 +16,7 @@ import { WorkoutEntry } from './WorkoutLogCard';
 interface StatsModalProps {
   open: boolean;
   onClose: () => void;
+  isAuthenticated?: boolean;
   level: number;
   rebirths: number;
   unallocatedPoints: number;
@@ -36,6 +37,7 @@ type ProfileTab = 'stats' | 'achievements' | 'backup';
 export function StatsModal({
   open,
   onClose,
+  isAuthenticated = false,
   level,
   rebirths,
   unallocatedPoints,
@@ -331,8 +333,10 @@ export function StatsModal({
                     Orbe do Renascimento
                   </p>
                   <p className="text-xs text-[#a8a1b5]">
-                    Reinicia para o Nível 1 (exige Nível 10+) mantendo equipamentos e mascotes, e
-                    concede +50 GP.
+                    Reinicia para o Nível 1 (exige Nível 10+) mantendo equipamentos, cartas e mascotes.
+                    {rebirths === 0
+                      ? ' Concede +50 GP apenas no 1º renascimento (Catch-Up não é reativado).'
+                      : ' Você já recebeu o bônus único de +50 GP.'}
                   </p>
                 </div>
                 {level < 10 ? (
@@ -368,7 +372,7 @@ export function StatsModal({
                 )}
               </div>
 
-              {onResetLocal && (
+              {onResetLocal && !isAuthenticated && (
                 <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3.5 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs sm:text-sm font-condensed font-bold text-white">
@@ -413,7 +417,9 @@ export function StatsModal({
                     Backup Local (.json)
                   </p>
                   <p className="text-xs text-[#a8a1b5]">
-                    Exporte seu progresso completo ou restaure um arquivo salvo anteriormente.
+                    {isAuthenticated
+                      ? 'Exporte seu histórico em .json para arquivo pessoal. Importação e reset local ficam bloqueados em contas online.'
+                      : 'Exporte seu progresso completo ou restaure um arquivo salvo anteriormente.'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -424,20 +430,24 @@ export function StatsModal({
                     <Download className="w-3.5 h-3.5" />
                     Exportar
                   </button>
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-1 px-3 py-2 rounded bg-[#23202a] hover:bg-[#2c2836] border border-[#3a3447] text-slate-200 text-xs font-condensed font-bold uppercase"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    Importar
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="application/json,.json"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
+                  {!isAuthenticated && (
+                    <>
+                      <button
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex items-center gap-1 px-3 py-2 rounded bg-[#23202a] hover:bg-[#2c2836] border border-[#3a3447] text-slate-200 text-xs font-condensed font-bold uppercase"
+                      >
+                        <Upload className="w-3.5 h-3.5" />
+                        Importar
+                      </button>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="application/json,.json"
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                    </>
+                  )}
                 </div>
               </div>
             </div>

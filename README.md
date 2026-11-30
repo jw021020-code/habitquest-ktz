@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HabitQuest: KTZ - Know The Zero (`v2.0.2`)
 
-## Getting Started
+Plataforma gamificada de acompanhamento de estudos, treinos e combate cooperativo contra Bosses com **Next.js 16**, **React 19**, **TypeScript** e **Supabase/Postgres**.
 
-First, run the development server:
+## Setup Local
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Configure `.env.local` com base em `.env.local.example`:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Banco de Dados (Supabase)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Novo projeto: execute [supabase/schema.sql](supabase/schema.sql) e [supabase/enforce_app_version.sql](supabase/enforce_app_version.sql) no SQL Editor do Supabase.
+- Projeto existente: execute [supabase/migrations/harden_security.sql](supabase/migrations/harden_security.sql) (idempotente) e [supabase/enforce_app_version.sql](supabase/enforce_app_version.sql) (`habitquest-ktz/2.0.2`).
 
-## Learn More
+## Verificações
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
