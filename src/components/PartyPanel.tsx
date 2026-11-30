@@ -19,7 +19,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { PlayerStats } from '@/lib/game/formulas';
+import { BossCombatModifiers, PlayerStats } from '@/lib/game/formulas';
 import { HeroMetrics } from '@/lib/game/achievements';
 import { CharacterAppearance, EquippedGear } from '@/lib/game/items';
 import {
@@ -62,6 +62,7 @@ interface PartyPanelProps {
   bossHp: number;
   bossMaxHp: number;
   bossAttack: number;
+  bossMods?: BossCombatModifiers;
   rewardGold: number;
   rewardXp: number;
   messages: PartyChatMessage[];
@@ -105,6 +106,7 @@ export function PartyPanel({
   bossHp,
   bossMaxHp,
   bossAttack,
+  bossMods,
   rewardGold,
   rewardXp,
   messages,
@@ -272,7 +274,56 @@ export function PartyPanel({
                     />
                   </div>
                 </div>
+
+                {/* Debuffs Ativos no Boss */}
+                {(bossMods?.vulnerable || bossMods?.weakened) && (
+                  <div className="w-full mt-3 pt-2.5 border-t border-[#342e40] flex flex-wrap items-center justify-center gap-1.5">
+                    {bossMods.vulnerable && (
+                      <span
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/70 border border-rose-500/50 text-rose-200 text-[10px] font-condensed font-bold"
+                        title="Quebra-Guarda ativo: toda a KTZ causa +20% de dano neste Boss."
+                      >
+                        🎯 Quebra-Guarda: Boss Vulnerável (+20% Dano)
+                      </span>
+                    )}
+                    {bossMods.weakened && (
+                      <span
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-950/70 border border-sky-500/50 text-sky-200 text-[10px] font-condensed font-bold"
+                        title="Maldição da Fraqueza ativa: contra-ataque do Boss reduzido em 25% para toda a KTZ."
+                      >
+                        🌀 Maldição da Fraqueza: Boss Enfraquecido (-25% Atq)
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
+
+              {/* Buffs Coletivos Ativos na KTZ */}
+              {(heroStats.buffs.con > 0 || heroStats.buffs.str > 0 || heroStats.buffs.per > 0) && (
+                <div className="bg-[#1a181d] border border-[#24cc8f]/40 rounded-md p-3">
+                  <div className="font-condensed font-bold uppercase text-[#24cc8f] text-[11px] mb-1.5 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Buffs Coletivos Ativos na KTZ (até o Boss cair)
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-condensed font-bold">
+                    {heroStats.buffs.con > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/40 text-emerald-300">
+                        🛡️ Bastião da Guilda (+{heroStats.buffs.con} CON)
+                      </span>
+                    )}
+                    {heroStats.buffs.str > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-rose-950/70 border border-rose-500/40 text-rose-300">
+                        🔥 Grito de Guerra (+{heroStats.buffs.str} STR)
+                      </span>
+                    )}
+                    {heroStats.buffs.per > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-amber-950/70 border border-amber-500/40 text-amber-300">
+                        🎯 Marcar Presa (+{heroStats.buffs.per} PER)
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Detalhes do Contra-ataque e Recompensas Compartilhadas */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">

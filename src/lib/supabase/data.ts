@@ -170,6 +170,20 @@ export async function fetchLatestPartyBoss(partyId: string): Promise<RemoteParty
   return data ?? null;
 }
 
+export async function fetchLatestPartyMessages(
+  partyId: string,
+  limit = 80
+): Promise<RemotePartyMessage[]> {
+  const supabase = createClient();
+  const { data } = await supabase
+    .from('party_messages')
+    .select('*')
+    .eq('party_id', partyId)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  return (data as RemotePartyMessage[]) ?? [];
+}
+
 export async function updateRemotePartyBoss(
   partyId: string,
   patch: Partial<

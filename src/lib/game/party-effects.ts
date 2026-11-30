@@ -1,0 +1,262 @@
+import type { BossCombatModifiers, PlayerStats } from './formulas';
+
+export type ParsedPartyEffect =
+  | { kind: 'heal'; amount: number; skillName: string }
+  | { kind: 'mana'; amount: number; skillName: string }
+  | { kind: 'buff_con'; amount: number; skillName: string }
+  | { kind: 'buff_str'; amount: number; skillName: string }
+  | { kind: 'buff_per'; amount: number; skillName: string }
+  | { kind: 'boss_vulnerable'; skillName: string }
+  | { kind: 'boss_weaken'; skillName: string };
+
+export interface PartyEffectMessage {
+  id: string;
+  user_id?: string | null;
+  kind: 'chat' | 'system';
+  content: string;
+  created_at: string;
+}
+
+export interface ReconcilePartyEffectsInput {
+  messages: PartyEffectMessage[];
+  currentUserId: string | null;
+  stats: PlayerStats;
+  bossMods: BossCombatModifiers;
+  lastAppliedAt?: string;
+  appliedIds?: string[];
+  nowMs?: number;
+}
+
+export interface ReconcilePartyEffectsResult {
+  nextStats: PlayerStats;
+  nextBossMods: BossCombatModifiers;
+  nextLastAppliedAt: string;
+  nextAppliedIds: string[];
+  appliedCount: number;
+  summaryLabels: string[];
+  toastMessage: string | null;
+}
+
+export const PARTY_BUFF_CAP = 25;
+const OFFLINE_EFFECT_WINDOW_MS = 48 * 60 * 60 * 1000;
+const MAX_STORED_EFFECT_IDS = 120;
+
+export function parsePartySkillMessage(content: string): ParsedPartyEffect | null {
+  if (!content.startsWith('🤝 ')) return null;
+
+  const healMatch = content.match(/\+(\d+) STA para toda a KTZ/);
+  if (healMatch) {
+    return { kind: 'heal', amount: Number(healMatch[1]), skillName: 'Muralha da Guilda' };
+  }
+
+  const manaMatch = content.match(/\+(\d+) MP para toda a KTZ/);
+  if (manaMatch) {
+    return { kind: 'mana', amount: Number(manaMatch[1]), skillName: 'Onda Etérea' };
+  }
+
+  const conMatch = content.match(/\+(\d+) CON para toda a KTZ/);
+  if (conMatch) {
+    return { kind: 'buff_con', amount: Number(conMatch[1]), skillName: 'Bastião da Guilda' };
+  }
+
+  const strMatch = content.match(/\+(\d+) STR para toda a KTZ/);
+  if (strMatch) {
+    return { kind: 'buff_str', amount: Number(strMatch[1]), skillName: 'Grito de Guerra' };
+  }
+
+  const perMatch = content.match(/\+(\d+) PER para toda a KTZ/);
+  if (perMatch) {
+    return { kind: 'buff_per', amount: Number(perMatch[1]), skillName: 'Marcar Presa' };
+  }
+
+  if (content.includes('Boss Vulnerável')) {
+    return { kind: 'boss_vulnerable', skillName: 'Quebra-Guarda' };
+  }
+
+  if (content.includes('Boss Enfraquecido')) {
+    return { kind: 'boss_weaken', skillName: 'Maldição da Fraqueza' };
+  }
+
+  return null;
+}
+
+function isBossDefeatMessage(msg: PartyEffectMessage): boolean {
+  return msg.kind === 'system' && msg.content.includes('🏆') && msg.content.includes('derrotou');
+}
+
+/**
+ * Reconcilia efeitos coletivos de skills aliados a partir de party_messages,
+ * cobrindo tanto eventos Realtime quanto mensagens perdidas em modo offline/segundo plano.
+ */
+export function reconcilePartySkillMessages({
+  messages,
+  currentUserId,
+  stats,
+  bossMods,
+  lastAppliedAt,
+  appliedIds = [],
+  nowMs = Date.now(),
+}: ReconcilePartyEffectsInput): ReconcilePartyEffectsResult {
+  const ordered = [...messages].sort(
+    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+  );
+
+  // Encontra o timestamp do último Boss derrotado para não vazar buffs/debuffs de Bosses anteriores
+  let lastBossDefeatMs = -Infinity;
+  for (const m of ordered) {
+    if (isBossDefeatMessage(m)) {
+      const ts = new Date(m.created_at).getTime();
+      if (Number.isFinite(ts) && ts > lastBossDefeatMs) {
+        lastBossDefeatMs = ts;
+      }
+    }
+  }
+
+  const knownIds = new Set(appliedIds);
+  const nextAppliedIds = [...appliedIds];
+
+  // Na 1ª inicialização pós-v1.2.2, não aplica curas/manas retroativas antigas,
+  // mas restaura debuffs ativos no Boss atual.
+  const isFirstInit = !lastAppliedAt;
+  const lastAppliedMs = lastAppliedAt ? new Date(lastAppliedAt).getTime() : nowMs;
+  const cutoffMs = Math.max(lastAppliedMs, nowMs - OFFLINE_EFFECT_WINDOW_MS);
+
+  let nextStats: PlayerStats = {
+    ...stats,
+    buffs: { ...(stats.buffs ?? { str: 0, int: 0, con: 0, per: 0 }) },
+  };
+  let nextBossMods: BossCombatModifiers = { ...bossMods };
+  let appliedCount = 0;
+  let maxSeenMs = Number.isFinite(lastAppliedMs) ? lastAppliedMs : nowMs;
+
+  let totalHeal = 0;
+  let totalMana = 0;
+  let addedCon = 0;
+  let addedStr = 0;
+  let addedPer = 0;
+  let addedVuln = false;
+  let addedWeak = false;
+
+  for (const m of ordered) {
+    const msgMs = new Date(m.created_at).getTime();
+    if (!Number.isFinite(msgMs)) continue;
+
+    if (m.kind !== 'system') continue;
+    const parsed = parsePartySkillMessage(m.content);
+    if (!parsed) continue;
+
+    // Restaura sempre debuffs do Boss atual (mesmo na 1ª inicialização pós-v1.2.2 ou após F5)
+    const isBossDebuff = parsed.kind === 'boss_vulnerable' || parsed.kind === 'boss_weaken';
+    if (isBossDebuff && msgMs > lastBossDefeatMs) {
+      if (parsed.kind === 'boss_vulnerable' && !nextBossMods.vulnerable) {
+        nextBossMods.vulnerable = true;
+        if (!knownIds.has(m.id) && m.user_id !== currentUserId) {
+          addedVuln = true;
+          appliedCount += 1;
+        }
+      } else if (parsed.kind === 'boss_weaken' && !nextBossMods.weakened) {
+        nextBossMods.weakened = true;
+        if (!knownIds.has(m.id) && m.user_id !== currentUserId) {
+          addedWeak = true;
+          appliedCount += 1;
+        }
+      }
+      if (!knownIds.has(m.id)) {
+        knownIds.add(m.id);
+        nextAppliedIds.push(m.id);
+      }
+      if (msgMs > maxSeenMs) maxSeenMs = msgMs;
+      continue;
+    }
+
+    if (isFirstInit) {
+      // Marca como visto sem aplicar retroativamente
+      if (!knownIds.has(m.id)) {
+        knownIds.add(m.id);
+        nextAppliedIds.push(m.id);
+      }
+      continue;
+    }
+
+    // Já aplicado anteriormente ou lançado pelo próprio jogador
+    if (knownIds.has(m.id)) continue;
+    if (!m.user_id || !currentUserId || m.user_id === currentUserId) {
+      knownIds.add(m.id);
+      nextAppliedIds.push(m.id);
+      continue;
+    }
+
+    // Fora da janela segura de sincronização offline
+    if (msgMs <= cutoffMs && msgMs <= lastAppliedMs) continue;
+    if (nowMs - msgMs > OFFLINE_EFFECT_WINDOW_MS) continue;
+
+    // Buffs de atributo só valem para o Boss atual (após a última derrota)
+    const isAttrBuff =
+      parsed.kind === 'buff_con' || parsed.kind === 'buff_str' || parsed.kind === 'buff_per';
+    if (isAttrBuff && msgMs <= lastBossDefeatMs) {
+      knownIds.add(m.id);
+      nextAppliedIds.push(m.id);
+      continue;
+    }
+
+    switch (parsed.kind) {
+      case 'heal': {
+        const prevHp = nextStats.hp;
+        nextStats.hp = Math.min(nextStats.max_hp, nextStats.hp + parsed.amount);
+        totalHeal += Math.max(0, nextStats.hp - prevHp) || parsed.amount;
+        break;
+      }
+      case 'mana': {
+        const prevMp = nextStats.mp;
+        nextStats.mp = Math.min(nextStats.max_mp, nextStats.mp + parsed.amount);
+        totalMana += Math.max(0, nextStats.mp - prevMp) || parsed.amount;
+        break;
+      }
+      case 'buff_con': {
+        const nextVal = Math.min(PARTY_BUFF_CAP, nextStats.buffs.con + parsed.amount);
+        addedCon += Math.max(0, nextVal - nextStats.buffs.con);
+        nextStats.buffs.con = nextVal;
+        break;
+      }
+      case 'buff_str': {
+        const nextVal = Math.min(PARTY_BUFF_CAP, nextStats.buffs.str + parsed.amount);
+        addedStr += Math.max(0, nextVal - nextStats.buffs.str);
+        nextStats.buffs.str = nextVal;
+        break;
+      }
+      case 'buff_per': {
+        const nextVal = Math.min(PARTY_BUFF_CAP, nextStats.buffs.per + parsed.amount);
+        addedPer += Math.max(0, nextVal - nextStats.buffs.per);
+        nextStats.buffs.per = nextVal;
+        break;
+      }
+    }
+
+    knownIds.add(m.id);
+    nextAppliedIds.push(m.id);
+    appliedCount += 1;
+    if (msgMs > maxSeenMs) maxSeenMs = msgMs;
+  }
+
+  const summaryLabels: string[] = [];
+  if (totalMana > 0) summaryLabels.push(`+${totalMana} MP (Onda Etérea)`);
+  if (totalHeal > 0) summaryLabels.push(`+${totalHeal} STA (Muralha da Guilda)`);
+  if (addedCon > 0) summaryLabels.push(`+${addedCon} CON (Bastião)`);
+  if (addedStr > 0) summaryLabels.push(`+${addedStr} STR (Grito de Guerra)`);
+  if (addedPer > 0) summaryLabels.push(`+${addedPer} PER (Marcar Presa)`);
+  if (addedVuln) summaryLabels.push('Boss Vulnerável (+20% Dano)');
+  if (addedWeak) summaryLabels.push('Boss Enfraquecido (-25% Atq)');
+
+  const toastMessage =
+    summaryLabels.length > 0 ? `🤝 Apoio da KTZ recebido: ${summaryLabels.join(' · ')}!` : null;
+
+  return {
+    nextStats,
+    nextBossMods,
+    nextLastAppliedAt: new Date(Math.max(maxSeenMs, nowMs)).toISOString(),
+    nextAppliedIds: nextAppliedIds.slice(-MAX_STORED_EFFECT_IDS),
+    appliedCount,
+    summaryLabels,
+    toastMessage,
+  };
+}

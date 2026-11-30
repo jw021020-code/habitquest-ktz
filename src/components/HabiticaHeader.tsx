@@ -23,7 +23,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { PlayerStats } from '@/lib/game/formulas';
+import { BossCombatModifiers, PlayerStats } from '@/lib/game/formulas';
 import { Attributes, CharacterAppearance, EquippedGear, HeroClass } from '@/lib/game/items';
 import { ALL_PET_IDS } from '@/lib/game/pets';
 import { CLASS_INFO } from '@/lib/game/skills';
@@ -53,6 +53,7 @@ interface HabiticaHeaderProps {
   bossHp: number;
   bossMaxHp: number;
   bossAttack: number;
+  bossMods?: BossCombatModifiers;
   remoteMembers: RemoteProfile[];
   activeSection: ActiveSection;
   invTab: InventorySubTab;
@@ -103,6 +104,7 @@ export function HabiticaHeader({
   bossHp,
   bossMaxHp,
   bossAttack,
+  bossMods,
   remoteMembers,
   activeSection,
   invTab,
@@ -610,7 +612,13 @@ export function HabiticaHeader({
                     {bossName}
                   </span>
                   <span className="text-[10px] font-condensed font-bold text-[#ffbe5d] shrink-0">
-                    Atq {bossAttack} STA
+                    {bossMods?.weakened ? (
+                      <span title={`Ataque base ${bossAttack} STA reduzido em 25% por Maldição da Fraqueza`}>
+                        Atq {Math.max(1, Math.round(bossAttack * 0.75))} <span className="line-through opacity-60">{bossAttack}</span> STA
+                      </span>
+                    ) : (
+                      <>Atq {bossAttack} STA</>
+                    )}
                   </span>
                 </div>
 
@@ -627,6 +635,27 @@ export function HabiticaHeader({
                     style={{ width: `${bossPct}%` }}
                   />
                 </div>
+
+                {(bossMods?.vulnerable || bossMods?.weakened) && (
+                  <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                    {bossMods.vulnerable && (
+                      <span
+                        className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-rose-950/80 text-rose-200 border border-rose-500/50"
+                        title="Quebra-Guarda ativo: +20% de dano no Boss"
+                      >
+                        🎯 Vulnerável +20%
+                      </span>
+                    )}
+                    {bossMods.weakened && (
+                      <span
+                        className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-sky-950/80 text-sky-200 border border-sky-500/50"
+                        title="Maldição da Fraqueza ativa: -25% ataque do Boss"
+                      >
+                        🌀 Enfraquecido -25%
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </button>
           </div>

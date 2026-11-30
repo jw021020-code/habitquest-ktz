@@ -13,7 +13,9 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { CombatHeroClass, PlayableHeroClass } from '@/lib/game/items';
+import { BossCombatModifiers } from '@/lib/game/formulas';
+import { Attributes, CombatHeroClass, PlayableHeroClass } from '@/lib/game/items';
+import { PARTY_BUFF_CAP } from '@/lib/game/party-effects';
 import { CLASS_INFO, CLASS_SKILLS, CLASS_UNLOCK_LEVEL, ClassSkill } from '@/lib/game/skills';
 
 interface SkillsBarProps {
@@ -23,6 +25,8 @@ interface SkillsBarProps {
   guardCharges?: number;
   critGuarantee?: boolean;
   shadowCharges?: number;
+  buffs?: Attributes;
+  bossMods?: BossCombatModifiers;
   dailySkillCounts?: Record<string, number>;
   onChangeClass: (next: CombatHeroClass) => void;
   onCastSkill: (skill: ClassSkill) => void;
@@ -52,6 +56,8 @@ export function SkillsBar({
   guardCharges = 0,
   critGuarantee = false,
   shadowCharges = 0,
+  buffs,
+  bossMods,
   dailySkillCounts = {},
   onChangeClass,
   onCastSkill,
@@ -139,6 +145,46 @@ export function SkillsBar({
             {shadowCharges > 0 && (
               <span className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-500/40">
                 🌑 Passos Sombrios ({shadowCharges}x)
+              </span>
+            )}
+            {(buffs?.con ?? 0) > 0 && (
+              <span
+                className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-500/40"
+                title="Bastião da Guilda ativo até o Boss atual cair"
+              >
+                🛡️ Bastião +{buffs?.con} CON
+              </span>
+            )}
+            {(buffs?.str ?? 0) > 0 && (
+              <span
+                className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-rose-950/70 text-rose-300 border border-rose-500/40"
+                title="Grito de Guerra ativo até o Boss atual cair"
+              >
+                🔥 Grito +{buffs?.str} STR
+              </span>
+            )}
+            {(buffs?.per ?? 0) > 0 && (
+              <span
+                className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-500/40"
+                title="Marcar Presa ativo até o Boss atual cair"
+              >
+                🎯 Presa +{buffs?.per} PER
+              </span>
+            )}
+            {bossMods?.vulnerable && (
+              <span
+                className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-rose-950/70 text-rose-200 border border-rose-500/50"
+                title="Quebra-Guarda ativo no Boss atual"
+              >
+                🎯 Boss Vulnerável (+20%)
+              </span>
+            )}
+            {bossMods?.weakened && (
+              <span
+                className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-sky-950/70 text-sky-200 border border-sky-500/50"
+                title="Maldição da Fraqueza ativa no Boss atual"
+              >
+                🌀 Boss Enfraquecido (-25%)
               </span>
             )}
           </div>
@@ -229,14 +275,34 @@ export function SkillsBar({
                 const usedToday = dailySkillCounts[skill.id] ?? 0;
                 const remainingToday = skill.dailyLimit ? Math.max(0, skill.dailyLimit - usedToday) : null;
                 const limitReached = remainingToday !== null && remainingToday <= 0;
-                const canCast = mp >= skill.mpCost && !limitReached;
+
+                const activeBuffVal =
+                  skill.partyEffect === 'buff_con'
+                    ? buffs?.con ?? 0
+                    : skill.partyEffect === 'buff_str'
+                      ? buffs?.str ?? 0
+                      : skill.partyEffect === 'buff_per'
+                        ? buffs?.per ?? 0
+                        : 0;
+                const isAttrBuffSkill =
+                  skill.partyEffect === 'buff_con' ||
+                  skill.partyEffect === 'buff_str' ||
+                  skill.partyEffect === 'buff_per';
+                const buffMaxed = isAttrBuffSkill && activeBuffVal >= PARTY_BUFF_CAP;
+                const isBossDebuffActive =
+                  (skill.partyEffect === 'boss_vulnerable' && Boolean(bossMods?.vulnerable)) ||
+                  (skill.partyEffect === 'boss_weaken' && Boolean(bossMods?.weakened));
+
+                const canCast = mp >= skill.mpCost && !limitReached && !buffMaxed;
                 return (
                   <div
                     key={skill.id}
                     className={`flex items-stretch rounded-md border overflow-hidden transition ${
-                      canCast
-                        ? 'bg-[#1a181d] border-[#3a3447] hover:border-[#50b5e9]/60'
-                        : 'bg-[#1a181d]/60 border-[#2c2836] opacity-60'
+                      activeBuffVal > 0 || isBossDebuffActive
+                        ? 'bg-[#1a181d] border-[#24cc8f]/55'
+                        : canCast
+                          ? 'bg-[#1a181d] border-[#3a3447] hover:border-[#50b5e9]/60'
+                          : 'bg-[#1a181d]/60 border-[#2c2836] opacity-60'
                     }`}
                   >
                     <div className="w-11 bg-[#271b3d] border-r border-[#3a3447] flex items-center justify-center shrink-0">
@@ -252,6 +318,24 @@ export function SkillsBar({
                           <span className="text-[9px] font-condensed font-bold uppercase px-1.5 py-0.2 rounded bg-[#36205d] text-[#d6c7ff] border border-[#925cf3]/50 flex items-center gap-0.5 shrink-0">
                             <Users className="w-2.5 h-2.5" />
                             Grupo KTZ
+                          </span>
+                        )}
+                        {isAttrBuffSkill && activeBuffVal > 0 && (
+                          <span
+                            className={`text-[9px] font-condensed font-bold uppercase px-1.5 py-0.2 rounded border shrink-0 ${
+                              buffMaxed
+                                ? 'bg-[#ffbe5d]/15 text-[#ffbe5d] border-[#ffbe5d]/50'
+                                : 'bg-[#24cc8f]/15 text-[#24cc8f] border-[#24cc8f]/50'
+                            }`}
+                          >
+                            {buffMaxed
+                              ? `✓ MÁXIMO (+${activeBuffVal})`
+                              : `✓ ATIVO (+${activeBuffVal}/${PARTY_BUFF_CAP})`}
+                          </span>
+                        )}
+                        {isBossDebuffActive && (
+                          <span className="text-[9px] font-condensed font-bold uppercase px-1.5 py-0.2 rounded bg-[#24cc8f]/15 text-[#24cc8f] border border-[#24cc8f]/50 shrink-0">
+                            ✓ ATIVO NO BOSS
                           </span>
                         )}
                         {remainingToday !== null && (
@@ -286,7 +370,7 @@ export function SkillsBar({
                         <span>{skill.mpCost}</span>
                       </div>
                       <span className="text-[10px] uppercase tracking-wider">
-                        {limitReached ? 'Limite' : 'Usar MP'}
+                        {limitReached ? 'Limite' : buffMaxed ? 'Máximo' : 'Usar MP'}
                       </span>
                     </button>
                   </div>

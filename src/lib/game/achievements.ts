@@ -46,6 +46,8 @@ export interface HeroMetrics {
   itemEnhancements?: Record<string, number>;
   roulette?: RouletteState;
   universes?: UniversesState;
+  lastAppliedPartyEffectAt?: string;
+  appliedPartyEffectIds?: string[];
 }
 
 export const DEFAULT_METRICS: HeroMetrics = {

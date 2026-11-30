@@ -79,6 +79,7 @@ import {
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import {
   fetchLatestPartyBoss,
+  fetchLatestPartyMessages,
   fetchUserBundle,
   joinOrCreateKtzParty,
   RemoteParty,
@@ -87,6 +88,7 @@ import {
   syncProfileToSupabase,
   updateRemotePartyBoss,
 } from '@/lib/supabase/data';
+import { reconcilePartySkillMessages } from '@/lib/game/party-effects';
 import {
   canSalvageItem,
   getForgeUpgradeCost,
@@ -249,6 +251,17 @@ export default function HomePage() {
   const [hydrated, setHydrated] = useState(false);
   const [onlineLoaded, setOnlineLoaded] = useState(false);
   const [bossMods, setBossMods] = useState<BossCombatModifiers>({});
+
+  const statsRef = useRef(stats);
+  const metricsRef = useRef(metrics);
+  const bossModsRef = useRef(bossMods);
+  const userIdRef = useRef(userId);
+  useEffect(() => {
+    statsRef.current = stats;
+    metricsRef.current = metrics;
+    bossModsRef.current = bossMods;
+    userIdRef.current = userId;
+  }, [stats, metrics, bossMods, userId]);
 
   const deckBonuses = useMemo(
     () => computeDeckBonuses(metrics.universes?.equippedDeck ?? []),
@@ -1326,7 +1339,7 @@ export default function HomePage() {
     const p = bundle.profile;
     const loadedLevel = p.level ?? 1;
     setHeroName(p.username);
-    setStats({
+    const loadedStats: PlayerStats = {
       level: loadedLevel,
       hp: p.hp ?? 50,
       max_hp: p.max_hp ?? 50,
@@ -1339,16 +1352,36 @@ export default function HomePage() {
       buffs: p.buffs ?? { ...ZERO_ATTRS },
       rebirths: p.rebirths ?? 0,
       allocatedStats: p.allocated_stats ?? { ...ZERO_ATTRS },
-    });
+    };
     setAppearance(p.appearance ?? DEFAULT_APPEARANCE);
     setEquipped(p.equipped ?? DEFAULT_EQUIPPED);
     setCostume(p.costume ?? DEFAULT_EQUIPPED);
     setUseCostume(Boolean(p.use_costume));
     setInventory(Array.isArray(p.inventory) ? p.inventory : DEFAULT_INVENTORY);
     setStable(normalizeStableState(p.stable ?? DEFAULT_STABLE));
-    const loadedMetrics = { ...DEFAULT_METRICS, ...(p.metrics ?? {}) };
-    setMetrics(loadedMetrics);
-    if (loadedMetrics.seasonSeen !== SEASON_VERSION && !localStorage.getItem(WELCOME_SEEN_KEY)) {
+    const loadedMetrics: HeroMetrics = { ...DEFAULT_METRICS, ...(p.metrics ?? {}) };
+
+    // Reconcilia skills coletivas da KTZ perdidas em modo offline/segundo plano + debuffs no Boss atual
+    const reconciled = reconcilePartySkillMessages({
+      messages: bundle.messages,
+      currentUserId: uid,
+      stats: loadedStats,
+      bossMods: {},
+      lastAppliedAt: loadedMetrics.lastAppliedPartyEffectAt,
+      appliedIds: loadedMetrics.appliedPartyEffectIds,
+    });
+    setStats(reconciled.nextStats);
+    setBossMods(reconciled.nextBossMods);
+    const finalMetrics: HeroMetrics = {
+      ...loadedMetrics,
+      lastAppliedPartyEffectAt: reconciled.nextLastAppliedAt,
+      appliedPartyEffectIds: reconciled.nextAppliedIds,
+    };
+    setMetrics(finalMetrics);
+    if (reconciled.toastMessage) {
+      showToast(reconciled.toastMessage);
+    }
+    if (finalMetrics.seasonSeen !== SEASON_VERSION && !localStorage.getItem(WELCOME_SEEN_KEY)) {
       setWelcomeOpen(true);
     }
     setStudyEntries(Array.isArray(p.study_entries) ? p.study_entries : []);
@@ -1513,33 +1546,33 @@ export default function HomePage() {
             content: string;
             created_at: string;
           };
-          // Aplica efeitos coletivos de skills de membros aliados da KTZ em tempo real
-          if (m.kind === 'system' && m.user_id && m.user_id !== userId && m.content.startsWith('🤝 ')) {
-            const healMatch = m.content.match(/\+(\d+) STA para toda a KTZ/);
-            const manaMatch = m.content.match(/\+(\d+) MP para toda a KTZ/);
-            const conMatch = m.content.match(/\+(\d+) CON para toda a KTZ/);
-            const strMatch = m.content.match(/\+(\d+) STR para toda a KTZ/);
-            const perMatch = m.content.match(/\+(\d+) PER para toda a KTZ/);
-            if (healMatch) {
-              const val = Number(healMatch[1]);
-              setStats((s) => ({ ...s, hp: Math.min(s.max_hp, s.hp + val) }));
-            } else if (manaMatch) {
-              const val = Number(manaMatch[1]);
-              setStats((s) => ({ ...s, mp: Math.min(s.max_mp, s.mp + val) }));
-            } else if (conMatch) {
-              const val = Number(conMatch[1]);
-              setStats((s) => ({ ...s, buffs: { ...s.buffs, con: Math.min(40, s.buffs.con + val) } }));
-            } else if (strMatch) {
-              const val = Number(strMatch[1]);
-              setStats((s) => ({ ...s, buffs: { ...s.buffs, str: Math.min(40, s.buffs.str + val) } }));
-            } else if (perMatch) {
-              const val = Number(perMatch[1]);
-              setStats((s) => ({ ...s, buffs: { ...s.buffs, per: Math.min(40, s.buffs.per + val) } }));
-            } else if (m.content.includes('Boss Vulnerável')) {
-              setBossMods((bm) => ({ ...bm, vulnerable: true }));
-            } else if (m.content.includes('Boss Enfraquecido')) {
-              setBossMods((bm) => ({ ...bm, weakened: true }));
-            }
+          // Aplica efeitos coletivos de skills de membros aliados da KTZ em tempo real (com dedup)
+          const reconciled = reconcilePartySkillMessages({
+            messages: [m],
+            currentUserId: userIdRef.current,
+            stats: statsRef.current,
+            bossMods: bossModsRef.current,
+            lastAppliedAt: metricsRef.current.lastAppliedPartyEffectAt,
+            appliedIds: metricsRef.current.appliedPartyEffectIds,
+          });
+          if (reconciled.appliedCount > 0) {
+            statsRef.current = reconciled.nextStats;
+            bossModsRef.current = reconciled.nextBossMods;
+            setStats(reconciled.nextStats);
+            setBossMods(reconciled.nextBossMods);
+          }
+          if (
+            reconciled.appliedCount > 0 ||
+            reconciled.nextAppliedIds.length !== (metricsRef.current.appliedPartyEffectIds?.length ?? 0)
+          ) {
+            setMetrics((prevM) => ({
+              ...prevM,
+              lastAppliedPartyEffectAt: reconciled.nextLastAppliedAt,
+              appliedPartyEffectIds: reconciled.nextAppliedIds,
+            }));
+          }
+          if (reconciled.toastMessage) {
+            showToast(reconciled.toastMessage);
           }
           setMessages((prev) => {
             if (prev.some((x) => x.id === m.id)) return prev;
@@ -1578,6 +1611,44 @@ export default function HomePage() {
       }
       const { data } = await supabase.from('profiles').select('*').eq('party_id', pid);
       if (data) setRemoteMembers(data as RemoteProfile[]);
+
+      const freshMsgs = await fetchLatestPartyMessages(pid, 80);
+      if (freshMsgs.length > 0) {
+        const reconciled = reconcilePartySkillMessages({
+          messages: freshMsgs,
+          currentUserId: userIdRef.current,
+          stats: statsRef.current,
+          bossMods: bossModsRef.current,
+          lastAppliedAt: metricsRef.current.lastAppliedPartyEffectAt,
+          appliedIds: metricsRef.current.appliedPartyEffectIds,
+        });
+        if (reconciled.appliedCount > 0) {
+          statsRef.current = reconciled.nextStats;
+          bossModsRef.current = reconciled.nextBossMods;
+          setStats(reconciled.nextStats);
+          setBossMods(reconciled.nextBossMods);
+          setMetrics((prevM) => ({
+            ...prevM,
+            lastAppliedPartyEffectAt: reconciled.nextLastAppliedAt,
+            appliedPartyEffectIds: reconciled.nextAppliedIds,
+          }));
+          if (reconciled.toastMessage) {
+            showToast(reconciled.toastMessage);
+          }
+        }
+        setMessages(
+          freshMsgs.map((fm) => ({
+            id: fm.id,
+            author: fm.username,
+            kind: fm.kind,
+            text: fm.content,
+            time: new Date(fm.created_at).toLocaleTimeString('pt-BR', {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+          }))
+        );
+      }
     };
 
     const handleVisibility = () => {
@@ -1600,7 +1671,7 @@ export default function HomePage() {
       clearInterval(pollId);
       supabase.removeChannel(channel);
     };
-  }, [remoteParty?.id]);
+  }, [remoteParty?.id, userId]);
 
   // Recompensa compartilhada automática para toda a guilda KTZ quando um Boss cai:
   // - Todos os membros recebem 100% do XP do Boss + fôlego (+25% STA / +15% MP) para ninguém ficar atrás.
@@ -2494,6 +2565,7 @@ export default function HomePage() {
         bossHp={activeBossHp}
         bossMaxHp={activeBossMaxHp}
         bossAttack={activeBossAttack}
+        bossMods={bossMods}
         remoteMembers={remoteMembers}
         activeSection={activeSection}
         invTab={invTab}
@@ -2534,6 +2606,8 @@ export default function HomePage() {
           guardCharges={stats.guardCharges}
           critGuarantee={stats.critGuarantee}
           shadowCharges={stats.shadowCharges}
+          buffs={stats.buffs}
+          bossMods={bossMods}
           dailySkillCounts={
             nowTs !== null && metrics.dailySkillCasts?.dayKey === getDayKey(new Date(nowTs))
               ? metrics.dailySkillCasts.counts
@@ -2708,6 +2782,7 @@ export default function HomePage() {
         bossHp={activeBossHp}
         bossMaxHp={activeBossMaxHp}
         bossAttack={activeBossAttack}
+        bossMods={bossMods}
         rewardGold={activeRewardGold}
         rewardXp={activeRewardXp}
         messages={messages}
