@@ -2006,9 +2006,9 @@ export default function HomePage() {
   const questsState = useMemo(
     () =>
       nowTs !== null
-        ? syncQuestsPeriod(metrics.quests, new Date(nowTs), studyEntries, workoutEntries)
+        ? syncQuestsPeriod(metrics.quests, new Date(nowTs), studyEntries, workoutEntries, heroName)
         : null,
-    [metrics.quests, nowTs, studyEntries, workoutEntries]
+    [metrics.quests, nowTs, studyEntries, workoutEntries, heroName]
   );
 
   useEffect(() => {
@@ -2027,13 +2027,13 @@ export default function HomePage() {
   const periodTotals = useMemo(
     () =>
       nowTs !== null
-        ? computePeriodTotals(studyEntries, workoutEntries, new Date(nowTs))
+        ? computePeriodTotals(studyEntries, workoutEntries, new Date(nowTs), heroName)
         : {
             daily: { studyMinutes: 0, questionsDone: 0, runKm: 0, workoutsCount: 0 },
             weekly: { studyMinutes: 0, questionsDone: 0, runKm: 0, workoutsCount: 0 },
             monthly: { studyMinutes: 0, questionsDone: 0, runKm: 0, workoutsCount: 0 },
           },
-    [studyEntries, workoutEntries, nowTs]
+    [studyEntries, workoutEntries, nowTs, heroName]
   );
 
   const dailyQuests = useMemo(
@@ -2077,7 +2077,7 @@ export default function HomePage() {
 
   const canClaimMonthlyBonus =
     Boolean(questsState) &&
-    monthlyQuests.length === 5 &&
+    monthlyQuests.length === MONTHLY_QUESTS_POOL.length &&
     monthlyQuests.every((q) => q.completed) &&
     !questsState!.monthlyBonusClaimed;
 
@@ -2270,7 +2270,7 @@ export default function HomePage() {
     }
 
     setMetrics((prev) => {
-      const synced = syncQuestsPeriod(prev.quests);
+      const synced = syncQuestsPeriod(prev.quests, new Date(), studyEntries, workoutEntries, heroName);
       return {
         ...prev,
         totalGoldEarned: prev.totalGoldEarned + gold,
@@ -2340,7 +2340,7 @@ export default function HomePage() {
     }
 
     setMetrics((prev) => {
-      const synced = syncQuestsPeriod(prev.quests, new Date(), studyEntries, workoutEntries);
+      const synced = syncQuestsPeriod(prev.quests, new Date(), studyEntries, workoutEntries, heroName);
       return {
         ...prev,
         totalGoldEarned: prev.totalGoldEarned + spec.gold,

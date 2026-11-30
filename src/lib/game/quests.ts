@@ -355,10 +355,20 @@ export function createInitialQuestsState(now: Date = new Date()): QuestsState {
   };
 }
 
+const NOV_2026_WORKOUT_GRANT_USERS = new Set(['milca', 'zxmcz']);
+const NOV_2026_MONTH_KEY = '2026-11';
+const MONTHLY_WORKOUT_TARGET = 12;
+
+export function hasNov2026WorkoutGrant(monthKey: string, username?: string): boolean {
+  if (monthKey !== NOV_2026_MONTH_KEY || !username) return false;
+  return NOV_2026_WORKOUT_GRANT_USERS.has(username.trim().toLowerCase());
+}
+
 function computeTotalsForMonthKey(
   monthKey: string,
   studyEntries: StudyEntry[],
-  workoutEntries: WorkoutEntry[]
+  workoutEntries: WorkoutEntry[],
+  username?: string
 ): PeriodTotals {
   const totals: PeriodTotals = {
     studyMinutes: 0,
@@ -378,6 +388,9 @@ function computeTotalsForMonthKey(
     totals.runKm += getCardioEquivalentKm(w);
     totals.workoutsCount += w.musculacao ? 1 : 0;
   }
+  if (hasNov2026WorkoutGrant(monthKey, username)) {
+    totals.workoutsCount = Math.max(totals.workoutsCount, MONTHLY_WORKOUT_TARGET);
+  }
   return totals;
 }
 
@@ -386,7 +399,8 @@ export function syncQuestsPeriod(
   current: QuestsState | undefined,
   now: Date = new Date(),
   studyEntries: StudyEntry[] = [],
-  workoutEntries: WorkoutEntry[] = []
+  workoutEntries: WorkoutEntry[] = [],
+  username?: string
 ): QuestsState {
   if (!current) return createInitialQuestsState(now);
 
@@ -420,7 +434,12 @@ export function syncQuestsPeriod(
       }
     : null;
   if (monthlyChanged && !current.monthlyBonusClaimed && current.monthlyKey) {
-    const prevTotals = computeTotalsForMonthKey(current.monthlyKey, studyEntries, workoutEntries);
+    const prevTotals = computeTotalsForMonthKey(
+      current.monthlyKey,
+      studyEntries,
+      workoutEntries,
+      username
+    );
     const completedCount = MONTHLY_QUESTS_POOL.filter(
       (q) => getRawValueForPillar(prevTotals, q.pillar) >= q.target
     ).length;
@@ -466,7 +485,8 @@ function getEntryPeriodKeys(loggedAt?: string): {
 export function computePeriodTotals(
   studyEntries: StudyEntry[],
   workoutEntries: WorkoutEntry[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  username?: string
 ): { daily: PeriodTotals; weekly: PeriodTotals; monthly: PeriodTotals } {
   const curDay = getDayKey(now);
   const curWeek = getWeekKey(now);
@@ -521,6 +541,10 @@ export function computePeriodTotals(
       monthly.runKm += km;
       monthly.workoutsCount += count;
     }
+  }
+
+  if (hasNov2026WorkoutGrant(curMonth, username)) {
+    monthly.workoutsCount = Math.max(monthly.workoutsCount, MONTHLY_WORKOUT_TARGET);
   }
 
   return { daily, weekly, monthly };
