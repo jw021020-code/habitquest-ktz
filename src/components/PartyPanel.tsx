@@ -452,6 +452,7 @@ export function PartyPanel({
                           useCostume={member.use_costume}
                           petId={member.stable?.equippedPet}
                           size="md"
+                          variant="portrait"
                         />
                         <div className="flex-1 min-w-0 space-y-1">
                           <div className="flex items-center justify-between gap-1.5">
@@ -544,6 +545,7 @@ export function PartyPanel({
                     useCostume={heroUseCostume}
                     petId={heroPetId}
                     size="md"
+                    variant="portrait"
                   />
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center justify-between gap-1.5">

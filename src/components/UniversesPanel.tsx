@@ -138,8 +138,8 @@ export function UniversesPanel({
         <div className="absolute inset-0 bg-gradient-to-r from-[#140e21]/95 via-[#191129]/80 to-[#140e21]/90" />
 
         <div className="relative z-10 p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="shrink-0 rounded-lg bg-[#1a181d]/80 border border-[#925cf3]/60 p-1.5 shadow-lg">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0 max-w-full">
+            <div className="shrink-0 max-w-full rounded-lg bg-[#1a181d]/80 border border-[#925cf3]/60 p-1.5 shadow-lg">
               <CharacterAvatar
                 appearance={appearance}
                 equipped={equipped}
@@ -147,6 +147,7 @@ export function UniversesPanel({
                 useCostume={useCostume}
                 petId={petId}
                 size="lg"
+                variant="diorama"
               />
             </div>
             <div>

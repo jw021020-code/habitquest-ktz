@@ -136,23 +136,23 @@ export function HabiticaHeader({
   return (
     <header className="w-full select-none">
       {/* 1. Barra de Navegação Principal do Habitica (#432874) */}
-      <nav className="bg-[#432874] border-b border-[#36205d] px-4 shadow-md">
-        <div className="max-w-7xl mx-auto h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 h-full">
+      <nav className="bg-[#432874] border-b border-[#36205d] px-3 sm:px-4 shadow-md">
+        <div className="max-w-7xl mx-auto h-14 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 lg:gap-3 xl:gap-5 h-full min-w-0 flex-1">
             {/* Logo HabitQuest */}
             <button
               onClick={() => onSelectSection('registro')}
-              className="flex items-center gap-2.5 focus:outline-none group"
+              className="flex items-center gap-2 focus:outline-none group shrink-0"
             >
               <div className="w-8 h-8 rounded-md bg-[#36205d] border border-[#925cf3]/60 flex items-center justify-center group-hover:border-[#ffbe5d] transition shadow-inner">
                 <Shield className="w-4 h-4 text-[#ffbe5d]" />
               </div>
               <div className="text-left">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-condensed font-bold text-lg tracking-wide text-white leading-none">
+                  <span className="font-condensed font-bold text-base sm:text-lg tracking-wide text-white leading-none">
                     HabitQuest
                   </span>
-                  <span className="hidden sm:inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#271b3d] text-[#d6c7ff] border border-[#6133b4]/60">
+                  <span className="hidden xl:inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#271b3d] text-[#d6c7ff] border border-[#6133b4]/60">
                     {supabaseReady && userEmail ? 'Online' : 'Local'}
                   </span>
                 </div>
@@ -160,46 +160,46 @@ export function HabiticaHeader({
             </button>
 
             {/* Abas Principais Desktop (Estilo Habitica com barra inferior ativa) */}
-            <div className="hidden md:flex items-stretch h-full gap-1 text-sm font-condensed font-bold tracking-wide">
+            <div className="hidden md:flex items-stretch h-full gap-0.5 lg:gap-1 text-xs lg:text-[13px] xl:text-sm font-condensed font-bold tracking-wide min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {[
                 {
                   id: 'registro' as ActiveSection,
                   label: 'Registro',
-                  icon: <CheckSquare className="w-4 h-4" />,
+                  icon: <CheckSquare className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />,
                 },
                 {
                   id: 'quests' as ActiveSection,
                   label: 'Missões',
-                  icon: <ScrollText className="w-4 h-4" />,
+                  icon: <ScrollText className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />,
                   badge: readyQuestsCount,
                 },
                 {
                   id: 'roleta' as ActiveSection,
                   label: rouletteUnlocked ? 'Roleta' : 'Roleta 🔒',
-                  icon: <Disc3 className="w-4 h-4" />,
+                  icon: <Disc3 className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />,
                   badge: rouletteUnlocked ? rouletteTokens : 0,
                 },
                 {
                   id: 'universos' as ActiveSection,
                   label: 'Universos',
-                  icon: <Compass className="w-4 h-4" />,
+                  icon: <Compass className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />,
                   badge: readyUniverseCards,
                 },
                 {
                   id: 'inventario' as ActiveSection,
                   label: 'Inventário',
-                  icon: <ShoppingBag className="w-4 h-4" />,
+                  icon: <ShoppingBag className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />,
                 },
                 {
                   id: 'loja' as ActiveSection,
                   label: 'Lojas',
-                  icon: <Store className="w-4 h-4" />,
+                  icon: <Store className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />,
                 },
                 {
                   id: 'ktz' as ActiveSection,
                   label: 'KTZ - Know The Zero',
                   shortLabel: 'KTZ',
-                  icon: <Users className="w-4 h-4" />,
+                  icon: <Users className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />,
                 },
               ].map((tab) => {
                 const active = activeSection === tab.id;
@@ -207,7 +207,7 @@ export function HabiticaHeader({
                   <button
                     key={tab.id}
                     onClick={() => onSelectSection(tab.id)}
-                    className={`px-2.5 lg:px-3.5 whitespace-nowrap flex items-center gap-1.5 lg:gap-2 border-b-4 transition ${
+                    className={`px-2 xl:px-2.5 2xl:px-3 whitespace-nowrap shrink-0 flex items-center gap-1 lg:gap-1.5 border-b-4 transition ${
                       active
                         ? 'border-[#925cf3] bg-[#36205d]/75 text-white'
                         : 'border-transparent text-[#e2d8ff]/80 hover:text-white hover:bg-[#36205d]/40'
@@ -216,8 +216,8 @@ export function HabiticaHeader({
                     {tab.icon}
                     {'shortLabel' in tab && tab.shortLabel ? (
                       <>
-                        <span className="xl:hidden">{tab.shortLabel}</span>
-                        <span className="hidden xl:inline">{tab.label}</span>
+                        <span className="2xl:hidden">{tab.shortLabel}</span>
+                        <span className="hidden 2xl:inline">{tab.label}</span>
                       </>
                     ) : (
                       <span>{tab.label}</span>
@@ -234,21 +234,21 @@ export function HabiticaHeader({
           </div>
 
           {/* Indicadores Direita: Moedas de Ouro, Atributos/Conquistas e Conta */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Contador de Ouro estilo Habitica */}
             <button
               onClick={() => onSelectSection('loja')}
               title="Abrir Loja"
-              className="flex items-center gap-1.5 bg-[#271b3d] hover:bg-[#36205d] border border-[#6133b4] px-3 py-1.5 rounded-full text-xs sm:text-sm font-condensed font-bold text-[#ffbe5d] tabular-nums transition shadow-inner"
+              className="flex items-center gap-1 sm:gap-1.5 bg-[#271b3d] hover:bg-[#36205d] border border-[#6133b4] px-2 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-condensed font-bold text-[#ffbe5d] tabular-nums transition shadow-inner"
             >
-              <Coins className="w-4 h-4 text-[#ffbe5d] shrink-0" />
+              <Coins className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ffbe5d] shrink-0" />
               <span>{stats.gold}</span>
             </button>
 
             {/* Botão Check-in Diário */}
             <button
               onClick={onOpenCheckIn}
-              className={`relative flex items-center gap-1.5 text-xs font-condensed font-bold px-2.5 sm:px-3 py-1.5 rounded-md border transition cursor-pointer ${
+              className={`relative flex items-center gap-1.5 text-xs font-condensed font-bold px-2 sm:px-2.5 py-1.5 rounded-md border transition cursor-pointer ${
                 canClaimCheckIn
                   ? 'bg-[#24cc8f]/20 hover:bg-[#24cc8f]/30 text-[#24cc8f] border-[#24cc8f] shadow-md'
                   : 'bg-[#36205d] hover:bg-[#271b3d] text-[#ede8ff] border-[#925cf3]/40'
@@ -256,7 +256,7 @@ export function HabiticaHeader({
               title="Check-in Diário Escalável por Nível"
             >
               <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden lg:inline">
+              <span className="hidden xl:inline">
                 {canClaimCheckIn ? 'Check-in!' : `Check-in (${checkInStreak}d)`}
               </span>
               {canClaimCheckIn && (
@@ -267,12 +267,12 @@ export function HabiticaHeader({
             {/* Botão Atributos & Conquistas (com indicador de pontos livres) */}
             <button
               onClick={onOpenStats}
-              className="relative flex items-center gap-1.5 text-xs font-condensed font-bold px-3 py-1.5 rounded-md bg-[#36205d] hover:bg-[#271b3d] text-[#ede8ff] border border-[#925cf3]/40 transition"
+              className="relative flex items-center gap-1.5 text-xs font-condensed font-bold px-2 sm:px-2.5 py-1.5 rounded-md bg-[#36205d] hover:bg-[#271b3d] text-[#ede8ff] border border-[#925cf3]/40 transition"
               title="Atributos, Conquistas e Backup"
             >
-              <Trophy className="w-3.5 h-3.5 text-[#ffbe5d]" />
-              <span className="hidden xl:inline">Perfil & Conquistas</span>
-              <span className="hidden sm:inline xl:hidden">Perfil</span>
+              <Trophy className="w-3.5 h-3.5 text-[#ffbe5d] shrink-0" />
+              <span className="hidden 2xl:inline">Perfil & Conquistas</span>
+              <span className="hidden xl:inline 2xl:hidden">Perfil</span>
               {unallocatedPoints > 0 && (
                 <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-[#24cc8f] text-[#1a181d] text-[10px] font-extrabold animate-pulse">
                   +{unallocatedPoints}
@@ -283,11 +283,11 @@ export function HabiticaHeader({
             {/* Botão Conta / Sincronização */}
             <button
               onClick={onOpenAuth}
-              className="flex items-center gap-1.5 text-xs font-condensed font-bold px-3 py-1.5 rounded-md bg-[#36205d] hover:bg-[#271b3d] text-[#ede8ff] border border-[#925cf3]/40 transition"
+              className="flex items-center gap-1.5 text-xs font-condensed font-bold px-2 sm:px-2.5 py-1.5 rounded-md bg-[#36205d] hover:bg-[#271b3d] text-[#ede8ff] border border-[#925cf3]/40 transition"
               title="Perfil e Conta Online"
             >
-              <User className="w-3.5 h-3.5 text-[#d6c7ff]" />
-              <span className="hidden sm:inline">{userEmail ? 'Sincronizado' : 'Entrar'}</span>
+              <User className="w-3.5 h-3.5 text-[#d6c7ff] shrink-0" />
+              <span className="hidden xl:inline">{userEmail ? 'Sincronizado' : 'Entrar'}</span>
             </button>
           </div>
         </div>
@@ -367,15 +367,15 @@ export function HabiticaHeader({
       {/* 3. Hero & Party Banner Oficial Estilo Habitica (#271b3d) */}
       <div className="bg-[#271b3d] border-b border-[#3a2859] px-4 py-4">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          {/* Esquerda: Palco 140x140 do Avatar + 3 Barras Empilhadas */}
+          {/* Esquerda: Palco Diorama 320x196 do Avatar + 3 Barras Empilhadas */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1 min-w-0">
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col items-center sm:items-start gap-2.5 shrink-0 max-w-full">
               <button
                 onClick={() => {
                   onSelectSection('inventario');
                   onSelectInvTab('appearance');
                 }}
-                className="group relative focus:outline-none shrink-0"
+                className="group relative focus:outline-none max-w-full shrink-0"
                 title="Customizar Avatar e Fundo de Cenário"
               >
                 <CharacterAvatar
@@ -385,19 +385,20 @@ export function HabiticaHeader({
                   useCostume={useCostume}
                   petId={petId}
                   size="stage"
+                  variant="diorama"
                   className="border-2 border-[#6133b4] group-hover:border-[#ffbe5d] transition shadow-xl"
                 />
               </button>
 
-              {/* Nome/Classe no Mobile ao lado do Avatar */}
-              <div className="sm:hidden space-y-1.5 min-w-0">
+              {/* Nome/Classe no Mobile abaixo do Palco Diorama */}
+              <div className="sm:hidden w-full space-y-1.5 min-w-0 text-center">
                 <button
                   onClick={onOpenAuth}
-                  className="font-condensed font-bold text-lg text-white hover:text-[#ffbe5d] truncate block"
+                  className="font-condensed font-bold text-lg text-white hover:text-[#ffbe5d] truncate block mx-auto"
                 >
                   {heroName}
                 </button>
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
                   <span className="text-[11px] font-condensed font-bold px-2 py-0.5 rounded bg-[#36205d] text-[#ffbe5d] border border-[#6133b4]">
                     Nível {stats.level}
                   </span>
@@ -419,7 +420,7 @@ export function HabiticaHeader({
             </div>
 
             {/* 3 Barras Grossas Empilhadas (Estamina, Experiência, Mana) + Identificação do Herói */}
-            <div className="flex-1 max-w-md space-y-2.5">
+            <div className="flex-1 w-full sm:max-w-md space-y-2.5 min-w-0">
               {/* Topo Desktop: Nome do Herói + Classe + Nível + Status Exausto */}
               <div className="hidden sm:flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -569,10 +570,10 @@ export function HabiticaHeader({
           </div>
 
           {/* Direita: Banner do Clã KTZ + Mini-Avatares + Card do Boss Progressivo */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex flex-col sm:flex-row lg:flex-col lg:items-end items-stretch sm:items-center gap-2.5 shrink-0">
             {/* Mini-Avatares dos membros online da KTZ (estilo Party Banner do Habitica) */}
             {remoteMembers.length > 0 && (
-              <div className="hidden xl:flex items-center -space-x-2 hover:space-x-1 transition-all pr-1">
+              <div className="hidden xl:flex items-center gap-1.5">
                 {remoteMembers.slice(0, 4).map((m) => (
                   <button
                     key={m.id}
@@ -580,7 +581,7 @@ export function HabiticaHeader({
                     onClick={() =>
                       onInspectMember ? onInspectMember(m) : onSelectSection('ktz')
                     }
-                    className="relative rounded-full focus:outline-none hover:scale-105 transition cursor-pointer"
+                    className="relative rounded-md focus:outline-none hover:scale-105 transition cursor-pointer"
                     title={`Ver perfil de ${m.username} (Nv.${m.level})`}
                   >
                     <CharacterAvatar
@@ -590,6 +591,7 @@ export function HabiticaHeader({
                       useCostume={m.use_costume}
                       petId={m.stable?.equippedPet}
                       size="sm"
+                      variant="portrait"
                       className="border-2 border-[#432874] hover:border-[#ffbe5d] shadow-md"
                     />
                   </button>
@@ -600,7 +602,7 @@ export function HabiticaHeader({
             {/* Card Oficial do Boss Ativo da KTZ */}
             <button
               onClick={() => onSelectSection('ktz')}
-              className="flex items-center gap-3.5 bg-[#191129]/90 hover:bg-[#36205d]/90 border border-[#6133b4] rounded-lg px-3.5 py-2.5 text-left transition min-w-[290px] sm:min-w-[330px] shadow-lg group"
+              className="flex items-center gap-3.5 bg-[#191129]/90 hover:bg-[#36205d]/90 border border-[#6133b4] rounded-lg px-3.5 py-2.5 text-left transition min-w-[290px] xl:min-w-[330px] shadow-lg group"
             >
               <div className="relative w-14 h-14 rounded-md bg-[#271b3d] border border-[#4f2a93] flex items-center justify-center shrink-0 overflow-hidden group-hover:border-[#ff6165] transition">
                 <img

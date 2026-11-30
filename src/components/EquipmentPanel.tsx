@@ -42,6 +42,7 @@ import {
 } from '@/lib/game/items';
 import {
   ALL_PET_IDS,
+  formatPetName,
   getPetSpritePath,
   getPotionLabelPt,
   getSpeciesLabelPt,
@@ -249,8 +250,11 @@ export function EquipmentPanel({
   const [bgSearch, setBgSearch] = useState('');
   const [bgVisibleLimit, setBgVisibleLimit] = useState<number>(24);
   const [skinGroupFilter, setSkinGroupFilter] = useState<SkinGroup | 'all'>('all');
+  const [equipPreviewCostume, setEquipPreviewCostume] = useState<boolean | null>(null);
 
   if (!mode) return null;
+
+  const showCostumeInEquipPreview = equipPreviewCostume ?? useCostume;
 
   const q = searchQuery.trim().toLowerCase();
 
@@ -421,6 +425,83 @@ export function EquipmentPanel({
           {/* Sub-aba 1: EQUIPAMENTOS */}
           {invTab === 'equipment' && (
             <div className="space-y-4">
+              {/* Preview Ao Vivo do Palco Diorama com Toggle Batalha / Fantasia */}
+              <div className="bg-[#23202a] border border-[#432874] rounded-md p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="flex justify-center shrink-0">
+                    <CharacterAvatar
+                      appearance={appearance}
+                      equipped={equipped}
+                      costume={costume}
+                      useCostume={showCostumeInEquipPreview}
+                      petId={stable.equippedPet}
+                      size="stage"
+                      variant="diorama"
+                      className="border-2 border-[#6133b4] shadow-xl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <div>
+                      <h3 className="font-condensed font-bold text-sm uppercase tracking-wider text-white flex items-center gap-1.5">
+                        <Eye className="w-4 h-4 text-[#ffbe5d]" />
+                        Preview ao Vivo do Herói
+                      </h3>
+                      <p className="text-[11px] text-[#a8a1b5] mt-0.5">
+                        Visualize armas, armaduras, capas e capacetes aplicados em tempo real.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setEquipPreviewCostume(false)}
+                        className={`px-3 py-1 rounded text-xs font-condensed font-bold transition cursor-pointer ${
+                          !showCostumeInEquipPreview
+                            ? 'bg-[#6133b4] text-white'
+                            : 'bg-[#1a181d] border border-[#3a3447] text-[#a8a1b5] hover:text-white'
+                        }`}
+                      >
+                        Batalha
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEquipPreviewCostume(true)}
+                        className={`px-3 py-1 rounded text-xs font-condensed font-bold transition cursor-pointer ${
+                          showCostumeInEquipPreview
+                            ? 'bg-[#24cc8f]/25 border border-[#24cc8f] text-[#24cc8f]'
+                            : 'bg-[#1a181d] border border-[#3a3447] text-[#a8a1b5] hover:text-white'
+                        }`}
+                      >
+                        Fantasia
+                      </button>
+                      {equipPreviewCostume !== null && (
+                        <button
+                          type="button"
+                          onClick={() => setEquipPreviewCostume(null)}
+                          className="px-2 py-1 rounded text-[10px] font-condensed font-bold text-[#a8a1b5] hover:text-white transition cursor-pointer"
+                          title="Seguir o modo ativo do perfil"
+                        >
+                          Seguir perfil ({useCostume ? 'Fantasia' : 'Batalha'})
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-condensed font-bold">
+                      <span className="px-2 py-0.5 rounded bg-[#1a181d] border border-[#3a3447] text-rose-300">
+                        STR {totalAttributes.str}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#1a181d] border border-[#3a3447] text-sky-300">
+                        INT {totalAttributes.int}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#1a181d] border border-[#3a3447] text-emerald-300">
+                        CON {totalAttributes.con}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#1a181d] border border-[#3a3447] text-amber-300">
+                        PER {totalAttributes.per}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Manequim Duplo Interativo: Equipamento de Batalha vs Fantasia (Costume) */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* Card Equipamento de Batalha */}
@@ -924,10 +1005,44 @@ export function EquipmentPanel({
           {/* Sub-aba 2: ESTÁBULO (INCUBADORA + 1.248 MASCOTES) */}
           {invTab === 'stable' && (
             <div className="space-y-5">
-              {/* Incubadora Simplificada Estilo Habitica */}
-              <div className="bg-[#23202a] border border-[#432874] rounded-md p-4">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div className="grid grid-cols-2 gap-3 flex-1">
+              {/* Preview Ao Vivo do Mascote + Incubadora Simplificada Estilo Habitica */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                {/* Card Preview ao Vivo (Mascote ao lado do Herói) */}
+                <div className="lg:col-span-5 bg-[#23202a] border border-[#432874] rounded-md p-4 flex flex-col items-center justify-center gap-2 text-center">
+                  <CharacterAvatar
+                    appearance={appearance}
+                    equipped={equipped}
+                    costume={costume}
+                    useCostume={useCostume}
+                    petId={stable.equippedPet}
+                    size="stage"
+                    variant="diorama"
+                    className="border-2 border-[#6133b4] shadow-xl"
+                  />
+                  <div className="text-xs font-condensed font-bold text-[#d6c7ff]">
+                    {stable.equippedPet ? (
+                      <>
+                        Mascote Ativo:{' '}
+                        <span className="text-[#ffbe5d]">{formatPetName(stable.equippedPet)}</span>
+                      </>
+                    ) : (
+                      <span className="text-[#8a8299]">Nenhum mascote equipado no momento</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Incubadora */}
+                <div className="lg:col-span-7 bg-[#23202a] border border-[#432874] rounded-md p-4 flex flex-col justify-between gap-4">
+                  <div>
+                    <h3 className="font-condensed font-bold text-sm uppercase tracking-wider text-white mb-1">
+                      Incubadora de Mascotes
+                    </h3>
+                    <p className="text-[11px] text-[#a8a1b5]">
+                      Combine 1 Ovo + 1 Poção de Chocar para descobrir um mascote inédito e vê-lo imediatamente no palco ao lado.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
                     <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3 flex items-center gap-3">
                       <img
                         src="/sprites/Pet_Egg_Wolf.png"
@@ -957,19 +1072,17 @@ export function EquipmentPanel({
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0 lg:w-72">
-                    <button
-                      disabled={!canHatch}
-                      onClick={onHatchEgg}
-                      className={`w-full py-3 px-4 rounded-md font-condensed font-bold text-sm uppercase tracking-wider transition shadow-md ${
-                        canHatch
-                          ? 'bg-[#24cc8f] hover:brightness-110 text-[#1a181d] cursor-pointer'
-                          : 'bg-[#1a181d] text-[#6e677d] border border-[#3a3447] cursor-not-allowed'
-                      }`}
-                    >
-                      Chocar mascote (1 Ovo + 1 Poção)
-                    </button>
-                  </div>
+                  <button
+                    disabled={!canHatch}
+                    onClick={onHatchEgg}
+                    className={`w-full py-3 px-4 rounded-md font-condensed font-bold text-sm uppercase tracking-wider transition shadow-md ${
+                      canHatch
+                        ? 'bg-[#24cc8f] hover:brightness-110 text-[#1a181d] cursor-pointer'
+                        : 'bg-[#1a181d] text-[#6e677d] border border-[#3a3447] cursor-not-allowed'
+                    }`}
+                  >
+                    Chocar mascote (1 Ovo + 1 Poção)
+                  </button>
                 </div>
               </div>
 
@@ -1178,21 +1291,22 @@ export function EquipmentPanel({
           {/* Sub-aba 3: APARÊNCIA & CENÁRIOS */}
           {invTab === 'appearance' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              {/* Coluna Esquerda: Palco Preview Ao Vivo (Fixo ao rolar) */}
-              <div className="lg:col-span-4 bg-[#23202a] border border-[#3a3447] rounded-md p-5 flex flex-col items-center text-center h-fit lg:sticky lg:top-4">
+              {/* Coluna Esquerda: Palco Preview Ao Vivo Showcase 400x245 (Fixo ao rolar) */}
+              <div className="lg:col-span-5 bg-[#23202a] border border-[#3a3447] rounded-md p-4 sm:p-5 flex flex-col items-center text-center h-fit lg:sticky lg:top-4">
                 <CharacterAvatar
                   appearance={appearance}
                   equipped={equipped}
                   costume={costume}
                   useCostume={useCostume}
                   petId={stable.equippedPet}
-                  size="stage"
+                  size="showcase"
+                  variant="diorama"
                   className="border-2 border-[#925cf3] shadow-2xl"
                 />
               </div>
 
               {/* Coluna Direita: Seletores Visuais Completos do Habitica */}
-              <div className="lg:col-span-8 bg-[#23202a] border border-[#3a3447] rounded-md p-4 space-y-6 text-xs sm:text-sm">
+              <div className="lg:col-span-7 bg-[#23202a] border border-[#3a3447] rounded-md p-4 space-y-6 text-xs sm:text-sm">
                 {/* 1. Fundos de Cenário (404 Cenários + Sem Fundo) */}
                 <div>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">

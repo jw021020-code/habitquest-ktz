@@ -242,7 +242,7 @@ function MemberProfileModalContent({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] bg-[#23202a] border-2 border-[#6133b4] rounded-lg shadow-2xl flex flex-col overflow-hidden"
+        className="w-full max-w-6xl max-h-[90vh] bg-[#23202a] border-2 border-[#6133b4] rounded-lg shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabeçalho */}
@@ -281,14 +281,15 @@ function MemberProfileModalContent({
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
           {/* Bloco Superior: Palco + Barras + Atributos */}
           <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <div className="md:col-span-4 flex flex-col items-center gap-2">
+            <div className="md:col-span-5 flex flex-col items-center gap-2 min-w-0">
               <CharacterAvatar
                 appearance={member.appearance}
                 equipped={member.equipped ?? {}}
                 costume={member.costume ?? {}}
                 useCostume={showCostumeOnStage}
                 petId={member.stable?.equippedPet}
-                size="stage"
+                size="showcase"
+                variant="diorama"
                 className="border-2 border-[#6133b4] shadow-xl"
               />
               <div className="flex items-center gap-1.5">
@@ -315,7 +316,7 @@ function MemberProfileModalContent({
               </div>
             </div>
 
-            <div className="md:col-span-8 space-y-3">
+            <div className="md:col-span-7 space-y-3">
               {/* Barras STA, MP, XP */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-xs font-condensed">
