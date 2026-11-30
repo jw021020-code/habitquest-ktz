@@ -289,11 +289,16 @@ export function SkillsBar({
                   skill.partyEffect === 'buff_str' ||
                   skill.partyEffect === 'buff_per';
                 const buffMaxed = isAttrBuffSkill && activeBuffVal >= PARTY_BUFF_CAP;
-                const isBossDebuffActive =
+                const isBossDebuffBlocked =
                   (skill.partyEffect === 'boss_vulnerable' && Boolean(bossMods?.vulnerable)) ||
                   (skill.partyEffect === 'boss_weaken' && Boolean(bossMods?.weakened));
+                const isBossDebuffActive = isBossDebuffBlocked;
 
-                const canCast = mp >= skill.mpCost && !limitReached && !buffMaxed;
+                const canCast =
+                  mp >= skill.mpCost &&
+                  !limitReached &&
+                  !buffMaxed &&
+                  !(skill.id === 'curse_weakness' && isBossDebuffBlocked);
                 return (
                   <div
                     key={skill.id}

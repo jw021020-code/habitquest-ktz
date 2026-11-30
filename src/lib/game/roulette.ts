@@ -208,7 +208,7 @@ export function computeWorkoutRouletteEnergy(
   musculacao: boolean
 ): number {
   const musc = musculacao ? 35 : 0;
-  const card = cardio ? Math.min(15, Math.max(0, Number(kmEq) || 0)) * 15 : 0;
+  const card = cardio ? Math.min(22.5, Math.max(0, Number(kmEq) || 0)) * 15 : 0;
   return Math.round((musc + card) * 10) / 10;
 }
 

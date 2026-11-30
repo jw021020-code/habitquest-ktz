@@ -80,8 +80,15 @@ export function parsePartySkillMessage(content: string): ParsedPartyEffect | nul
   return null;
 }
 
-function isBossDefeatMessage(msg: PartyEffectMessage): boolean {
-  return msg.kind === 'system' && msg.content.includes('🏆') && msg.content.includes('derrotou');
+function isBossResetMessage(msg: PartyEffectMessage): boolean {
+  if (msg.kind !== 'system') return false;
+  if (msg.content.includes('🏆') && (msg.content.includes('golpe final') || msg.content.includes('derrotou'))) {
+    return true;
+  }
+  if (msg.content.includes('🧭') && msg.content.includes('alterou o Boss')) {
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -101,10 +108,10 @@ export function reconcilePartySkillMessages({
     (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
   );
 
-  // Encontra o timestamp do último Boss derrotado para não vazar buffs/debuffs de Bosses anteriores
+  // Encontra o timestamp do último Boss derrotado/alterado para não vazar buffs/debuffs de Bosses anteriores
   let lastBossDefeatMs = -Infinity;
   for (const m of ordered) {
-    if (isBossDefeatMessage(m)) {
+    if (isBossResetMessage(m)) {
       const ts = new Date(m.created_at).getTime();
       if (Number.isFinite(ts) && ts > lastBossDefeatMs) {
         lastBossDefeatMs = ts;
@@ -118,16 +125,16 @@ export function reconcilePartySkillMessages({
   // Na 1ª inicialização pós-v1.2.2, não aplica curas/manas retroativas antigas,
   // mas restaura debuffs ativos no Boss atual.
   const isFirstInit = !lastAppliedAt;
-  const lastAppliedMs = lastAppliedAt ? new Date(lastAppliedAt).getTime() : nowMs;
-  const cutoffMs = Math.max(lastAppliedMs, nowMs - OFFLINE_EFFECT_WINDOW_MS);
+  const parsedLastApplied = lastAppliedAt ? new Date(lastAppliedAt).getTime() : NaN;
+  const lastAppliedMs = Number.isFinite(parsedLastApplied) ? parsedLastApplied : 0;
 
-  let nextStats: PlayerStats = {
+  const nextStats: PlayerStats = {
     ...stats,
     buffs: { ...(stats.buffs ?? { str: 0, int: 0, con: 0, per: 0 }) },
   };
-  let nextBossMods: BossCombatModifiers = { ...bossMods };
+  const nextBossMods: BossCombatModifiers = { ...bossMods };
   let appliedCount = 0;
-  let maxSeenMs = Number.isFinite(lastAppliedMs) ? lastAppliedMs : nowMs;
+  let maxSeenMs = lastAppliedMs;
 
   let totalHeal = 0;
   let totalMana = 0;
@@ -187,7 +194,7 @@ export function reconcilePartySkillMessages({
     }
 
     // Fora da janela segura de sincronização offline
-    if (msgMs <= cutoffMs && msgMs <= lastAppliedMs) continue;
+    if (lastAppliedMs > 0 && msgMs <= lastAppliedMs) continue;
     if (nowMs - msgMs > OFFLINE_EFFECT_WINDOW_MS) continue;
 
     // Buffs de atributo só valem para o Boss atual (após a última derrota)
@@ -203,13 +210,13 @@ export function reconcilePartySkillMessages({
       case 'heal': {
         const prevHp = nextStats.hp;
         nextStats.hp = Math.min(nextStats.max_hp, nextStats.hp + parsed.amount);
-        totalHeal += Math.max(0, nextStats.hp - prevHp) || parsed.amount;
+        totalHeal += Math.max(0, nextStats.hp - prevHp);
         break;
       }
       case 'mana': {
         const prevMp = nextStats.mp;
         nextStats.mp = Math.min(nextStats.max_mp, nextStats.mp + parsed.amount);
-        totalMana += Math.max(0, nextStats.mp - prevMp) || parsed.amount;
+        totalMana += Math.max(0, nextStats.mp - prevMp);
         break;
       }
       case 'buff_con': {
@@ -250,10 +257,16 @@ export function reconcilePartySkillMessages({
   const toastMessage =
     summaryLabels.length > 0 ? `🤝 Apoio da KTZ recebido: ${summaryLabels.join(' · ')}!` : null;
 
+  const latestServerMsgMs = ordered.reduce((acc, m) => {
+    const ts = new Date(m.created_at).getTime();
+    return Number.isFinite(ts) && ts > acc ? ts : acc;
+  }, maxSeenMs);
+
   return {
     nextStats,
     nextBossMods,
-    nextLastAppliedAt: new Date(Math.max(maxSeenMs, nowMs)).toISOString(),
+    nextLastAppliedAt:
+      latestServerMsgMs > 0 ? new Date(latestServerMsgMs).toISOString() : lastAppliedAt ?? new Date(nowMs).toISOString(),
     nextAppliedIds: nextAppliedIds.slice(-MAX_STORED_EFFECT_IDS),
     appliedCount,
     summaryLabels,

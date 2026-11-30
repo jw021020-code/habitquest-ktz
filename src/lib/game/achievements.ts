@@ -7,6 +7,7 @@ import {
 } from './items';
 import { CheckInState } from './checkin';
 import { getCardioEquivalentKm } from './cardio';
+import { getDayKey, QuestsState } from './quests';
 import { DEFAULT_ROULETTE_STATE, RouletteState } from './roulette';
 import { DEFAULT_UNIVERSES_STATE, UniversesState } from './universes';
 import { StudyEntry } from '@/components/StudyLogCard';
@@ -24,20 +25,7 @@ export interface HeroMetrics {
   bossStageHistory?: Record<string, { damage: number; assist: number }>;
   totalBossDamage?: number;
   lastClaimedBossStage?: number;
-  quests?: {
-    dailyKey: string;
-    dailyQuestIds: string[];
-    dailyClaimedIds: string[];
-    weeklyKey: string;
-    weeklyQuestIds: string[];
-    weeklyClaimedIds: string[];
-    monthlyKey: string;
-    monthlyClaimedIds: string[];
-    monthlyBonusClaimed: boolean;
-    totalQuestsCompleted: number;
-    recentDailyQuestIds?: string[];
-    pendingMonthlyChest?: { monthKey: string; tier: 1 | 2 | 3 | 4 } | null;
-  };
+  quests?: QuestsState;
   checkin?: CheckInState;
   seasonSeen?: string;
   claimedCompensations?: string[];
@@ -48,6 +36,11 @@ export interface HeroMetrics {
   universes?: UniversesState;
   lastAppliedPartyEffectAt?: string;
   appliedPartyEffectIds?: string[];
+  postureState?: {
+    guardCharges: number;
+    critGuarantee: boolean;
+    shadowCharges: number;
+  };
 }
 
 export const DEFAULT_METRICS: HeroMetrics = {
@@ -78,7 +71,7 @@ export type AchievementCategory =
 export const ACHIEVEMENT_CATEGORIES: { id: AchievementCategory; label: string }[] = [
   { id: 'study', label: 'Estudo' },
   { id: 'questions', label: 'Questões' },
-  { id: 'run', label: 'Corrida' },
+  { id: 'run', label: 'Cárdio' },
   { id: 'workout', label: 'Treinos' },
   { id: 'discipline', label: 'Missões' },
   { id: 'career', label: 'Carreira' },
@@ -119,14 +112,9 @@ export function buildAchievementContext(
   const cardioDays = new Set<string>();
   const muscDays = new Set<string>();
   for (const w of workoutEntries) {
-    const dayKey = w.loggedAt
-      ? new Intl.DateTimeFormat('en-CA', {
-          timeZone: 'America/Sao_Paulo',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-        }).format(new Date(w.loggedAt))
-      : w.id;
+    const parsedDate = w.loggedAt ? new Date(w.loggedAt) : null;
+    const dayKey =
+      parsedDate && !Number.isNaN(parsedDate.getTime()) ? getDayKey(parsedDate) : w.id;
     if (w.cardio && w.musculacao) {
       comboDayKeys.add(dayKey);
     } else if (w.cardio) {
@@ -140,7 +128,7 @@ export function buildAchievementContext(
   }
   const comboCount = comboDayKeys.size;
   const questsCompleted = metrics.quests?.totalQuestsCompleted ?? 0;
-  const checkInStreak = metrics.checkin?.streak ?? 0;
+  const checkInStreak = Math.max(metrics.checkin?.streak ?? 0, metrics.checkin?.bestStreak ?? 0);
 
   return {
     level,
@@ -355,7 +343,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'wk_5',
     category: 'workout',
     title: 'Fim do Sedentarismo',
-    description: 'Realize 5 treinos físicos.',
+    description: 'Realize 5 treinos musculares.',
     icon: '💪',
     target: 5,
     getCurrent: (c) => c.workoutsCount,
@@ -366,7 +354,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'wk_20',
     category: 'workout',
     title: 'Rotina Saudável',
-    description: 'Realize 20 treinos físicos.',
+    description: 'Realize 20 treinos musculares.',
     icon: '🏋️',
     target: 20,
     getCurrent: (c) => c.workoutsCount,
@@ -377,7 +365,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'wk_50',
     category: 'workout',
     title: 'Corpo Blindado',
-    description: 'Realize 50 treinos físicos.',
+    description: 'Realize 50 treinos musculares.',
     icon: '🔥',
     target: 50,
     getCurrent: (c) => c.workoutsCount,
@@ -388,7 +376,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     id: 'wk_100',
     category: 'workout',
     title: 'Atleta Consistente',
-    description: 'Realize 100 treinos físicos.',
+    description: 'Realize 100 treinos musculares.',
     icon: '🦾',
     target: 100,
     getCurrent: (c) => c.workoutsCount,
@@ -507,7 +495,7 @@ export type ArmoireReward =
 /**
  * Sorteia recompensa do Armoire Encantado (SEM OURO e SEM XP):
  * - 75% chance de Equipamento inédito ponderado por Raridade
- *   (Comum 50% · Incomum 28% · Raro 14% · Épico 6% · Lendário 2%)
+ *   (Comum 48% · Incomum 28% · Raro 15% · Épico 7% · Lendário 2%)
  * - 25% chance de Pacote de Estábulo (1x Ovo + 1x Poção de Chocar)
  */
 export function rollArmoireReward(ownedIds: string[] = []): ArmoireReward {
@@ -634,12 +622,6 @@ export function rollMonthlyChestEquipment(
     4: { legendary: 100 },
   };
   return rollEquipmentFromWeights(ownedIds, weightsByTier[tier]);
-}
-
-export function rollGuaranteedEquipment(
-  ownedIds: string[] = []
-): { item: EquipmentItem; rarity: ItemRarity; label: string } | null {
-  return rollMonthlyChestEquipment(4, ownedIds);
 }
 
 /**

@@ -126,10 +126,10 @@ export function HabiticaHeader({
   onInspectMember,
   onOpenAuth,
 }: HabiticaHeaderProps) {
-  const staminaPct = Math.max(0, Math.min(100, Math.round((stats.hp / stats.max_hp) * 100)));
-  const xpPct = Math.max(0, Math.min(100, Math.round((stats.xp / stats.xp_to_next) * 100)));
-  const mpPct = Math.max(0, Math.min(100, Math.round((stats.mp / stats.max_mp) * 100)));
-  const bossPct = Math.max(0, Math.min(100, Math.round((bossHp / bossMaxHp) * 100)));
+  const staminaPct = Math.max(0, Math.min(100, Math.round((stats.hp / Math.max(1, stats.max_hp)) * 100)));
+  const xpPct = Math.max(0, Math.min(100, Math.round((stats.xp / Math.max(1, stats.xp_to_next)) * 100)));
+  const mpPct = Math.max(0, Math.min(100, Math.round((stats.mp / Math.max(1, stats.max_mp)) * 100)));
+  const bossPct = Math.max(0, Math.min(100, Math.round((bossHp / Math.max(1, bossMaxHp)) * 100)));
   const classMeta = CLASS_INFO[stats.heroClass];
   const isExhausted = stats.hp <= 0;
 
@@ -406,6 +406,14 @@ export function HabiticaHeader({
                   >
                     {classMeta.label}
                   </span>
+                  {catchUpPercent > 0 && (
+                    <span
+                      className="text-[11px] font-condensed font-bold px-2 py-0.5 rounded bg-[#24cc8f]/20 text-[#24cc8f] border border-[#24cc8f]/50"
+                      title={`Impulso da Guilda: você ganha +${catchUpPercent}% XP em Estudos e Treinos até alcançar o pelotão da KTZ (Ref. Nv. ${guildReferenceLevel})`}
+                    >
+                      ⚡ Catch-Up +{catchUpPercent}% XP
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

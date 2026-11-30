@@ -3,12 +3,14 @@ import { getDayKey } from './quests';
 export interface CheckInState {
   lastClaimDayKey: string | null;
   streak: number;
+  bestStreak?: number;
   totalCheckIns: number;
 }
 
 export const DEFAULT_CHECKIN_STATE: CheckInState = {
   lastClaimDayKey: null,
   streak: 0,
+  bestStreak: 0,
   totalCheckIns: 0,
 };
 

@@ -25,6 +25,7 @@ import {
 interface ForgePanelProps {
   gold: number;
   fragments: number;
+  fragmentsPct?: number;
   heroClass: PlayableHeroClass;
   equipped: EquippedGear;
   costume: EquippedGear;
@@ -46,6 +47,7 @@ function formatAttrSummary(stats: { str: number; int: number; con: number; per: 
 export function ForgePanel({
   gold,
   fragments,
+  fragmentsPct = 0,
   heroClass,
   equipped,
   costume,
@@ -59,8 +61,9 @@ export function ForgePanel({
   const [rarityFilter, setRarityFilter] = useState<'all' | ItemRarity>('all');
   const [confirmBulkRarity, setConfirmBulkRarity] = useState<'common' | 'uncommon' | null>(null);
 
+  const fragMult = 1 + Math.max(0, fragmentsPct) / 100;
+
   const combatItems = useMemo(() => {
-    const equippedIds = new Set(Object.values(equipped).filter(Boolean) as string[]);
     const q = search.trim().toLowerCase();
 
     return inventory
@@ -73,12 +76,12 @@ export function ForgePanel({
         return true;
       })
       .sort((a, b) => {
-        const aEq = equippedIds.has(a.id) ? 1 : 0;
-        const bEq = equippedIds.has(b.id) ? 1 : 0;
+        const aEq = isItemEquippedAnywhere(a.id, equipped, costume) ? 1 : 0;
+        const bEq = isItemEquippedAnywhere(b.id, equipped, costume) ? 1 : 0;
         if (aEq !== bEq) return bEq - aEq;
         return getItemBasePower(b) - getItemBasePower(a);
       });
-  }, [inventory, equipped, search, rarityFilter]);
+  }, [inventory, equipped, costume, search, rarityFilter]);
 
   const salvageableItems = useMemo(
     () => combatItems.filter((item) => canSalvageItem(item, equipped, costume)),
@@ -94,17 +97,18 @@ export function ForgePanel({
           (item) =>
             getItemRarity(item) === target && canSalvageItem(item, equipped, costume)
         );
-      const totalFrag = list.reduce(
+      const baseFrag = list.reduce(
         (acc, item) => acc + getItemSalvageFragments(item, enhancements[item.id] ?? 0),
         0
       );
+      const totalFrag = Math.round(baseFrag * fragMult);
       return { ids: list.map((i) => i.id), totalFrag };
     };
     return {
       common: calc('common'),
       uncommon: calc('uncommon'),
     };
-  }, [inventory, equipped, costume, enhancements]);
+  }, [inventory, equipped, costume, enhancements, fragMult]);
 
   return (
     <div className="space-y-4">
@@ -255,7 +259,8 @@ export function ForgePanel({
               const rarity = getItemRarity(item);
               const meta = RARITY_META[rarity];
               const lv = enhancements[item.id] ?? 0;
-              const isEquipped = isItemEquippedAnywhere(item.id, equipped, costume);
+              const isBattleEq = Object.values(equipped).includes(item.id);
+              const isCostumeEq = !isBattleEq && Object.values(costume).includes(item.id);
               const curEff = getItemEffectiveStats(item, heroClass, lv);
               const nextEff = lv < MAX_ENHANCEMENT_LEVEL ? getItemEffectiveStats(item, heroClass, lv + 1) : null;
               const cost = getForgeUpgradeCost(item, lv);
@@ -282,9 +287,9 @@ export function ForgePanel({
                           +{lv}
                         </span>
                       )}
-                      {isEquipped && (
+                      {(isBattleEq || isCostumeEq) && (
                         <span className="text-[10px] font-condensed font-bold px-1.5 py-0.2 rounded bg-[#24cc8f]/20 text-[#24cc8f] border border-[#24cc8f]/40">
-                          Equipado
+                          {isBattleEq ? 'Batalha' : 'Fantasia'}
                         </span>
                       )}
                     </div>
@@ -336,7 +341,7 @@ export function ForgePanel({
             const rarity = getItemRarity(item);
             const meta = RARITY_META[rarity];
             const lv = enhancements[item.id] ?? 0;
-            const fragYield = getItemSalvageFragments(item, lv);
+            const fragYield = Math.round(getItemSalvageFragments(item, lv) * fragMult);
             const curEff = getItemEffectiveStats(item, heroClass, lv);
 
             return (
@@ -373,8 +378,12 @@ export function ForgePanel({
                   type="button"
                   onClick={() => onSalvageItems([item.id])}
                   className="px-3 py-1.5 rounded bg-[#191129] hover:bg-cyan-900/50 text-cyan-300 border border-cyan-500/50 text-xs font-condensed font-extrabold shrink-0 cursor-pointer transition"
+                  title={fragmentsPct > 0 ? `Inclui +${fragmentsPct}% de Fragmentos do Deck` : undefined}
                 >
                   💎 +{fragYield}
+                  {fragmentsPct > 0 && (
+                    <span className="ml-1 text-[10px] text-[#24cc8f]">(+{fragmentsPct}%)</span>
+                  )}
                 </button>
               </div>
             );

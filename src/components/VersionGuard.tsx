@@ -95,7 +95,9 @@ export function VersionGuard() {
 
   // Gatilhos: mount, foco, visibilitychange, pageshow (bfcache) e polling de 60s
   useEffect(() => {
-    checkVersion();
+    const initId = window.setTimeout(() => {
+      void checkVersion();
+    }, 0);
 
     const onVisibility = () => {
       if (!document.hidden) checkVersion();
@@ -114,6 +116,7 @@ export function VersionGuard() {
     }, 60_000);
 
     return () => {
+      window.clearTimeout(initId);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('pageshow', onPageShow);
@@ -150,7 +153,7 @@ export function VersionGuard() {
           onClick={() => performHardReload(outdated.buildId)}
           className="w-full py-2.5 px-4 rounded bg-[#ffbe5d] hover:brightness-110 text-[#1a181d] font-condensed font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer"
         >
-          <RefreshCw className="w-4 h-4 animate-spin" />
+          <RefreshCw className={`w-4 h-4 ${loopBlocked ? '' : 'animate-spin'}`} />
           {loopBlocked ? 'Tentar Atualizar Agora' : 'Atualizando em 2s... (Clique para acelerar)'}
         </button>
       </div>

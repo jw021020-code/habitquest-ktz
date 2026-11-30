@@ -29,7 +29,6 @@ import {
   getBossAtIndexAndCycle,
   getBossById,
   getBossContributionReward,
-  getProgressiveBoss,
 } from '@/lib/game/skills';
 import { RemoteParty, RemoteProfile } from '@/lib/supabase/data';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -74,7 +73,12 @@ interface PartyPanelProps {
 }
 
 function getLogBorderStyle(text: string): string {
-  if (text.includes('derrotou') || text.includes('Evoluiu') || text.includes('chocou')) {
+  if (
+    text.includes('golpe final') ||
+    text.includes('derrotou') ||
+    text.includes('Evoluiu') ||
+    text.includes('chocou')
+  ) {
     return 'border-l-4 border-l-[#24cc8f] bg-[#1a181d]';
   }
   if (text.includes('causou') || text.includes('Contra-ataque')) {
@@ -125,9 +129,8 @@ export function PartyPanel({
 
   if (!visible) return null;
 
-  const bossPct = Math.max(0, Math.min(100, Math.round((bossHp / bossMaxHp) * 100)));
+  const bossPct = Math.max(0, Math.min(100, Math.round((bossHp / Math.max(1, bossMaxHp)) * 100)));
   const bossMeta = getBossById(bossId);
-  const bossDropCount = getProgressiveBoss(bossStage).dropCount;
   const historyLogs = messages.filter((m) => m.kind === 'system');
   const chatMessages = messages.filter((m) => m.kind === 'chat');
 
@@ -332,8 +335,17 @@ export function PartyPanel({
                     ⚔️ Contra-Ataque
                   </div>
                   <p className="text-[11px] text-[#cfc8dc]">
-                    Causa <strong className="text-white">{bossAttack} STA</strong> base por ataque
-                    recebido (reduzido pela sua <strong className="text-emerald-300">CON</strong>).
+                    Causa{' '}
+                    <strong className="text-white">
+                      {bossMods?.weakened
+                        ? `${Math.max(1, Math.round(bossAttack * 0.75))} STA`
+                        : `${bossAttack} STA`}
+                    </strong>{' '}
+                    {bossMods?.weakened && (
+                      <span className="text-[#ffbe5d] font-bold">(-25% Enfraquecido) </span>
+                    )}
+                    base por ataque recebido (reduzido pela sua{' '}
+                    <strong className="text-emerald-300">CON</strong>).
                   </p>
                 </div>
 
@@ -747,10 +759,10 @@ export function PartyPanel({
                     className="bg-[#1a181d] border border-[#3a3447] rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#925cf3]"
                   >
                     <option value={0}>Normal (Ciclo 1 · 1.0x HP)</option>
-                    <option value={1}>Veterano (Ciclo 2 · 1.5x HP)</option>
-                    <option value={2}>Elite (Ciclo 3 · 2.0x HP)</option>
-                    <option value={4}>Pesadelo (Ciclo 5 · 3.0x HP)</option>
-                    <option value={9}>Lendário Late-Game (Ciclo 10 · 5.5x HP)</option>
+                    <option value={1}>Veterano (Ciclo 2 · 1.6x HP)</option>
+                    <option value={2}>Elite (Ciclo 3 · 2.2x HP)</option>
+                    <option value={4}>Pesadelo (Ciclo 5 · 3.4x HP)</option>
+                    <option value={9}>Lendário Late-Game (Ciclo 10 · 6.4x HP)</option>
                   </select>
                 </div>
 
@@ -813,7 +825,7 @@ export function PartyPanel({
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#3a3447]">
                       <span className="text-[10px] font-condensed text-[#d6c7ff]">
-                        Drop: +{b.dropCount} Ovo · +{b.dropCount} Poção
+                        Drops: 1 a 3 Ovos/Poções (por contribuição)
                       </span>
                       <button
                         onClick={() => {

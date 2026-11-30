@@ -10,11 +10,11 @@ create table if not exists public.parties (
   boss_id text not null default 'dustbunnies',
   boss_name text not null default 'Coelhos de cotão selvagens',
   boss_sprite text not null default '/sprites/quest_dustbunnies.png',
-  boss_hp integer not null default 300,
-  boss_max_hp integer not null default 300,
+  boss_hp integer not null default 1650,
+  boss_max_hp integer not null default 1650,
   boss_attack integer not null default 13,
-  reward_gold integer not null default 36,
-  reward_xp integer not null default 95,
+  reward_gold integer not null default 90,
+  reward_xp integer not null default 143,
   created_at timestamptz not null default now()
 );
 
@@ -23,7 +23,7 @@ insert into public.parties (
   name, invite_code, boss_stage, boss_id, boss_name, boss_sprite, boss_hp, boss_max_hp, boss_attack, reward_gold, reward_xp
 )
 values (
-  'KTZ - Know The Zero', 'KTZ000', 1, 'dustbunnies', 'Coelhos de cotão selvagens', '/sprites/quest_dustbunnies.png', 300, 300, 13, 36, 95
+  'KTZ - Know The Zero', 'KTZ000', 1, 'dustbunnies', 'Coelhos de cotão selvagens', '/sprites/quest_dustbunnies.png', 1650, 1650, 13, 90, 143
 )
 on conflict (name) do nothing;
 
@@ -50,7 +50,7 @@ create table if not exists public.profiles (
   use_costume boolean not null default false,
   inventory jsonb not null default '[]'::jsonb,
   stable jsonb not null default '{"eggs":0,"potions":0,"pets":{}}'::jsonb,
-  metrics jsonb not null default '{"tasksCompleted":0,"bossesDefeated":0,"criticalHits":0,"totalGoldEarned":0,"armoireOpened":0,"currentBossStage":1,"currentBossDamage":0,"totalBossDamage":0,"lastClaimedBossStage":0}'::jsonb,
+  metrics jsonb not null default '{"tasksCompleted":0,"bossesDefeated":0,"criticalHits":0,"totalGoldEarned":0,"armoireOpened":0,"currentBossStage":1,"currentBossDamage":0,"currentBossAssist":0,"totalBossDamage":0,"lastClaimedBossStage":0,"fragments":0,"itemEnhancements":{}}'::jsonb,
   study_entries jsonb not null default '[]'::jsonb,
   workout_entries jsonb not null default '[]'::jsonb,
   party_id uuid references public.parties(id) on delete set null,

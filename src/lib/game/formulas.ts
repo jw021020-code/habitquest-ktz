@@ -1,4 +1,5 @@
 import { Attributes, PlayableHeroClass } from './items';
+import { PARTY_BUFF_CAP } from './party-effects';
 import { ClassSkill } from './skills';
 import { DeckBonusSummary } from './universes';
 
@@ -57,7 +58,7 @@ export function getUnallocatedStatPoints(level: number, allocated?: Attributes):
 function applyLevelUps(
   level: number,
   xp: number,
-  xpToNext: number,
+  _xpToNext: number,
   hp: number,
   maxHp: number,
   mp: number,
@@ -317,7 +318,7 @@ export function previewWorkoutReward(
   if (!cardio && !musculacao) {
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
   }
-  const safeKmEq = cardio ? Math.min(15, Math.max(0, Number(kmEq) || 0)) : 0;
+  const safeKmEq = cardio ? Math.min(22.5, Math.max(0, Number(kmEq) || 0)) : 0;
   if (cardio && !musculacao && safeKmEq <= 0) {
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
   }
@@ -325,8 +326,7 @@ export function previewWorkoutReward(
   const baseXp = (musculacao ? 68 : 0) + (cardio ? 32 * safeKmEq : 0);
   const baseGold = (musculacao ? 10 : 0) + (cardio ? 5 * safeKmEq : 0);
   const baseDmg = (musculacao ? 17 : 0) + (cardio ? 9 * safeKmEq : 0);
-  const effortScale =
-    cardio && !musculacao ? Math.min(2.0, Math.max(0.2, safeKmEq / 3.0)) : 1.0;
+  const effortScale = Math.min(2.0, Math.max(0.2, (musculacao ? 1.0 : 0) + safeKmEq / 3.0));
 
   return computeBasePreview(
     stats,
@@ -389,7 +389,8 @@ function applyProgressReward(
         deckBossMult
     )
   );
-  const gainedMp = Math.floor(effortFactor * (3.0 + attrs.int * 0.08));
+  const gainedMp =
+    baseMp > 0 ? Math.max(1, Math.floor(baseMp * (1 + attrs.int * 0.025))) : 0;
 
   const staminaLost = computeStaminaLoss(bossAttack, attrs, stats, bossMods, effortScale, deckBonuses);
   const staminaAfterHit = Math.max(0, stats.hp - staminaLost);
@@ -449,6 +450,20 @@ export function calculateStudyReward(
   const safeMinutes = Math.max(0, minutes || 0);
   const safeQuestions = didQuestions ? Math.max(0, questionsDone || 0) : 0;
   const totalFactor = safeMinutes / 30 + safeQuestions * 0.08;
+  if (totalFactor <= 0) {
+    return {
+      nextStats: stats,
+      deltaXp: 0,
+      deltaGold: 0,
+      deltaMp: 0,
+      staminaLost: 0,
+      bossDamage: 0,
+      leveledUp: false,
+      isCritical: false,
+      becameExhausted: false,
+      effortFactor: 0,
+    };
+  }
   const effortScale = Math.min(2.0, Math.max(0.15, totalFactor / 2.0));
 
   return applyProgressReward(
@@ -478,15 +493,29 @@ export function calculateWorkoutReward(
   catchUpMult = 1.0,
   deckBonuses?: DeckBonusSummary
 ) {
-  const safeKmEq = cardio ? Math.min(15, Math.max(0, Number(kmEq) || 0)) : 0;
+  const safeKmEq = cardio ? Math.min(22.5, Math.max(0, Number(kmEq) || 0)) : 0;
+  if ((!cardio && !musculacao) || (cardio && !musculacao && safeKmEq <= 0)) {
+    return {
+      nextStats: stats,
+      deltaXp: 0,
+      deltaGold: 0,
+      deltaMp: 0,
+      staminaLost: 0,
+      bossDamage: 0,
+      leveledUp: false,
+      isCritical: false,
+      becameExhausted: false,
+      effortFactor: 0,
+    };
+  }
   const baseXp = (musculacao ? 68 : 0) + (cardio ? 32 * safeKmEq : 0);
   const baseGold = (musculacao ? 10 : 0) + (cardio ? 5 * safeKmEq : 0);
   const baseDmg = (musculacao ? 17 : 0) + (cardio ? 9 * safeKmEq : 0);
   const baseMp =
     (musculacao ? 5 : 0) +
     (cardio ? Math.min(10, Math.max(2, safeKmEq * 1.5)) : 0);
-  const effortScale =
-    cardio && !musculacao ? Math.min(2.0, Math.max(0.2, safeKmEq / 3.0)) : 1.0;
+  const effortScale = Math.min(2.0, Math.max(0.2, (musculacao ? 1.0 : 0) + safeKmEq / 3.0));
+  const effortFactor = Math.min(2.5, Math.max(0.3, (musculacao ? 1.5 : 0) + safeKmEq * 0.25));
 
   return applyProgressReward(
     stats,
@@ -498,7 +527,7 @@ export function calculateWorkoutReward(
     bossAttack,
     bossMods,
     effortScale,
-    1.5,
+    effortFactor,
     catchUpMult,
     deckBonuses
   );
@@ -558,11 +587,12 @@ export function applyClassSkill(
   }
 
   const guaranteedCrit = Boolean(stats.critGuarantee);
+  const shadowCritRoll = !guaranteedCrit && (stats.shadowCharges ?? 0) > 0 && Math.random() < 0.2;
   const exhaustMult = stats.hp <= 0 && !guaranteedCrit ? 0.7 : 1.0;
   const vulnMult = bossMods?.vulnerable ? 1.2 : 1.0;
-  const critMult = guaranteedCrit ? 1.75 : 1.0;
+  const critMult = guaranteedCrit ? 1.75 : shadowCritRoll ? 1.5 : 1.0;
 
-  let nextStats: PlayerStats = {
+  const nextStats: PlayerStats = {
     ...stats,
     mp: stats.mp - skill.mpCost,
   };
@@ -587,7 +617,7 @@ export function applyClassSkill(
         1,
         Math.round((8 + attrs.str * 0.6 + attrs.int * 0.3) * exhaustMult * vulnMult * critMult)
       );
-      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 0.9);
+      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 0.9, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
       nextStats.critGuarantee = false;
       break;
@@ -604,7 +634,7 @@ export function applyClassSkill(
         1,
         Math.round((12 + attrs.con * 1.1 + attrs.str * 0.5) * exhaustMult * vulnMult * critMult)
       );
-      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 0.5);
+      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 0.5, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
       nextStats.critGuarantee = false;
       break;
@@ -625,8 +655,7 @@ export function applyClassSkill(
     }
     case 'guild_bastion': {
       const bonus = Math.max(8, Math.round(attrs.con * 0.15));
-      const cap = 25;
-      const nextCon = Math.min(cap, nextStats.buffs.con + bonus);
+      const nextCon = Math.min(PARTY_BUFF_CAP, nextStats.buffs.con + bonus);
       if (nextCon === nextStats.buffs.con) {
         return {
           ok: false,
@@ -652,7 +681,7 @@ export function applyClassSkill(
         1,
         Math.round((16 + attrs.str * 1.5) * exhaustMult * vulnMult * critMult)
       );
-      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods);
+      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 1.0, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
       nextStats.critGuarantee = false;
       break;
@@ -666,7 +695,7 @@ export function applyClassSkill(
         1,
         Math.round((10 + attrs.str * 0.9) * exhaustMult * vulnMult * critMult)
       );
-      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods);
+      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 1.0, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
       nextStats.critGuarantee = false;
       appliedBossVulnerable = true;
@@ -679,8 +708,7 @@ export function applyClassSkill(
     }
     case 'war_cry': {
       const bonus = Math.max(8, Math.round(attrs.str * 0.15));
-      const cap = 25;
-      const nextStr = Math.min(cap, nextStats.buffs.str + bonus);
+      const nextStr = Math.min(PARTY_BUFF_CAP, nextStats.buffs.str + bonus);
       if (nextStr === nextStats.buffs.str) {
         return {
           ok: false,
@@ -724,8 +752,7 @@ export function applyClassSkill(
     }
     case 'mark_prey': {
       const bonus = Math.max(8, Math.round(attrs.per * 0.15));
-      const cap = 25;
-      const nextPer = Math.min(cap, nextStats.buffs.per + bonus);
+      const nextPer = Math.min(PARTY_BUFF_CAP, nextStats.buffs.per + bonus);
       if (nextPer === nextStats.buffs.per) {
         return {
           ok: false,
@@ -751,7 +778,7 @@ export function applyClassSkill(
         1,
         Math.round((14 + attrs.int * 1.4) * exhaustMult * vulnMult * critMult)
       );
-      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 0.9);
+      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 0.9, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
       nextStats.critGuarantee = false;
       break;
@@ -779,7 +806,7 @@ export function applyClassSkill(
         1,
         Math.round((26 + attrs.int * 2.0) * exhaustMult * vulnMult * critMult)
       );
-      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods);
+      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 1.0, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
       nextStats.critGuarantee = false;
       break;
@@ -789,8 +816,10 @@ export function applyClassSkill(
   if (bossDamage > 0) {
     const skillMult = 1 + ((deckBonuses?.skillDamagePct ?? 0) + (deckBonuses?.bossDamagePct ?? 0)) / 100;
     bossDamage = Math.max(1, Math.round(bossDamage * skillMult));
-    nextStats.guardCharges = Math.max(0, (nextStats.guardCharges ?? 0) - 1);
     nextStats.shadowCharges = Math.max(0, (nextStats.shadowCharges ?? 0) - 1);
+  }
+  if (staminaLost > 0) {
+    nextStats.guardCharges = Math.max(0, (nextStats.guardCharges ?? 0) - 1);
   }
   if (assistPoints > 0 && (deckBonuses?.assistPct ?? 0) > 0) {
     assistPoints = Math.round(assistPoints * (1 + (deckBonuses?.assistPct ?? 0) / 100));

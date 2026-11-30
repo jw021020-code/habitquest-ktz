@@ -2,8 +2,13 @@
 
 import React, { useState } from 'react';
 import { Check, Dumbbell, Flame, Plus, Trash2 } from 'lucide-react';
-import { PlayerStats, previewWorkoutReward } from '@/lib/game/formulas';
-import { Attributes } from '@/lib/game/items';
+import {
+  BossCombatModifiers,
+  PlayerStats,
+  previewWorkoutReward,
+} from '@/lib/game/formulas';
+import type { Attributes } from '@/lib/game/items';
+import type { DeckBonusSummary } from '@/lib/game/universes';
 import {
   CARDIO_OPTIONS,
   CardioType,
@@ -31,7 +36,9 @@ interface WorkoutLogCardProps {
   stats: PlayerStats;
   totalAttributes: Attributes;
   bossAttack: number;
+  bossMods?: BossCombatModifiers;
   catchUpMult?: number;
+  deckBonuses?: DeckBonusSummary;
   onAddWorkout: (entry: Omit<WorkoutEntry, 'id' | 'createdAt'>) => void;
   onDeleteWorkout: (id: string) => void;
 }
@@ -43,7 +50,9 @@ export function WorkoutLogCard({
   stats,
   totalAttributes,
   bossAttack,
+  bossMods,
   catchUpMult = 1.0,
+  deckBonuses,
   onAddWorkout,
   onDeleteWorkout,
 }: WorkoutLogCardProps) {
@@ -58,6 +67,13 @@ export function WorkoutLogCard({
   const selectedOpt = getCardioOption(cardioType);
   const parsedRaw = Math.max(0, parseFloat(valueInput.replace(',', '.')) || 0);
   const parsedDuration = Math.max(0, parseFloat(durationInput.replace(',', '.')) || 0);
+  const normalizedDuration = selectedOpt.needsDuration
+    ? parsedDuration > 0
+      ? Math.max(1, Math.round(parsedDuration))
+      : 0
+    : parsedRaw > 0
+      ? Math.min(selectedOpt.maxRaw, Math.max(1, Math.round(parsedRaw)))
+      : 0;
 
   const cardioInfo =
     activeTab === 'cardio'
@@ -65,7 +81,7 @@ export function WorkoutLogCard({
           cardio: true,
           cardioType,
           km: selectedOpt.unit === 'km' ? parsedRaw : undefined,
-          durationMinutes: selectedOpt.needsDuration ? parsedDuration : parsedRaw,
+          durationMinutes: normalizedDuration,
         })
       : { multiplier: 0, kmEq: 0, metricLabel: '', intensityLabel: '' };
   const cardioKmEq = cardioInfo.kmEq;
@@ -74,7 +90,7 @@ export function WorkoutLogCard({
     activeTab === 'musculacao' ||
     (activeTab === 'cardio' &&
       cardioKmEq > 0 &&
-      (!selectedOpt.needsDuration || parsedDuration > 0));
+      (!selectedOpt.needsDuration || normalizedDuration > 0));
 
   const preview = previewWorkoutReward(
     stats,
@@ -82,9 +98,10 @@ export function WorkoutLogCard({
     activeTab === 'musculacao',
     totalAttributes,
     bossAttack,
-    undefined,
+    bossMods,
     cardioKmEq,
-    catchUpMult
+    catchUpMult,
+    deckBonuses
   );
   const catchUpBonusPct = Math.round((Math.max(1, catchUpMult) - 1) * 100);
 
@@ -337,7 +354,11 @@ export function WorkoutLogCard({
               </div>
             ) : (
               <span className="text-[#6e677d]">
-                {activeTab === 'cardio' ? 'Informe a distância ou duração' : 'Pronto para registrar'}
+                {activeTab === 'cardio'
+                  ? selectedOpt.needsDuration
+                    ? 'Informe distância e duração'
+                    : 'Informe a duração (min)'
+                  : 'Pronto para registrar'}
               </span>
             )}
           </div>

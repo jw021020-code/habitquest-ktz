@@ -17,6 +17,8 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  ACHIEVEMENT_CATEGORIES,
+  AchievementCategory,
   ACHIEVEMENTS,
   buildAchievementContext,
   DEFAULT_METRICS,
@@ -168,10 +170,29 @@ export function MemberProfileModal({
   bossStage,
   onClose,
 }: MemberProfileModalProps) {
+  if (!member) return null;
+  return (
+    <MemberProfileModalContent
+      key={member.id}
+      member={member}
+      bossStage={bossStage}
+      onClose={onClose}
+    />
+  );
+}
+
+function MemberProfileModalContent({
+  member,
+  bossStage,
+  onClose,
+}: {
+  member: RemoteProfile;
+  bossStage: number;
+  onClose: () => void;
+}) {
   const [tab, setTab] = useState<'gear' | 'history' | 'collection'>('gear');
   const [previewCostume, setPreviewCostume] = useState<boolean | null>(null);
-
-  if (!member) return null;
+  const [achFilter, setAchFilter] = useState<'all' | AchievementCategory>('all');
 
   const showCostumeOnStage = previewCostume ?? member.use_costume;
   const clsMeta = CLASS_INFO[member.hero_class] ?? CLASS_INFO.apprentice;
@@ -501,10 +522,10 @@ export function MemberProfileModal({
                 </div>
                 <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3 text-center">
                   <div className="text-[11px] font-condensed text-[#a8a1b5] uppercase">
-                    KM Corridos
+                    Cárdio (km eq.)
                   </div>
                   <div className="text-base font-condensed font-bold text-[#24cc8f] mt-0.5">
-                    {totalRunKm.toFixed(1).replace('.', ',')} km
+                    {totalRunKm.toFixed(1).replace('.', ',')} km eq.
                   </div>
                 </div>
                 <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3 text-center">
@@ -592,7 +613,7 @@ export function MemberProfileModal({
                               )}
                               {w.musculacao && (
                                 <span className="px-1.5 py-0.5 rounded bg-[#925cf3]/20 text-[#d6c7ff] text-[10px] font-condensed font-bold">
-                                  🏋️ Musculação
+                                  🏋️ Musculação{w.muscleGroup ? ` (${w.muscleGroup})` : ''}
                                 </span>
                               )}
                             </div>
@@ -663,11 +684,40 @@ export function MemberProfileModal({
                 </div>
               </div>
 
-              <div>
-                <h3 className="text-xs font-condensed font-bold uppercase tracking-wider text-[#d6c7ff] mb-2 flex items-center gap-1.5">
-                  <Award className="w-4 h-4 text-[#ffbe5d]" />
-                  Conquistas
-                </h3>
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs font-condensed font-bold uppercase tracking-wider text-[#d6c7ff] flex items-center gap-1.5">
+                    <Award className="w-4 h-4 text-[#ffbe5d]" />
+                    Conquistas
+                  </h3>
+                  <div className="flex flex-wrap gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setAchFilter('all')}
+                      className={`px-2 py-0.5 rounded text-[10px] font-condensed font-bold transition cursor-pointer ${
+                        achFilter === 'all'
+                          ? 'bg-[#6133b4] text-white'
+                          : 'bg-[#1a181d] text-[#a8a1b5] hover:text-white border border-[#3a3447]'
+                      }`}
+                    >
+                      Todas
+                    </button>
+                    {ACHIEVEMENT_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setAchFilter(cat.id)}
+                        className={`px-2 py-0.5 rounded text-[10px] font-condensed font-bold transition cursor-pointer ${
+                          achFilter === cat.id
+                            ? 'bg-[#6133b4] text-white'
+                            : 'bg-[#1a181d] text-[#a8a1b5] hover:text-white border border-[#3a3447]'
+                        }`}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {(() => {
                     const achCtx = buildAchievementContext(
@@ -676,7 +726,9 @@ export function MemberProfileModal({
                       studyEntries,
                       workoutEntries
                     );
-                    return ACHIEVEMENTS.map((ach) => {
+                    return ACHIEVEMENTS.filter(
+                      (ach) => achFilter === 'all' || ach.category === achFilter
+                    ).map((ach) => {
                       const unlocked = ach.check(achCtx);
                       const cur = ach.getCurrent(achCtx);
                       const pct = Math.max(0, Math.min(100, Math.round((cur / ach.target) * 100)));

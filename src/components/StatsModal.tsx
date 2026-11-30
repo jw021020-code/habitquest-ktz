@@ -136,7 +136,7 @@ export function StatsModal({
               <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3.5 space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-[#cfc8dc] font-condensed font-bold uppercase tracking-wider">
-                    Atributos Totais (Equipamentos + Buffs + Pontos de Nível)
+                    Atributos Totais (Equipamentos + Forja + Deck + Buffs + Nível)
                   </span>
                   <span className="font-condensed font-bold text-[#24cc8f]">
                     Pontos Livres: {unallocatedPoints}
@@ -214,13 +214,18 @@ export function StatsModal({
                 <h3 className="text-xs font-condensed font-bold uppercase tracking-wider text-[#d6c7ff] mb-2">
                   Histórico de Batalha & Progresso
                 </h3>
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { label: 'Registros', value: metrics.tasksCompleted },
                     { label: 'Bosses', value: metrics.bossesDefeated },
                     { label: 'Críticos', value: metrics.criticalHits },
                     { label: 'Ouro Total', value: metrics.totalGoldEarned },
                     { label: 'Armoires', value: metrics.armoireOpened },
+                    { label: 'Mascotes', value: petsCount },
+                    {
+                      label: 'Cartas Únicas',
+                      value: Object.values(metrics.universes?.ownedCards ?? {}).filter((c) => c > 0).length,
+                    },
                     { label: 'Renascimentos', value: rebirths },
                   ].map((m) => (
                     <div

@@ -36,6 +36,9 @@ export function AuthModal({
 
   const handleClose = () => {
     setEditedName(null);
+    setEmail('');
+    setPassword('');
+    setRegisterNick('');
     setFeedback(null);
     onClose();
   };
@@ -88,15 +91,30 @@ export function AuthModal({
 
   const handleLogout = async () => {
     if (!supabaseReady) return;
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    await onAuthSuccess();
-    handleClose();
+    setLoading(true);
+    setFeedback(null);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      await onAuthSuccess();
+      handleClose();
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Erro ao sair da conta.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 select-none">
-      <div className="bg-[#23202a] border border-[#432874] rounded-md w-full max-w-md overflow-hidden shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 select-none"
+      onClick={handleClose}
+    >
+      <div
+        className="bg-[#23202a] border border-[#432874] rounded-md w-full max-w-md overflow-hidden shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="bg-[#432874] px-4 py-3 flex items-center justify-between border-b border-[#36205d]">
           <div className="flex items-center gap-2">
             <User className="w-4 h-4 text-[#ffbe5d]" />

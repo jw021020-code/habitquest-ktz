@@ -36,7 +36,6 @@ import {
   CLASS_UNLOCK_LEVEL,
   ClassSkill,
   getBossAtIndexAndCycle,
-  getBossById,
   getBossContributionReward,
   getProgressiveBoss,
 } from '@/lib/game/skills';
@@ -254,14 +253,16 @@ export default function HomePage() {
 
   const statsRef = useRef(stats);
   const metricsRef = useRef(metrics);
+  const inventoryRef = useRef(inventory);
   const bossModsRef = useRef(bossMods);
   const userIdRef = useRef(userId);
   useEffect(() => {
     statsRef.current = stats;
     metricsRef.current = metrics;
+    inventoryRef.current = inventory;
     bossModsRef.current = bossMods;
     userIdRef.current = userId;
-  }, [stats, metrics, bossMods, userId]);
+  }, [stats, metrics, inventory, bossMods, userId]);
 
   const deckBonuses = useMemo(
     () => computeDeckBonuses(metrics.universes?.equippedDeck ?? []),
@@ -563,13 +564,15 @@ export default function HomePage() {
         }));
       }
 
-      const histEntry = metrics.bossStageHistory?.[String(targetStage)];
+      const curMetrics = metricsRef.current;
+      const curInventory = inventoryRef.current;
+      const histEntry = curMetrics.bossStageHistory?.[String(targetStage)];
       const prevDamage =
         histEntry?.damage ??
-        (metrics.currentBossStage === targetStage ? (metrics.currentBossDamage ?? 0) : 0);
+        (curMetrics.currentBossStage === targetStage ? (curMetrics.currentBossDamage ?? 0) : 0);
       const prevAssist =
         histEntry?.assist ??
-        (metrics.currentBossStage === targetStage ? (metrics.currentBossAssist ?? 0) : 0);
+        (curMetrics.currentBossStage === targetStage ? (curMetrics.currentBossAssist ?? 0) : 0);
       const totalMyDamage = prevDamage + damage;
       const totalMyAssist = prevAssist + extraAssist;
       const contrib = getBossContributionReward(
@@ -597,9 +600,9 @@ export default function HomePage() {
           potions: prev.potions + contrib.drops,
         }));
       }
-      const bossGearDrop = rollBossEquipmentDrop(inventory, targetStage, contrib.equipMode);
-      if (bossGearDrop && !inventory.includes(bossGearDrop.item.id)) {
-        setInventory((prev) => [...prev, bossGearDrop.item.id]);
+      const bossGearDrop = rollBossEquipmentDrop(curInventory, targetStage, contrib.equipMode);
+      if (bossGearDrop && !curInventory.includes(bossGearDrop.item.id)) {
+        setInventory((prev) => (prev.includes(bossGearDrop.item.id) ? prev : [...prev, bossGearDrop.item.id]));
       }
       setMetrics((m) => ({
         ...m,
@@ -681,7 +684,7 @@ export default function HomePage() {
       totalGoldEarned: m.totalGoldEarned + res.deltaGold,
     }));
 
-    const drop = rollTaskDrop(totalAttributes.per, res.effortFactor);
+    const drop = rollTaskDrop(totalAttributes.per, res.effortFactor, deckBonuses.dropChancePct);
     if (drop) {
       dropText = ` · 🎁 Drop: ${drop.label}!`;
       pushActionLog(`🎁 ${heroName} encontrou: ${drop.label}!`);
@@ -736,7 +739,7 @@ export default function HomePage() {
     if (entry.minutes > 0) parts.push(`${entry.minutes} min`);
     if (entry.didQuestions && entry.questionsDone > 0) parts.push(`${entry.questionsDone} questões`);
     const studyLabel = getStudyDisplayTitle(entry);
-    const hasCustomSubject = entry.subject.trim().length > 0;
+    const hasCustomSubject = (entry.subject ?? '').trim().length > 0;
     const actionLabel = hasCustomSubject ? `Estudo: ${studyLabel}` : studyLabel;
     pushActionLog(`${heroName} registrou ${actionLabel} (${parts.join(', ')}).`);
 
@@ -878,16 +881,19 @@ export default function HomePage() {
     }
     setStats(res.nextStats);
     if (skill.dailyLimit) {
-      setMetrics((m) => ({
-        ...m,
-        dailySkillCasts: {
-          dayKey: todayKey,
-          counts: {
-            ...currentCounts,
-            [skill.id]: usedToday + 1,
+      setMetrics((m) => {
+        const prevCounts = m.dailySkillCasts?.dayKey === todayKey ? m.dailySkillCasts.counts : {};
+        return {
+          ...m,
+          dailySkillCasts: {
+            dayKey: todayKey,
+            counts: {
+              ...prevCounts,
+              [skill.id]: (prevCounts[skill.id] ?? 0) + 1,
+            },
           },
-        },
-      }));
+        };
+      });
     }
     if (res.gainedGold > 0) {
       setMetrics((m) => ({ ...m, totalGoldEarned: m.totalGoldEarned + res.gainedGold }));
@@ -937,7 +943,7 @@ export default function HomePage() {
 
     let dropText = '';
     if (res.bonusDropRoll) {
-      const drop = rollTaskDrop(totalAttributes.per + 25);
+      const drop = rollTaskDrop(totalAttributes.per + 25, 1.5, deckBonuses.dropChancePct);
       if (drop) {
         dropText = ` · 🎁 Drop: ${drop.label}!`;
         pushActionLog(`🎁 ${heroName} encontrou ${drop.label} usando ${skill.name}!`);
@@ -972,8 +978,12 @@ export default function HomePage() {
       const dodgeTag = res.dodged ? ' · 💨 Esquiva (0 STA)!' : ` · -${res.staminaLost} STA`;
       const vulnTag = res.appliedBossVulnerable ? ' · Boss Vulnerável (+20%)' : '';
       showToast(`⚔️ ${skill.name}: -${res.bossDamage} Boss HP${dodgeTag}${vulnTag}${assistTag}!`);
-    } else if (res.healedHp > 0 || res.groupHealAmount) {
-      showToast(`💚 ${skill.name}: +${res.healedHp} STA (Guilda KTZ curada)${assistTag}!`);
+    } else if (res.groupHealAmount && res.groupHealAmount > 0) {
+      showToast(
+        `💚 ${skill.name}: +${res.groupHealAmount} STA curado para toda a Guilda KTZ${assistTag}!`
+      );
+    } else if (res.healedHp > 0) {
+      showToast(`💚 ${skill.name}: +${res.healedHp} STA recuperada${assistTag}!`);
     } else if (res.groupManaAmount) {
       showToast(`💙 ${skill.name}: +${res.groupManaAmount} MP restaurado para toda a KTZ${assistTag}!`);
     } else if (skill.kind === 'buff') {
@@ -1108,7 +1118,11 @@ export default function HomePage() {
     }
 
     const statSum = (it: EquipmentItem) => {
-      const eff = getItemEffectiveStats(it, stats.heroClass);
+      const eff = getItemEffectiveStats(
+        it,
+        stats.heroClass,
+        metrics.itemEnhancements?.[it.id] ?? 0
+      );
       return eff.str + eff.int + eff.con + eff.per;
     };
 
@@ -1156,7 +1170,7 @@ export default function HomePage() {
     }
 
     setEquipped(next);
-    const total = computeTotalAttributes(next);
+    const total = computeTotalAttributes(next, stats.heroClass, metrics.itemEnhancements);
     showToast(
       `⚡ Melhores itens equipados! (STR ${total.str} · INT ${total.int} · CON ${total.con} · PER ${total.per})`
     );
@@ -1247,6 +1261,9 @@ export default function HomePage() {
       heroClass: 'apprentice',
       buffs: { ...ZERO_ATTRS },
       allocatedStats: { ...ZERO_ATTRS },
+      guardCharges: 0,
+      critGuarantee: false,
+      shadowCharges: 0,
       rebirths: (s.rebirths ?? 0) + 1,
     }));
     setMetrics((m) => ({ ...m, totalGoldEarned: m.totalGoldEarned + 50 }));
@@ -1339,6 +1356,7 @@ export default function HomePage() {
     const p = bundle.profile;
     const loadedLevel = p.level ?? 1;
     setHeroName(p.username);
+    const loadedMetrics: HeroMetrics = { ...DEFAULT_METRICS, ...(p.metrics ?? {}) };
     const loadedStats: PlayerStats = {
       level: loadedLevel,
       hp: p.hp ?? 50,
@@ -1352,6 +1370,9 @@ export default function HomePage() {
       buffs: p.buffs ?? { ...ZERO_ATTRS },
       rebirths: p.rebirths ?? 0,
       allocatedStats: p.allocated_stats ?? { ...ZERO_ATTRS },
+      guardCharges: loadedMetrics.postureState?.guardCharges ?? 0,
+      critGuarantee: Boolean(loadedMetrics.postureState?.critGuarantee),
+      shadowCharges: loadedMetrics.postureState?.shadowCharges ?? 0,
     };
     setAppearance(p.appearance ?? DEFAULT_APPEARANCE);
     setEquipped(p.equipped ?? DEFAULT_EQUIPPED);
@@ -1359,7 +1380,6 @@ export default function HomePage() {
     setUseCostume(Boolean(p.use_costume));
     setInventory(Array.isArray(p.inventory) ? p.inventory : DEFAULT_INVENTORY);
     setStable(normalizeStableState(p.stable ?? DEFAULT_STABLE));
-    const loadedMetrics: HeroMetrics = { ...DEFAULT_METRICS, ...(p.metrics ?? {}) };
 
     // Reconcilia skills coletivas da KTZ perdidas em modo offline/segundo plano + debuffs no Boss atual
     const reconciled = reconcilePartySkillMessages({
@@ -1463,8 +1483,16 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!hydrated || !userId || !onlineLoaded || !isSupabaseConfigured()) return;
-    const t = setTimeout(() => {
-      syncProfileToSupabase(userId, {
+    const t = setTimeout(async () => {
+      const metricsWithPosture: HeroMetrics = {
+        ...metrics,
+        postureState: {
+          guardCharges: stats.guardCharges ?? 0,
+          critGuarantee: Boolean(stats.critGuarantee),
+          shadowCharges: stats.shadowCharges ?? 0,
+        },
+      };
+      const res = await syncProfileToSupabase(userId, {
         username: heroName,
         hero_class: stats.heroClass,
         level: stats.level,
@@ -1484,10 +1512,17 @@ export default function HomePage() {
         use_costume: useCostume,
         inventory,
         stable,
-        metrics,
+        metrics: metricsWithPosture,
         study_entries: studyEntries,
         workout_entries: workoutEntries,
       });
+      if (!res.ok) {
+        showToast(
+          res.outdated
+            ? '⚠️ Nova versão disponível! Recarregue a página para salvar seu progresso.'
+            : '⚠️ Falha temporária ao salvar no servidor. Verifique sua conexão.'
+        );
+      }
     }, 600);
     return () => clearTimeout(t);
   }, [
@@ -1565,6 +1600,12 @@ export default function HomePage() {
             reconciled.appliedCount > 0 ||
             reconciled.nextAppliedIds.length !== (metricsRef.current.appliedPartyEffectIds?.length ?? 0)
           ) {
+            const nextMetrics: HeroMetrics = {
+              ...metricsRef.current,
+              lastAppliedPartyEffectAt: reconciled.nextLastAppliedAt,
+              appliedPartyEffectIds: reconciled.nextAppliedIds,
+            };
+            metricsRef.current = nextMetrics;
             setMetrics((prevM) => ({
               ...prevM,
               lastAppliedPartyEffectAt: reconciled.nextLastAppliedAt,
@@ -1622,11 +1663,22 @@ export default function HomePage() {
           lastAppliedAt: metricsRef.current.lastAppliedPartyEffectAt,
           appliedIds: metricsRef.current.appliedPartyEffectIds,
         });
-        if (reconciled.appliedCount > 0) {
-          statsRef.current = reconciled.nextStats;
-          bossModsRef.current = reconciled.nextBossMods;
-          setStats(reconciled.nextStats);
-          setBossMods(reconciled.nextBossMods);
+        if (
+          reconciled.appliedCount > 0 ||
+          reconciled.nextAppliedIds.length !== (metricsRef.current.appliedPartyEffectIds?.length ?? 0)
+        ) {
+          if (reconciled.appliedCount > 0) {
+            statsRef.current = reconciled.nextStats;
+            bossModsRef.current = reconciled.nextBossMods;
+            setStats(reconciled.nextStats);
+            setBossMods(reconciled.nextBossMods);
+          }
+          const nextMetrics: HeroMetrics = {
+            ...metricsRef.current,
+            lastAppliedPartyEffectAt: reconciled.nextLastAppliedAt,
+            appliedPartyEffectIds: reconciled.nextAppliedIds,
+          };
+          metricsRef.current = nextMetrics;
           setMetrics((prevM) => ({
             ...prevM,
             lastAppliedPartyEffectAt: reconciled.nextLastAppliedAt,
@@ -1683,18 +1735,50 @@ export default function HomePage() {
 
     // Proteção para recém-chegados: não concede XP retroativo de Bosses derrotados antes de entrar
     if (metrics.lastClaimedBossStage === undefined) {
-      setMetrics((m) => ({
-        ...m,
-        currentBossStage: partyStage,
-        currentBossDamage: 0,
-        currentBossAssist: 0,
-        lastClaimedBossStage: partyStage - 1,
-      }));
-      return;
+      const tId = setTimeout(() => {
+        setMetrics((m) => ({
+          ...m,
+          currentBossStage: partyStage,
+          currentBossDamage: 0,
+          currentBossAssist: 0,
+          lastClaimedBossStage: partyStage - 1,
+        }));
+      }, 0);
+      return () => clearTimeout(tId);
     }
 
     const lastClaimed = metrics.lastClaimedBossStage;
     if (lastClaimed >= partyStage - 1) return;
+
+    // Anti-exploit: se a mudança recente para o estágio atual foi uma troca manual no Catálogo (🧭),
+    // não concede recompensas retroativas de derrota de Bosses intermediários.
+    const latestSwitchMsg = messages.find(
+      (msg) =>
+        msg.kind === 'system' &&
+        msg.text.includes('🧭') &&
+        msg.text.includes(`#${partyStage} `)
+    );
+    const latestDefeatMsg = messages.find(
+      (msg) =>
+        msg.kind === 'system' &&
+        msg.text.includes('🏆') &&
+        msg.text.includes('golpe final') &&
+        msg.text.includes(`#${partyStage} `)
+    );
+    if (latestSwitchMsg && !latestDefeatMsg) {
+      const tId = setTimeout(() => {
+        setBossMods({});
+        setStats((s) => ({ ...s, buffs: { ...ZERO_ATTRS } }));
+        setMetrics((m) => ({
+          ...m,
+          currentBossStage: partyStage,
+          currentBossDamage: 0,
+          currentBossAssist: 0,
+          lastClaimedBossStage: partyStage - 1,
+        }));
+      }, 0);
+      return () => clearTimeout(tId);
+    }
 
     const startStage = Math.max(lastClaimed + 1, partyStage - 5);
     let nextStats = stats;
@@ -1747,43 +1831,46 @@ export default function HomePage() {
       }
     }
 
-    setStats(nextStats);
-    setBossMods({});
-    if (totalEggs > 0 || totalPotions > 0) {
-      setStable((prev) => ({
-        ...prev,
-        eggs: prev.eggs + totalEggs,
-        potions: prev.potions + totalPotions,
-      }));
-    }
-    if (nextInv.length !== inventory.length) {
-      setInventory(nextInv);
-    }
-    setMetrics((m) => {
-      const alreadyOnNewBoss = (m.currentBossStage ?? 1) >= partyStage;
-      return {
-        ...m,
-        bossesDefeated: m.bossesDefeated + bossesCounted,
-        totalGoldEarned: m.totalGoldEarned + totalGoldGained,
-        currentBossStage: alreadyOnNewBoss ? m.currentBossStage : partyStage,
-        currentBossDamage: alreadyOnNewBoss ? (m.currentBossDamage ?? 0) : 0,
-        currentBossAssist: alreadyOnNewBoss ? (m.currentBossAssist ?? 0) : 0,
-        lastClaimedBossStage: partyStage - 1,
-      };
-    });
+    const tId = setTimeout(() => {
+      setStats(nextStats);
+      setBossMods({});
+      if (totalEggs > 0 || totalPotions > 0) {
+        setStable((prev) => ({
+          ...prev,
+          eggs: prev.eggs + totalEggs,
+          potions: prev.potions + totalPotions,
+        }));
+      }
+      if (nextInv.length !== inventory.length) {
+        setInventory(nextInv);
+      }
+      setMetrics((m) => {
+        const alreadyOnNewBoss = (m.currentBossStage ?? 1) >= partyStage;
+        return {
+          ...m,
+          bossesDefeated: m.bossesDefeated + bossesCounted,
+          totalGoldEarned: m.totalGoldEarned + totalGoldGained,
+          currentBossStage: alreadyOnNewBoss ? m.currentBossStage : partyStage,
+          currentBossDamage: alreadyOnNewBoss ? (m.currentBossDamage ?? 0) : 0,
+          currentBossAssist: alreadyOnNewBoss ? (m.currentBossAssist ?? 0) : 0,
+          lastClaimedBossStage: partyStage - 1,
+        };
+      });
 
-    const stagesLabel =
-      partyStage - 1 > startStage ? `${partyStage - startStage} Bosses` : lastBossName;
-    if (totalGoldGained > 0) {
-      const dropText = droppedLabels.length > 0 ? ` · 🎁 ${droppedLabels.join(', ')}` : '';
-      showToast(
-        `🏆 A KTZ derrotou ${stagesLabel}! +${totalGoldGained} GP, +${totalXpGained} XP, +${totalEggs} Ovo/Poção${dropText} e +25% STA / +15% MP!`
-      );
-    } else {
-      showToast(
-        `🏆 A KTZ derrotou ${stagesLabel}! Como membro do clã você recebeu +${totalXpGained} XP e +25% STA / +15% MP (ataque o próximo para ganhar GP e drops)!`
-      );
-    }
+      const stagesLabel =
+        partyStage - 1 > startStage ? `${partyStage - startStage} Bosses` : lastBossName;
+      if (totalGoldGained > 0) {
+        const dropText = droppedLabels.length > 0 ? ` · 🎁 ${droppedLabels.join(', ')}` : '';
+        showToast(
+          `🏆 A KTZ derrotou ${stagesLabel}! +${totalGoldGained} GP, +${totalXpGained} XP, +${totalEggs} Ovo/Poção${dropText} e +25% STA / +15% MP!`
+        );
+      } else {
+        showToast(
+          `🏆 A KTZ derrotou ${stagesLabel}! Como membro do clã você recebeu +${totalXpGained} XP e +25% STA / +15% MP (ataque o próximo para ganhar GP e drops)!`
+        );
+      }
+    }, 0);
+    return () => clearTimeout(tId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remoteParty?.boss_stage, hydrated]);
 
@@ -1809,14 +1896,17 @@ export default function HomePage() {
       if (party.bossMaxHp < expected.maxHp) {
         const ratio = Math.max(0.05, Math.min(1, party.bossHp / Math.max(1, party.bossMaxHp)));
         const nextHp = Math.max(1, Math.round(expected.maxHp * ratio));
-        setParty((p) => ({
-          ...p,
-          bossHp: nextHp,
-          bossMaxHp: expected.maxHp,
-          bossAttack: expected.attack,
-          rewardGold: expected.rewardGold,
-          rewardXp: expected.rewardXp,
-        }));
+        const tId = setTimeout(() => {
+          setParty((p) => ({
+            ...p,
+            bossHp: nextHp,
+            bossMaxHp: expected.maxHp,
+            bossAttack: expected.attack,
+            rewardGold: expected.rewardGold,
+            rewardXp: expected.rewardXp,
+          }));
+        }, 0);
+        return () => clearTimeout(tId);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1826,11 +1916,14 @@ export default function HomePage() {
     const targetStage = cycle * BOSS_CATALOG.length + bossIndex + 1;
     const chosen = getBossAtIndexAndCycle(bossIndex, cycle);
 
+    setBossMods({});
+    setStats((s) => ({ ...s, buffs: { ...ZERO_ATTRS } }));
     setMetrics((m) => ({
       ...m,
       currentBossStage: targetStage,
       currentBossDamage: 0,
       currentBossAssist: 0,
+      lastClaimedBossStage: Math.max(m.lastClaimedBossStage ?? 0, targetStage - 1),
     }));
 
     if (remoteParty) {
@@ -1861,16 +1954,16 @@ export default function HomePage() {
     }
 
     pushActionLog(
-      `📜 ${heroName} iniciou a missão: ${chosen.name} (${chosen.maxHp} HP)!`
+      `🧭 ${heroName} alterou o Boss da Guilda para #${targetStage} ${chosen.name} (${chosen.maxHp} HP)!`
     );
-    showToast(`📜 Missão iniciada: ${chosen.name} (${chosen.maxHp} HP)!`);
+    showToast(`🧭 Boss alterado para #${targetStage} ${chosen.name} (${chosen.maxHp} HP)!`);
   };
 
   const handleBuyArmoire = (count = 1) => {
     const cost = 40 * count;
     if (stats.gold < cost) return;
 
-    let simInventory = [...inventory];
+    const simInventory = [...inventory];
     let totalEggs = 0;
     let totalPotions = 0;
     const newEquipNames: string[] = [];
@@ -1943,7 +2036,14 @@ export default function HomePage() {
     try {
       const parsed = JSON.parse(jsonText);
       if (parsed.heroName) setHeroName(parsed.heroName);
-      if (parsed.stats) setStats({ ...DEFAULT_STATS, ...parsed.stats });
+      if (parsed.stats) {
+        const importedLevel = parsed.stats.level ?? DEFAULT_STATS.level;
+        setStats({
+          ...DEFAULT_STATS,
+          ...parsed.stats,
+          xp_to_next: getXpToNextLevel(importedLevel),
+        });
+      }
       if (parsed.studyEntries) setStudyEntries(parsed.studyEntries);
       if (parsed.workoutEntries) setWorkoutEntries(parsed.workoutEntries);
       if (parsed.party) setParty({ ...DEFAULT_PARTY, ...parsed.party });
@@ -1993,14 +2093,23 @@ export default function HomePage() {
     return getGuildReferenceLevel(levels);
   }, [remoteMembers, userId, stats.level]);
 
-  const catchUpInfo = useMemo(
-    () => getCatchUpInfo(stats.level, guildReferenceLevel),
-    [stats.level, guildReferenceLevel]
-  );
+  const catchUpInfo = getCatchUpInfo(stats.level, guildReferenceLevel);
 
   const [nowTs, setNowTs] = useState<number | null>(null);
   useEffect(() => {
-    setNowTs(Date.now());
+    const initId = setTimeout(() => setNowTs(Date.now()), 0);
+    const tickId = setInterval(() => setNowTs(Date.now()), 30_000);
+    const onFocusOrVis = () => {
+      if (!document.hidden) setNowTs(Date.now());
+    };
+    window.addEventListener('focus', onFocusOrVis);
+    document.addEventListener('visibilitychange', onFocusOrVis);
+    return () => {
+      clearTimeout(initId);
+      clearInterval(tickId);
+      window.removeEventListener('focus', onFocusOrVis);
+      document.removeEventListener('visibilitychange', onFocusOrVis);
+    };
   }, []);
 
   const questsState = useMemo(
@@ -2020,7 +2129,10 @@ export default function HomePage() {
       m.weeklyKey !== questsState.weeklyKey ||
       m.monthlyKey !== questsState.monthlyKey
     ) {
-      setMetrics((prev) => ({ ...prev, quests: questsState }));
+      const tId = setTimeout(() => {
+        setMetrics((prev) => ({ ...prev, quests: questsState }));
+      }, 0);
+      return () => clearTimeout(tId);
     }
   }, [metrics.quests, questsState]);
 
@@ -2187,6 +2299,7 @@ export default function HomePage() {
       checkin: {
         lastClaimDayKey: todayKey,
         streak: nextStreak,
+        bestStreak: Math.max(prev.checkin?.bestStreak ?? prev.checkin?.streak ?? 0, nextStreak),
         totalCheckIns: (prev.checkin?.totalCheckIns ?? DEFAULT_CHECKIN_STATE.totalCheckIns) + 1,
       },
     }));
@@ -2321,12 +2434,8 @@ export default function HomePage() {
     });
     setStats(res.nextStats);
 
-    let extraEggs = spec.eggs;
-    let extraPotions = spec.potions;
-    if (spec.eggOrPotion && spec.eggOrPotion > 0) {
-      if (Math.random() < 0.5) extraEggs += spec.eggOrPotion;
-      else extraPotions += spec.eggOrPotion;
-    }
+    const extraEggs = spec.eggs;
+    const extraPotions = spec.potions;
     if (extraEggs > 0 || extraPotions > 0) {
       setStable((prev) => ({
         ...prev,
@@ -2521,15 +2630,10 @@ export default function HomePage() {
     nowTs !== null
       ? syncUniverseProgress(metrics.universes ?? DEFAULT_UNIVERSES_STATE, nowTs)
       : (metrics.universes ?? DEFAULT_UNIVERSES_STATE);
-  const readyUniverseCards = syncedUniversesNow.activeUniverseId
-    ? Math.min(
-        MAX_STORED_CARDS,
-        Math.floor(
-          (syncedUniversesNow.progressByUniverse[syncedUniversesNow.activeUniverseId] ?? 0) /
-            CARD_CYCLE_MS
-        )
-      )
-    : 0;
+  const readyUniverseCards = Object.values(syncedUniversesNow.progressByUniverse ?? {}).reduce(
+    (acc, ms) => acc + Math.min(MAX_STORED_CARDS, Math.floor(Math.max(0, ms) / CARD_CYCLE_MS)),
+    0
+  );
 
   const showRegistroSection = activeSection === 'registro';
   const showQuestsSection = activeSection === 'quests';
@@ -2644,7 +2748,9 @@ export default function HomePage() {
                 stats={stats}
                 totalAttributes={totalAttributes}
                 bossAttack={activeBossAttack}
+                bossMods={bossMods}
                 catchUpMult={catchUpInfo.multiplier}
+                deckBonuses={deckBonuses}
                 onAddStudy={handleAddStudy}
                 onDeleteStudy={handleDeleteStudy}
               />
@@ -2656,7 +2762,9 @@ export default function HomePage() {
                 stats={stats}
                 totalAttributes={totalAttributes}
                 bossAttack={activeBossAttack}
+                bossMods={bossMods}
                 catchUpMult={catchUpInfo.multiplier}
+                deckBonuses={deckBonuses}
                 onAddWorkout={handleAddWorkout}
                 onDeleteWorkout={handleDeleteWorkout}
               />
@@ -2718,16 +2826,9 @@ export default function HomePage() {
         invTab={invTab}
         shopFilter={shopFilter}
         onChangeInvTab={setInvTab}
-        onChangeShopFilter={(filter) => {
-          setShopFilter(filter);
-          setActiveSection('loja');
-          setMobileTab('loja');
-        }}
         gold={stats.gold}
         hp={stats.hp}
         maxHp={stats.max_hp}
-        mp={stats.mp}
-        maxMp={stats.max_mp}
         heroClass={stats.heroClass}
         appearance={appearance}
         equipped={equipped}
@@ -2737,6 +2838,7 @@ export default function HomePage() {
         stable={stable}
         totalAttributes={totalAttributes}
         fragments={metrics.fragments ?? 0}
+        fragmentsPct={deckBonuses.fragmentsPct}
         enhancements={metrics.itemEnhancements ?? {}}
         onUpgradeItem={handleUpgradeItem}
         onSalvageItems={handleSalvageItems}

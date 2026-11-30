@@ -56,7 +56,7 @@ function CycleTimerBadge({
 }
 
 function RewardChips({ item }: { item: QuestProgressItem }) {
-  const { reward } = item.def;
+  const { reward, cycle } = item.def;
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-condensed font-bold">
       <span className="px-2 py-0.5 rounded bg-[#24cc8f]/15 text-[#24cc8f] border border-[#24cc8f]/30">
@@ -78,6 +78,11 @@ function RewardChips({ item }: { item: QuestProgressItem }) {
       {(reward.eggs || reward.potions) && (
         <span className="px-2 py-0.5 rounded bg-[#925cf3]/20 text-[#d6c7ff] border border-[#925cf3]/40">
           +{reward.eggs ?? 0} Ovo, +{reward.potions ?? 0} Poção
+        </span>
+      )}
+      {cycle === 'weekly' && (
+        <span className="px-2 py-0.5 rounded bg-[#50b5e9]/15 text-[#50b5e9] border border-[#50b5e9]/35">
+          45% Equipamento
         </span>
       )}
     </div>
@@ -189,7 +194,7 @@ export function QuestsPanel({
   const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
-    setNowMs(Date.now());
+    const initId = setTimeout(() => setNowMs(Date.now()), 0);
     const id = setInterval(() => {
       const t = Date.now();
       setNowMs(t);
@@ -197,9 +202,13 @@ export function QuestsPanel({
         onPeriodTick?.();
       }
     }, 1000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(initId);
+      clearInterval(id);
+    };
   }, [onPeriodTick]);
 
+  const monthlyTotal = monthlyQuests.length || 4;
   const monthlyCompletedCount = monthlyQuests.filter((q) => q.completed).length;
   const currentChestTier =
     monthlyCompletedCount >= 1
@@ -275,7 +284,7 @@ export function QuestsPanel({
                 {pendingSpec.name} de {pendingMonthlyChest.monthKey} pronto para abrir!
               </h3>
               <p className="text-xs text-[#cfc8dc]">
-                Você fechou {pendingMonthlyChest.tier}/4 metas no mês anterior: +{getQuestXpForLevel(pendingSpec.xp, level)} XP, +{pendingSpec.gold} GP e {pendingSpec.equipDesc}.
+                Você fechou {pendingMonthlyChest.tier}/{monthlyTotal} metas no mês anterior: +{getQuestXpForLevel(pendingSpec.xp, level)} XP, +{pendingSpec.gold} GP, +{pendingSpec.eggs} Ovo, +{pendingSpec.potions} Poção e {pendingSpec.equipDesc}.
               </p>
             </div>
           </div>
@@ -289,7 +298,7 @@ export function QuestsPanel({
         </section>
       )}
 
-      {/* 1. Missão Diária (1 sorteada dentre as 5) */}
+      {/* 1. Missão Diária (1 sorteada dentre as 4) */}
       {(tab === 'all' || tab === 'daily') && (
         <section className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -299,7 +308,7 @@ export function QuestsPanel({
                 Missão Diária Sorteada
               </h3>
               <span className="text-[11px] font-condensed text-[#a8a1b5] bg-[#23202a] border border-[#342e40] px-2 py-0.5 rounded">
-                1 de 5 · {dailyKey}
+                1 de {monthlyTotal} · {dailyKey}
               </span>
             </div>
             <CycleTimerBadge cycle="daily" nowMs={nowMs} />
@@ -317,7 +326,7 @@ export function QuestsPanel({
         </section>
       )}
 
-      {/* 2. Missões Semanais (2 sorteadas dentre as 5) */}
+      {/* 2. Missões Semanais (2 sorteadas dentre as 4) */}
       {(tab === 'all' || tab === 'weekly') && (
         <section className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -327,7 +336,7 @@ export function QuestsPanel({
                 Missões Semanais Sorteadas
               </h3>
               <span className="text-[11px] font-condensed text-[#a8a1b5] bg-[#23202a] border border-[#342e40] px-2 py-0.5 rounded">
-                2 de 5 · {weeklyKey}
+                2 de {monthlyTotal} · {weeklyKey}
               </span>
             </div>
             <CycleTimerBadge cycle="weekly" nowMs={nowMs} />
@@ -345,7 +354,7 @@ export function QuestsPanel({
         </section>
       )}
 
-      {/* 3. Metas Mensais (Todas as 5 fixas no mês) */}
+      {/* 3. Metas Mensais (Todas as 4 fixas no mês) */}
       {(tab === 'all' || tab === 'monthly') && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -355,12 +364,12 @@ export function QuestsPanel({
                 Metas Mensais de Evolução
               </h3>
               <span className="text-[11px] font-condensed text-[#a8a1b5] bg-[#23202a] border border-[#342e40] px-2 py-0.5 rounded">
-                Todas as 5 ativas · {monthlyKey}
+                Todas as {monthlyTotal} ativas · {monthlyKey}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-condensed font-bold text-[#24cc8f]">
-                {monthlyCompletedCount}/5 concluídas
+                {monthlyCompletedCount}/{monthlyTotal} concluídas
               </span>
               <CycleTimerBadge cycle="monthly" nowMs={nowMs} />
             </div>
@@ -376,7 +385,7 @@ export function QuestsPanel({
             ))}
           </div>
 
-          {/* Card Baú de Honra Progressivo (1/5 Comum -> 5/5 Lendário) */}
+          {/* Card Baú de Honra Progressivo (1/4 Incomum -> 4/4 Lendário) */}
           <div
             className={`rounded-md border p-4 space-y-3 transition ${
               monthlyBonusClaimed
@@ -397,7 +406,7 @@ export function QuestsPanel({
                   <h4 className="font-condensed font-bold text-sm sm:text-base text-white flex items-center gap-2">
                     Baú de Honra do Mês:{' '}
                     <span className={currentChestSpec?.textClass ?? 'text-[#8a8299]'}>
-                      {currentChestSpec ? `${currentChestSpec.name} (${monthlyCompletedCount}/5)` : 'Bloqueado (0/5)'}
+                      {currentChestSpec ? `${currentChestSpec.name} (${monthlyCompletedCount}/${monthlyTotal})` : `Bloqueado (0/${monthlyTotal})`}
                     </span>
                   </h4>
                   <p className="text-xs text-[#a8a1b5]">
@@ -407,11 +416,14 @@ export function QuestsPanel({
                         <span className="text-[#24cc8f] font-bold">
                           +{getQuestXpForLevel(currentChestSpec.xp, level)} XP
                         </span>
-                        , <span className="text-[#ffbe5d] font-bold">+{currentChestSpec.gold} GP</span> e{' '}
-                        <span className="text-[#d6c7ff] font-bold">{currentChestSpec.equipDesc}</span>.
+                        , <span className="text-[#ffbe5d] font-bold">+{currentChestSpec.gold} GP</span>,{' '}
+                        <span className="text-[#d6c7ff] font-bold">
+                          +{currentChestSpec.eggs} Ovo, +{currentChestSpec.potions} Poção
+                        </span>{' '}
+                        e <span className="text-[#d6c7ff] font-bold">{currentChestSpec.equipDesc}</span>.
                       </>
                     ) : (
-                      'Conclua de 1 a 5 metas mensais para evoluir seu único Baú do mês (até Lendário garantido no 5/5)!'
+                      `Conclua de 1 a ${monthlyTotal} metas mensais para evoluir seu único Baú do mês (até Lendário garantido no ${monthlyTotal}/${monthlyTotal})!`
                     )}
                   </p>
                 </div>
@@ -483,9 +495,12 @@ export function QuestsSummaryStrip({
   const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
-    setNowMs(Date.now());
+    const initId = setTimeout(() => setNowMs(Date.now()), 0);
     const id = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(initId);
+      clearInterval(id);
+    };
   }, []);
 
   if (!dailyQuest) return null;

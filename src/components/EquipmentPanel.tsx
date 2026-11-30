@@ -8,7 +8,6 @@ import {
   Eye,
   Search,
   Shield,
-  Sparkles,
   X,
   Zap,
 } from 'lucide-react';
@@ -43,7 +42,6 @@ import {
 } from '@/lib/game/items';
 import {
   ALL_PET_IDS,
-  formatPetName,
   getPetSpritePath,
   getPotionLabelPt,
   getSpeciesLabelPt,
@@ -62,12 +60,9 @@ interface EquipmentPanelProps {
   invTab: InventorySubTab;
   shopFilter: ShopSubTab;
   onChangeInvTab: (tab: InventorySubTab) => void;
-  onChangeShopFilter: (filter: ShopSubTab) => void;
   gold: number;
   hp: number;
   maxHp: number;
-  mp: number;
-  maxMp: number;
   heroClass: PlayableHeroClass;
   appearance: CharacterAppearance;
   equipped: EquippedGear;
@@ -77,6 +72,7 @@ interface EquipmentPanelProps {
   stable: StableState;
   totalAttributes: Attributes;
   fragments?: number;
+  fragmentsPct?: number;
   enhancements?: Record<string, number>;
   onUpgradeItem?: (item: EquipmentItem) => void;
   onSalvageItems?: (itemIds: string[]) => void;
@@ -134,12 +130,12 @@ const CLASS_LABEL: Record<HeroClass | 'all', string> = {
 };
 
 const CATEGORY_OPTIONS: { id: GearCategory | 'all'; label: string }[] = [
-  { id: 'all', label: 'Todos (1.877)' },
-  { id: 'class', label: 'Classes (85)' },
-  { id: 'seasonal', label: 'Sazonais (822)' },
-  { id: 'armoire', label: 'Armoire (472)' },
-  { id: 'mystery', label: 'Mistério (341)' },
-  { id: 'special', label: 'Especiais (157)' },
+  { id: 'all', label: 'Todos' },
+  { id: 'class', label: 'Classes' },
+  { id: 'seasonal', label: 'Sazonais' },
+  { id: 'armoire', label: 'Armoire' },
+  { id: 'mystery', label: 'Mistério' },
+  { id: 'special', label: 'Especiais' },
 ];
 
 const SEASON_OPTIONS: { id: GearSeason | 'all'; label: string }[] = [
@@ -192,12 +188,9 @@ export function EquipmentPanel({
   mode,
   invTab,
   shopFilter,
-  onChangeShopFilter,
   gold,
   hp,
   maxHp,
-  mp,
-  maxMp,
   heroClass,
   appearance,
   equipped,
@@ -207,6 +200,7 @@ export function EquipmentPanel({
   stable,
   totalAttributes,
   fragments = 0,
+  fragmentsPct = 0,
   enhancements = {},
   onUpgradeItem,
   onSalvageItems,
@@ -243,7 +237,6 @@ export function EquipmentPanel({
 
   const [invStatusFilter, setInvStatusFilter] = useState<InvStatusFilter>('all');
   const [invClassFilter, setInvClassFilter] = useState<HeroClass | 'all'>('all');
-  const [invCategoryFilter, setInvCategoryFilter] = useState<GearCategory | 'all'>('all');
   const [invRarityFilter, setInvRarityFilter] = useState<ItemRarity | 'all'>('all');
   const [invSortMode, setInvSortMode] = useState<InvSortMode>('equipped-stats');
   const [invVisibleLimit, setInvVisibleLimit] = useState<number>(INV_PAGE_SIZE);
@@ -263,8 +256,8 @@ export function EquipmentPanel({
 
   const getEquippedDelta = (item: EquipmentItem): number => {
     const cur = getEquipmentById(equipped[item.slot]);
-    const itemEff = getItemEffectiveStats(item, heroClass);
-    const curEff = cur ? getItemEffectiveStats(cur, heroClass) : undefined;
+    const itemEff = getItemEffectiveStats(item, heroClass, enhancements[item.id] ?? 0);
+    const curEff = cur ? getItemEffectiveStats(cur, heroClass, enhancements[cur.id] ?? 0) : undefined;
     return getStatSum(itemEff) - (curEff ? getStatSum(curEff) : 0);
   };
 
@@ -284,7 +277,6 @@ export function EquipmentPanel({
     if (!inventory.includes(item.id)) return false;
     if (slotFilter !== 'all' && item.slot !== slotFilter) return false;
     if (invClassFilter !== 'all' && item.heroClass !== invClassFilter) return false;
-    if (invCategoryFilter !== 'all' && item.category !== invCategoryFilter) return false;
     if (invRarityFilter !== 'all' && getItemRarity(item) !== invRarityFilter) return false;
 
     const isEq = equipped[item.slot] === item.id;
@@ -301,27 +293,21 @@ export function EquipmentPanel({
     }
     return true;
   }).sort((a, b) => {
+    const aEff = getItemEffectiveStats(a, heroClass, enhancements[a.id] ?? 0);
+    const bEff = getItemEffectiveStats(b, heroClass, enhancements[b.id] ?? 0);
     if (invSortMode === 'equipped-stats') {
       const aActive = equipped[a.slot] === a.id || costume[a.slot] === a.id ? 1 : 0;
       const bActive = equipped[b.slot] === b.id || costume[b.slot] === b.id ? 1 : 0;
       if (aActive !== bActive) return bActive - aActive;
-      return (
-        getStatSum(getItemEffectiveStats(b, heroClass)) -
-          getStatSum(getItemEffectiveStats(a, heroClass)) ||
-        a.name.localeCompare(b.name)
-      );
+      return getStatSum(bEff) - getStatSum(aEff) || a.name.localeCompare(b.name);
     }
     if (invSortMode === 'stats-desc') {
-      return (
-        getStatSum(getItemEffectiveStats(b, heroClass)) -
-          getStatSum(getItemEffectiveStats(a, heroClass)) ||
-        a.name.localeCompare(b.name)
-      );
+      return getStatSum(bEff) - getStatSum(aEff) || a.name.localeCompare(b.name);
     }
-    if (invSortMode === 'str-desc') return b.stats.str - a.stats.str || getStatSum(b.stats) - getStatSum(a.stats);
-    if (invSortMode === 'int-desc') return b.stats.int - a.stats.int || getStatSum(b.stats) - getStatSum(a.stats);
-    if (invSortMode === 'con-desc') return b.stats.con - a.stats.con || getStatSum(b.stats) - getStatSum(a.stats);
-    if (invSortMode === 'per-desc') return b.stats.per - a.stats.per || getStatSum(b.stats) - getStatSum(a.stats);
+    if (invSortMode === 'str-desc') return bEff.str - aEff.str || getStatSum(bEff) - getStatSum(aEff);
+    if (invSortMode === 'int-desc') return bEff.int - aEff.int || getStatSum(bEff) - getStatSum(aEff);
+    if (invSortMode === 'con-desc') return bEff.con - aEff.con || getStatSum(bEff) - getStatSum(aEff);
+    if (invSortMode === 'per-desc') return bEff.per - aEff.per || getStatSum(bEff) - getStatSum(aEff);
     return a.name.localeCompare(b.name);
   });
 
@@ -490,7 +476,7 @@ export function EquipmentPanel({
                           }
                           title={
                             eq
-                              ? `${eq.name} (${eqMeta?.label ?? 'Comum'} · ${formatStats(eq.stats)}). Clique para filtrar ${SLOT_LABEL[slot]}`
+                              ? `${eq.name}${enhancements[eq.id] ? ` +${enhancements[eq.id]}` : ''} (${eqMeta?.label ?? 'Comum'} · ${formatStats(getItemEffectiveStats(eq, heroClass, enhancements[eq.id] ?? 0))}). Clique para filtrar ${SLOT_LABEL[slot]}`
                               : `Clique para filtrar ${SLOT_LABEL[slot]}`
                           }
                           className={`relative cursor-pointer rounded-md p-2 flex flex-col items-center text-center border transition ${
@@ -529,11 +515,11 @@ export function EquipmentPanel({
                             {SLOT_LABEL[slot]}
                           </span>
                           <span className="text-[10px] text-white truncate w-full">
-                            {eq ? eq.name : '—'}
+                            {eq ? `${eq.name}${enhancements[eq.id] ? ` +${enhancements[eq.id]}` : ''}` : '—'}
                           </span>
                           {eq && (
                             <span className="text-[9px] text-[#ffbe5d] font-condensed truncate w-full">
-                              {formatStats(eq.stats)}
+                              {formatStats(getItemEffectiveStats(eq, heroClass, enhancements[eq.id] ?? 0))}
                             </span>
                           )}
                         </div>
@@ -924,6 +910,7 @@ export function EquipmentPanel({
             <ForgePanel
               gold={gold}
               fragments={fragments}
+              fragmentsPct={fragmentsPct}
               heroClass={heroClass}
               equipped={equipped}
               costume={costume}
@@ -1556,7 +1543,10 @@ export function EquipmentPanel({
                 <input
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setVisibleLimit(PAGE_SIZE);
+                  }}
                   placeholder="Buscar na loja..."
                   className="w-full bg-[#1a181d] border border-[#3a3447] rounded pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#6e677d] focus:outline-none focus:border-[#925cf3]"
                 />
@@ -1567,22 +1557,30 @@ export function EquipmentPanel({
                   Coleção do Habitica
                 </p>
                 <div className="flex flex-col gap-1">
-                  {CATEGORY_OPTIONS.map((cat) => (
-                    <button
-                      key={cat.id}
-                      onClick={() => {
-                        setCategoryFilter(cat.id);
-                        setVisibleLimit(PAGE_SIZE);
-                      }}
-                      className={`px-3 py-1.5 rounded text-left text-xs font-condensed font-bold transition ${
-                        categoryFilter === cat.id
-                          ? 'bg-[#6133b4] text-white'
-                          : 'bg-[#1a181d] text-[#a8a1b5] hover:text-white'
-                      }`}
-                    >
-                      {cat.label}
-                    </button>
-                  ))}
+                  {CATEGORY_OPTIONS.map((cat) => {
+                    const availableCount = EQUIPMENT_CATALOG.filter((it) => {
+                      if (inventory.includes(it.id)) return false;
+                      if (isDropOnlyRarity(getItemRarity(it))) return false;
+                      if (shopFilter !== 'all' && it.heroClass !== shopFilter) return false;
+                      return cat.id === 'all' || it.category === cat.id;
+                    }).length;
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          setCategoryFilter(cat.id);
+                          setVisibleLimit(PAGE_SIZE);
+                        }}
+                        className={`px-3 py-1.5 rounded text-left text-xs font-condensed font-bold transition ${
+                          categoryFilter === cat.id
+                            ? 'bg-[#6133b4] text-white'
+                            : 'bg-[#1a181d] text-[#a8a1b5] hover:text-white'
+                        }`}
+                      >
+                        {cat.label} ({availableCount})
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1742,7 +1740,7 @@ export function EquipmentPanel({
                   ))}
                 </div>
                 <p className="text-[10px] text-[#a8a1b5] mt-1.5">
-                  Épicos e Lendários: exclusivos de Armoire, Missões e Bosses.
+                  Épicos e Lendários: exclusivos de Armoire, Roleta, Missões e Bosses.
                 </p>
               </div>
 
@@ -1858,7 +1856,7 @@ export function EquipmentPanel({
                   </div>
                 </div>
 
-                {/* 4. Armoire Encantado */}
+                {/* 3. Armoire Encantado */}
                 <div className="bg-[#23202a] border border-[#925cf3]/50 rounded-md flex flex-col justify-between overflow-hidden">
                   <div className="p-3 flex flex-col items-center text-center">
                     <div className="w-16 h-16 rounded bg-[#271b3d] border border-[#6133b4] flex items-center justify-center mb-2">

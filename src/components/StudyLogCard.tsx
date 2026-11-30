@@ -12,8 +12,13 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { PlayerStats, previewStudyReward } from '@/lib/game/formulas';
-import { Attributes } from '@/lib/game/items';
+import {
+  BossCombatModifiers,
+  PlayerStats,
+  previewStudyReward,
+} from '@/lib/game/formulas';
+import type { Attributes } from '@/lib/game/items';
+import type { DeckBonusSummary } from '@/lib/game/universes';
 
 export interface StudyEntry {
   id: string;
@@ -28,12 +33,15 @@ export interface StudyEntry {
 }
 
 export function getStudyDisplayTitle(
-  entry: Pick<StudyEntry, 'subject' | 'didQuestions' | 'minutes' | 'questionsDone'>
+  entry: Pick<StudyEntry, 'subject' | 'didQuestions' | 'minutes' | 'questionsDone' | 'didEssay' | 'essaysDone'>
 ): string {
   const trimmed = entry.subject?.trim();
   if (trimmed) return trimmed;
   if (entry.didQuestions && entry.questionsDone > 0 && entry.minutes <= 0) {
     return 'Bateria de Questões';
+  }
+  if (entry.didEssay && (entry.essaysDone ?? 0) > 0 && entry.minutes <= 0) {
+    return 'Redação';
   }
   return 'Estudo Teórico';
 }
@@ -43,7 +51,9 @@ interface StudyLogCardProps {
   stats: PlayerStats;
   totalAttributes: Attributes;
   bossAttack: number;
+  bossMods?: BossCombatModifiers;
   catchUpMult?: number;
+  deckBonuses?: DeckBonusSummary;
   onAddStudy: (entry: Omit<StudyEntry, 'id' | 'createdAt'>) => void;
   onDeleteStudy: (id: string) => void;
 }
@@ -58,7 +68,9 @@ export function StudyLogCard({
   stats,
   totalAttributes,
   bossAttack,
+  bossMods,
   catchUpMult = 1.0,
+  deckBonuses,
   onAddStudy,
   onDeleteStudy,
 }: StudyLogCardProps) {
@@ -85,8 +97,9 @@ export function StudyLogCard({
     parsedQuestions,
     totalAttributes,
     bossAttack,
-    undefined,
-    catchUpMult
+    bossMods,
+    catchUpMult,
+    deckBonuses
   );
   const catchUpBonusPct = Math.round((Math.max(1, catchUpMult) - 1) * 100);
 

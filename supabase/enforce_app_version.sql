@@ -1,5 +1,5 @@
 -- Cadeado Server-Side de Versão Mínima do HabitQuest KTZ
--- Execute este script no SQL Editor do Supabase APÓS o deploy da v1.0.3 na Vercel.
+-- Execute este script no SQL Editor do Supabase APÓS o deploy na Vercel.
 -- Ele bloqueia qualquer gravação (INSERT/UPDATE) vinda de clientes em abas antigas.
 
 create table if not exists public.app_config (
@@ -9,7 +9,7 @@ create table if not exists public.app_config (
 );
 
 insert into public.app_config (id, min_client_info)
-values ('global', 'habitquest-ktz/1.2.4')
+values ('global', 'habitquest-ktz/1.2.5')
 on conflict (id) do update
 set min_client_info = excluded.min_client_info,
     updated_at = now();
@@ -52,7 +52,7 @@ begin
   req_headers := coalesce(nullif(current_setting('request.headers', true), ''), '{}')::json;
   client_info := coalesce(req_headers->>'x-client-info', '');
 
-  if position(expected_info in client_info) = 0 then
+  if not (expected_info = any(string_to_array(replace(client_info, ',', ' '), ' '))) then
     raise exception 'APP_OUTDATED: Versão desatualizada (%). Recarregue a página para atualizar para %.', client_info, expected_info;
   end if;
 

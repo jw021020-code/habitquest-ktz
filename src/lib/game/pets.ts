@@ -100,19 +100,22 @@ export function pickRandomUnownedPet(
 }
 
 /**
- * Chance escalada por Percepção (PER) e pelo esforço do registro de dropar um Ovo ou Poção de Chocar.
- * Base (esforço 1.5 = ~45min ou ~19 questões): 16%, chegando até 40% com PER alto / esforço grande.
+ * Chance escalada por Percepção (PER), pelo esforço do registro e pelo bônus do Deck de Cartas
+ * de dropar um Ovo ou Poção de Chocar.
+ * Base (esforço 1.5 = ~45min ou ~19 questões): 16%, chegando até 40% (+ até +10% do Deck).
  */
 export function rollTaskDrop(
   per = 0,
-  effortFactor = 1.5
+  effortFactor = 1.5,
+  dropChancePct = 0
 ):
   | { kind: 'egg'; label: string }
   | { kind: 'potion'; label: string }
   | null {
   const baseChance = Math.min(0.4, 0.16 + Math.max(0, per) * 0.0025);
   const dropScale = Math.min(2.5, Math.max(0.05, effortFactor / 1.5));
-  const chance = Math.min(0.4, baseChance * dropScale);
+  const deckBonus = Math.max(0, dropChancePct) / 100;
+  const chance = Math.min(0.5, baseChance * dropScale + deckBonus);
   if (Math.random() > chance) return null;
 
   return Math.random() < 0.5

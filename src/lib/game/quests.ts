@@ -44,7 +44,6 @@ export interface MonthlyChestSpec {
   gold: number;
   eggs: number;
   potions: number;
-  eggOrPotion?: number;
   equipDesc: string;
   borderClass: string;
   textClass: string;
@@ -134,11 +133,6 @@ export interface QuestProgressItem {
   displayCurrent: string;
   displayTarget: string;
 }
-
-export const MONTHLY_BONUS_REWARD = {
-  xp: 600,
-  gold: 500,
-};
 
 export function getQuestXpForLevel(baseXp: number, level = 1): number {
   return Math.max(1, Math.round(baseXp * getQuestScale(level)));
@@ -411,11 +405,12 @@ export function syncQuestsPeriod(
   const validDailyIds = (current.dailyQuestIds ?? []).filter((id) => Boolean(getQuestById(id)));
   const validWeeklyIds = (current.weeklyQuestIds ?? []).filter((id) => Boolean(getQuestById(id)));
 
+  const hadObsoleteWeekly = validWeeklyIds.length !== (current.weeklyQuestIds ?? []).length;
   const dailyChanged = current.dailyKey !== dayKey || validDailyIds.length === 0;
   const weeklyChanged = current.weeklyKey !== weekKey || validWeeklyIds.length < 2;
   const monthlyChanged = current.monthlyKey !== monthKey;
 
-  if (!dailyChanged && !weeklyChanged && !monthlyChanged) {
+  if (!dailyChanged && !weeklyChanged && !monthlyChanged && !hadObsoleteWeekly) {
     return current;
   }
 
@@ -457,7 +452,7 @@ export function syncQuestsPeriod(
     dailyClaimedIds: dailyChanged ? [] : current.dailyClaimedIds ?? [],
     recentDailyQuestIds: nextRecent,
     weeklyKey: weekKey,
-    weeklyQuestIds: weeklyChanged ? pickRandomIds(WEEKLY_QUESTS_POOL, 2) : current.weeklyQuestIds,
+    weeklyQuestIds: weeklyChanged ? pickRandomIds(WEEKLY_QUESTS_POOL, 2) : validWeeklyIds,
     weeklyClaimedIds: weeklyChanged ? [] : current.weeklyClaimedIds ?? [],
     monthlyKey: monthKey,
     monthlyClaimedIds: monthlyChanged ? [] : current.monthlyClaimedIds ?? [],

@@ -200,7 +200,7 @@ export function computeWorkoutExpeditionBoostMs(
   musculacao: boolean
 ): number {
   const musc = musculacao ? 60 : 0;
-  const card = cardio ? Math.min(15, Math.max(0, Number(kmEq) || 0)) * 25 : 0;
+  const card = cardio ? Math.min(22.5, Math.max(0, Number(kmEq) || 0)) * 25 : 0;
   return Math.round((musc + card) * 60 * 1000);
 }
 
@@ -317,18 +317,6 @@ export interface DeckBonusSummary {
   fragmentsPct: number;
   staminaMitigationPct: number;
 }
-
-export const ZERO_DECK_BONUSES: DeckBonusSummary = {
-  attrs: { str: 0, int: 0, con: 0, per: 0 },
-  bossDamagePct: 0,
-  goldPct: 0,
-  skillDamagePct: 0,
-  critChancePct: 0,
-  dropChancePct: 0,
-  assistPct: 0,
-  fragmentsPct: 0,
-  staminaMitigationPct: 0,
-};
 
 export function computeDeckBonuses(equippedDeck: string[] = []): DeckBonusSummary {
   const out: DeckBonusSummary = {

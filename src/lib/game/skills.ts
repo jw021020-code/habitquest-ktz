@@ -1,4 +1,4 @@
-import { Attributes, PlayableHeroClass } from './items';
+import type { PlayableHeroClass } from './items';
 import bossesCatalogRaw from './bosses-catalog.json';
 
 export type BossCategory =
@@ -305,10 +305,10 @@ export function getBossContributionReward(
   const safeMaxHp = Math.max(1, bossMaxHp);
   const safeDmg = Math.max(0, playerDamage);
   const cappedAssist = Math.min(Math.max(0, playerAssist), Math.round(safeMaxHp * 0.5));
-  const totalContribution = safeDmg > 0 ? safeDmg + cappedAssist : 0;
+  const totalContribution = safeDmg + cappedAssist;
   const damagePct = Math.min(100, Math.round((totalContribution / safeMaxHp) * 1000) / 10);
 
-  if (safeDmg <= 0) {
+  if (totalContribution <= 0) {
     return {
       tierId: 'absent',
       label: 'Ausente',

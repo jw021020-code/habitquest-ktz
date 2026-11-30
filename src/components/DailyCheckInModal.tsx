@@ -134,7 +134,7 @@ export function DailyCheckInModal({
                       ) : bonusTag ? (
                         bonusTag
                       ) : (
-                        `${(1 + (dayNum - 1) * 0.1).toFixed(1)}x`
+                        `${(1 + Math.min(6, (projectedStreak >= 7 ? 7 : dayNum) - 1) * 0.1).toFixed(1)}x`
                       )}
                     </span>
                     <span className="text-[9px] text-[#a8a1b5]">

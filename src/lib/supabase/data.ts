@@ -101,9 +101,27 @@ export async function fetchUserBundle(userId: string) {
   return { profile, party, members, messages };
 }
 
-export async function syncProfileToSupabase(userId: string, patch: Partial<RemoteProfile>) {
+export interface SupabaseWriteResult {
+  ok: boolean;
+  error?: string;
+  outdated?: boolean;
+}
+
+export async function syncProfileToSupabase(
+  userId: string,
+  patch: Partial<RemoteProfile>
+): Promise<SupabaseWriteResult> {
   const supabase = createClient();
-  await supabase.from('profiles').update(patch).eq('id', userId);
+  const { error } = await supabase.from('profiles').update(patch).eq('id', userId);
+  if (error) {
+    console.error('[Supabase] Erro ao salvar perfil:', error.message);
+    return {
+      ok: false,
+      error: error.message,
+      outdated: error.message.includes('APP_OUTDATED'),
+    };
+  }
+  return { ok: true };
 }
 
 export async function joinOrCreateKtzParty(
@@ -149,15 +167,24 @@ export async function sendRemotePartyMessage(
   username: string,
   content: string,
   kind: 'chat' | 'system' = 'chat'
-) {
+): Promise<SupabaseWriteResult> {
   const supabase = createClient();
-  await supabase.from('party_messages').insert({
+  const { error } = await supabase.from('party_messages').insert({
     party_id: partyId,
     user_id: userId,
     username,
     kind,
     content,
   });
+  if (error) {
+    console.error('[Supabase] Erro ao enviar mensagem da guilda:', error.message);
+    return {
+      ok: false,
+      error: error.message,
+      outdated: error.message.includes('APP_OUTDATED'),
+    };
+  }
+  return { ok: true };
 }
 
 export async function fetchLatestPartyBoss(partyId: string): Promise<RemoteParty | null> {

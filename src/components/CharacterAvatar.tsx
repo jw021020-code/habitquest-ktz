@@ -178,7 +178,7 @@ export function CharacterAvatar({
   }
 
   const box = SIZE_BOX[size];
-  const scale = box.px / 141;
+  const scale = size === 'stage' ? 1 : Math.min(box.px / 141, box.px / 147);
 
   return (
     <div

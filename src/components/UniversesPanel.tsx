@@ -61,16 +61,21 @@ export function UniversesPanel({
   onToggleDeckCard,
 }: UniversesPanelProps) {
   const [nowMs, setNowMs] = useState<number | null>(null);
-  const [viewingUniverseId, setViewingUniverseId] = useState<string>(
-    universes.activeUniverseId ?? UNIVERSES_CATALOG[0].id
-  );
+  const [selectedUniverseId, setSelectedUniverseId] = useState<string | null>(null);
   const [albumFilter, setAlbumFilter] = useState<'all' | 'owned' | 'missing'>('all');
   const [lastDrops, setLastDrops] = useState<CollectedCardDrop[]>([]);
 
+  const viewingUniverseId =
+    selectedUniverseId ?? universes.activeUniverseId ?? UNIVERSES_CATALOG[0].id;
+  const setViewingUniverseId = (id: string) => setSelectedUniverseId(id);
+
   useEffect(() => {
-    setNowMs(Date.now());
+    const initId = setTimeout(() => setNowMs(Date.now()), 0);
     const id = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(initId);
+      clearInterval(id);
+    };
   }, []);
 
   const synced = useMemo(
@@ -498,21 +503,37 @@ export function UniversesPanel({
                         {u.name}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setViewingUniverseId(u.id);
-                        if (!isActive) onSelectUniverse(u.id);
-                      }}
-                      className={`px-2.5 py-1 rounded text-[10px] font-condensed font-extrabold shrink-0 cursor-pointer transition ${
-                        isActive
-                          ? 'bg-[#24cc8f] text-[#1a181d]'
-                          : 'bg-[#6133b4] hover:bg-[#7440cf] text-white'
-                      }`}
-                    >
-                      {isActive ? 'Explorando ✓' : 'Explorar'}
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {!isActive && uReady > 0 && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const collected = onCollectCards(u.id);
+                            if (collected.length > 0) setLastDrops(collected);
+                          }}
+                          className="px-2 py-1 rounded text-[10px] font-condensed font-extrabold bg-[#ffbe5d] hover:brightness-110 text-[#1a181d] cursor-pointer transition"
+                          title={`Coletar ${uReady} carta(s) pronta(s) sem trocar sua expedição ativa`}
+                        >
+                          Coletar ({uReady})
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setViewingUniverseId(u.id);
+                          if (!isActive) onSelectUniverse(u.id);
+                        }}
+                        className={`px-2.5 py-1 rounded text-[10px] font-condensed font-extrabold shrink-0 cursor-pointer transition ${
+                          isActive
+                            ? 'bg-[#24cc8f] text-[#1a181d]'
+                            : 'bg-[#6133b4] hover:bg-[#7440cf] text-white'
+                        }`}
+                      >
+                        {isActive ? 'Explorando ✓' : 'Explorar'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -534,26 +555,32 @@ export function UniversesPanel({
               </p>
             </div>
             <div className="flex items-center gap-1.5">
-              {(
-                [
-                  { id: 'all', label: `Todas (${viewingUni.cards.length})` },
-                  { id: 'owned', label: 'Descobertas' },
-                  { id: 'missing', label: 'Faltantes' },
-                ] as const
-              ).map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setAlbumFilter(f.id)}
-                  className={`px-2.5 py-1 rounded text-[11px] font-condensed font-bold cursor-pointer transition ${
-                    albumFilter === f.id
-                      ? 'bg-[#6133b4] text-white'
-                      : 'bg-[#1a181d] text-[#a8a1b5] border border-[#342e40] hover:text-white'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
+              {(() => {
+                const ownedInUni = viewingUni.cards.filter(
+                  (c) => (synced.ownedCards[c.id] ?? 0) > 0
+                ).length;
+                const missingInUni = viewingUni.cards.length - ownedInUni;
+                return (
+                  [
+                    { id: 'all', label: `Todas (${viewingUni.cards.length})` },
+                    { id: 'owned', label: `Descobertas (${ownedInUni})` },
+                    { id: 'missing', label: `Faltantes (${missingInUni})` },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setAlbumFilter(f.id)}
+                    className={`px-2.5 py-1 rounded text-[11px] font-condensed font-bold cursor-pointer transition ${
+                      albumFilter === f.id
+                        ? 'bg-[#6133b4] text-white'
+                        : 'bg-[#1a181d] text-[#a8a1b5] border border-[#342e40] hover:text-white'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ));
+              })()}
             </div>
           </div>
 

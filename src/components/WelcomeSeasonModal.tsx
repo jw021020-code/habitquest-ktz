@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { BookOpen, Dumbbell, Shield, Sparkles, Swords, X } from 'lucide-react';
+import { APP_VERSION } from '@/lib/version';
 
 interface WelcomeSeasonModalProps {
   open: boolean;
@@ -20,17 +21,17 @@ export function WelcomeSeasonModal({ open, onClose }: WelcomeSeasonModalProps) {
         className="w-full max-w-xl bg-[#23202a] border-2 border-[#ffbe5d]/70 rounded-lg shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Banner Temporada 1.0.0 */}
+        {/* Banner Temporada */}
         <div className="bg-gradient-to-r from-[#36205d] via-[#432874] to-[#271b3d] border-b border-[#6133b4] px-5 py-4 flex items-start justify-between gap-3">
           <div className="space-y-1">
             <span className="inline-block px-2 py-0.5 rounded bg-[#ffbe5d]/20 border border-[#ffbe5d]/60 text-[#ffbe5d] text-[10px] font-condensed font-bold uppercase tracking-wider">
-              Versão 1.0.0 · Temporada Oficial
+              Versão {APP_VERSION} · Temporada Oficial
             </span>
             <h2 className="font-condensed font-bold text-xl sm:text-2xl text-white leading-tight">
-              Bem-vindo à Temporada 1.0.0 da KTZ
+              Bem-vindo à Guilda KTZ (v{APP_VERSION})
             </h2>
             <p className="text-xs text-[#e2d8ff]">
-              O servidor foi reiniciado. Todos começam juntos no Nível 1, rumo à evolução nos estudos e na saúde física.
+              Todos começam no Nível 1 e evoluem juntos nos estudos, treinos físicos, Forja, Roleta e Exploração de Universos.
             </p>
           </div>
 
@@ -62,8 +63,8 @@ export function WelcomeSeasonModal({ open, onClose }: WelcomeSeasonModalProps) {
                 Treino Físico e Bem-Estar
               </div>
               <p className="text-[#cfc8dc] leading-relaxed">
-                Cárdio + Musculação contam como 2 treinos (+ Combo 2,2x). Informe seus KM corridos
-                para ganhar bônus de XP e dano.
+                Registre Musculação e Cárdio (Corrida, Caminhada, Bicicleta ou HIIT) com cálculo por
+                ritmo/velocidade para ganhar XP, Ouro, dano e energia na Roleta.
               </p>
             </div>
 
@@ -84,8 +85,8 @@ export function WelcomeSeasonModal({ open, onClose }: WelcomeSeasonModalProps) {
                 101 Bosses e Drops Raros
               </div>
               <p className="text-[#cfc8dc] leading-relaxed">
-                Cumpra Missões, faça o Check-in Diário e derrote Bosses em equipe para dropar
-                itens Épicos e Lendários (fora da Loja).
+                Cumpra Missões, gire a Roleta, explore Universos de Animes, forje itens até +5 e
+                derrote Bosses em equipe para dropar Épicos e Lendários.
               </p>
             </div>
           </div>
@@ -95,7 +96,7 @@ export function WelcomeSeasonModal({ open, onClose }: WelcomeSeasonModalProps) {
             className="w-full py-3 rounded-md bg-[#24cc8f] hover:brightness-110 text-[#1a181d] font-condensed font-bold text-sm uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
-            Iniciar Temporada 1.0.0
+            Começar Jornada (v{APP_VERSION})
           </button>
         </div>
       </div>

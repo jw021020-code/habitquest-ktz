@@ -42,14 +42,17 @@ export function RoulettePanel({ roulette = DEFAULT_ROULETTE_STATE, onSpin }: Rou
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const unlocked = nowMs !== null ? isRouletteUnlocked(new Date(nowMs)) : false;
+  const unlocked = nowMs !== null ? isRouletteUnlocked(new Date(nowMs)) : true;
   const msRemaining = nowMs !== null ? Math.max(0, ROULETTE_UNLOCK_MS - nowMs) : 0;
 
   // Atualiza cronômetro regressivo até 27/11 00h00 BRT
   useEffect(() => {
-    setNowMs(Date.now());
+    const initId = setTimeout(() => setNowMs(Date.now()), 0);
     const id = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(initId);
+      clearInterval(id);
+    };
   }, []);
 
   // Limpa timer de animação ao desmontar
@@ -59,12 +62,13 @@ export function RoulettePanel({ roulette = DEFAULT_ROULETTE_STATE, onSpin }: Rou
     };
   }, []);
 
-  // Recalcula posição centralizada quando idle ou ao redimensionar
+  // Recalcula posição centralizada na volta 1 (índices 100..199) para evitar vazio à esquerda
   useEffect(() => {
     const updateCenter = () => {
       if (isSpinning || !viewportRef.current) return;
       const vw = viewportRef.current.clientWidth;
-      const offset = vw / 2 - (currentSlot * SLOT_STEP + SLOT_W / 2);
+      const idleIdx = 100 + currentSlot;
+      const offset = vw / 2 - (idleIdx * SLOT_STEP + SLOT_W / 2);
       setTrackTransition('none');
       setTrackOffsetX(offset);
     };
@@ -94,8 +98,8 @@ export function RoulettePanel({ roulette = DEFAULT_ROULETTE_STATE, onSpin }: Rou
     if (!res.ok) return;
 
     const vw = viewportRef.current?.clientWidth ?? 640;
-    const startIdx = currentSlot;
-    const targetIdx = 200 + res.slotIndex; // 2 voltas completas à frente
+    const startIdx = 100 + currentSlot;
+    const targetIdx = 300 + res.slotIndex; // 2 voltas completas à frente
     const jitter = Math.round((Math.random() - 0.5) * 28);
 
     const startOffset = vw / 2 - (startIdx * SLOT_STEP + SLOT_W / 2);
@@ -119,7 +123,7 @@ export function RoulettePanel({ roulette = DEFAULT_ROULETTE_STATE, onSpin }: Rou
       setCurrentSlot(res.slotIndex);
       setRevealedResult(res);
       setTrackTransition('none');
-      const settledOffset = vw / 2 - (res.slotIndex * SLOT_STEP + SLOT_W / 2);
+      const settledOffset = vw / 2 - ((100 + res.slotIndex) * SLOT_STEP + SLOT_W / 2);
       setTrackOffsetX(settledOffset);
     }, 4580);
   };
