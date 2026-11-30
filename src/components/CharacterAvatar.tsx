@@ -374,14 +374,30 @@ export function CharacterAvatar({
             transformOrigin: 'top left',
           }}
         >
-          {/* Camada de Fundo (404 cenários Habitica ancorados no chão) */}
+          {/* Camada de Fundo (Panorama Espelhado 1:1 dos 404 cenários Habitica 141x147) */}
           {hasBg ? (
-            <img
-              src={getAppearanceSpritePath(`background_${background}.png`)}
-              alt=""
-              draggable={false}
-              className="absolute inset-0 w-full h-full object-cover object-bottom [image-rendering:pixelated]"
-            />
+            <>
+              <img
+                src={getAppearanceSpritePath(`background_${background}.png`)}
+                alt=""
+                draggable={false}
+                className="absolute top-0 left-[-91px] w-[141px] h-[147px] max-w-none max-h-none [image-rendering:pixelated]"
+                style={{ transform: 'scaleX(-1)' }}
+              />
+              <img
+                src={getAppearanceSpritePath(`background_${background}.png`)}
+                alt=""
+                draggable={false}
+                className="absolute top-0 left-[50px] w-[141px] h-[147px] max-w-none max-h-none [image-rendering:pixelated]"
+              />
+              <img
+                src={getAppearanceSpritePath(`background_${background}.png`)}
+                alt=""
+                draggable={false}
+                className="absolute top-0 left-[191px] w-[141px] h-[147px] max-w-none max-h-none [image-rendering:pixelated]"
+                style={{ transform: 'scaleX(-1)' }}
+              />
+            </>
           ) : (
             <div className="absolute inset-0 bg-gradient-to-b from-[#36205d] via-[#2a174a] to-[#1f1238]" />
           )}

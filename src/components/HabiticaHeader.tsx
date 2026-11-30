@@ -137,7 +137,7 @@ export function HabiticaHeader({
     <header className="w-full select-none">
       {/* 1. Barra de Navegação Principal do Habitica (#432874) */}
       <nav className="bg-[#432874] border-b border-[#36205d] px-3 sm:px-4 shadow-md">
-        <div className="max-w-7xl mx-auto h-14 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto h-14 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 lg:gap-3 xl:gap-5 h-full min-w-0 flex-1">
             {/* Logo HabitQuest */}
             <button
@@ -207,6 +207,7 @@ export function HabiticaHeader({
                   <button
                     key={tab.id}
                     onClick={() => onSelectSection(tab.id)}
+                    title={tab.label}
                     className={`px-2 xl:px-2.5 2xl:px-3 whitespace-nowrap shrink-0 flex items-center gap-1 lg:gap-1.5 border-b-4 transition ${
                       active
                         ? 'border-[#925cf3] bg-[#36205d]/75 text-white'
