@@ -1,4 +1,4 @@
-# HabitQuest KTZ — Project Context (`v2.0.2`)
+# HabitQuest KTZ — Project Context (`v2.0.3`)
 
 ## Visão Geral
 Aplicação gamificada de estudos e treinamento físico para a guilda **KTZ - Know The Zero**, inspirada no Habitica e construída com **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS** e **Supabase/Postgres** (auth + Realtime + RPCs `SECURITY DEFINER`).
@@ -9,7 +9,8 @@ Aplicação gamificada de estudos e treinamento físico para a guilda **KTZ - Kn
   - `parties`: somente RPCs `SECURITY DEFINER` alteram estado do Boss, estágio (`boss_instance_id`) e debuffs persistidos (`boss_vulnerable`, `boss_weakened`).
   - `party_messages`: inserção direta do cliente permitida apenas para `kind = 'chat'` e `auth.uid() = user_id`; mensagens `system` são geradas exclusivamente pelas RPCs do servidor.
   - `party_boss_defeats`, `boss_contributions` e `player_grants`: somente leitura para membros/próprio UUID; concessões e compensações vinculadas a `auth.uid()` (sem verificação por `username`).
-  - Cadastro requer `invite_code` válido no trigger `handle_new_user()` e `enforce_min_app_version()` exige `'habitquest-ktz/2.0.2'`.
+  - Cadastro requer `invite_code` válido no trigger `handle_new_user()` e `enforce_min_app_version()` exige `'habitquest-ktz/2.0.3'`.
+- **Exploração de Universos (`v2.0.3`):** `12` universos ativos (`240` cartas Nível 1 em WebP) + `1` slot Em Breve (`?`) em `lg:grid-cols-4`, incluindo `O Eclipse (Berserk)`, `Sede da Fairy Tail (Fairy Tail)` e `As 12 Casas do Zodíaco (Cavaleiros do Zodíaco)`.
 - **Relógio do Servidor & Validação:**
   - `get_server_now()` (Postgres) e [src/app/api/time/route.ts](file:///c:/Users/BioBryy/Desktop/REA%20Project/app/src/app/api/time/route.ts) ancoram o tempo no frontend para Check-in, Roleta, Missões e Expedição de Universos (`lastTickAt` nunca aceita timestamp futuro).
   - Estudos (`480 min` / `250 questões` por registro; `960 min` / `600 questões`/dia) e Treinos (validação física de pace/velocidade/HIIT + `1x/dia` Musculação entre `20–240 min`) validados tanto na UI quanto nas RPCs.

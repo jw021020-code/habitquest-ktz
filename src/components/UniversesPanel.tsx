@@ -427,7 +427,7 @@ export function UniversesPanel({
             return `Universos Disponíveis (${activeCount} Ativos${soonCount > 0 ? ` + ${soonCount} Em Breve` : ''})`;
           })()}
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {UNIVERSES_CATALOG.map((u) => {
             const isActive = synced.activeUniverseId === u.id;
             const isViewing = viewingUniverseId === u.id;

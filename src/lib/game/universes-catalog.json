@@ -2430,6 +2430,816 @@
     ]
   },
   {
+    "id": "o_eclipse_berserk",
+    "name": "O Eclipse",
+    "fullName": "O Eclipse (Berserk)",
+    "anime": "Berserk",
+    "bgPath": "/universes/o_eclipse_berserk/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "bsk_guts",
+        "universeId": "o_eclipse_berserk",
+        "name": "Guts",
+        "phaseLabel": "Guts Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_guts.webp",
+        "bonusIdentity": "STR + Dano em Boss (Matadora de Dragões)",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "bsk_griffith",
+        "universeId": "o_eclipse_berserk",
+        "name": "Griffith",
+        "phaseLabel": "Griffith Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_griffith.webp",
+        "bonusIdentity": "PER + Dano em Boss (Falcão Branco)",
+        "bonuses": {
+          "per": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "bsk_skull_knight",
+        "universeId": "o_eclipse_berserk",
+        "name": "Skull Knight",
+        "phaseLabel": "Skull Knight Base",
+        "rarity": "epic",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_skull_knight.webp",
+        "bonusIdentity": "CON + Dano em Boss (Espada do Beherit)",
+        "bonuses": {
+          "con": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "bsk_zodd",
+        "universeId": "o_eclipse_berserk",
+        "name": "Nosferatu Zodd",
+        "phaseLabel": "Zodd Base",
+        "rarity": "epic",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_zodd.webp",
+        "bonusIdentity": "STR + Crítico Brutal",
+        "bonuses": {
+          "str": 6,
+          "critChancePct": 5
+        }
+      },
+      {
+        "id": "bsk_schierke",
+        "universeId": "o_eclipse_berserk",
+        "name": "Schierke",
+        "phaseLabel": "Schierke Base",
+        "rarity": "epic",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_schierke.webp",
+        "bonusIdentity": "INT + Dano de Skills (Magia Astral)",
+        "bonuses": {
+          "int": 6,
+          "skillDamagePct": 5
+        }
+      },
+      {
+        "id": "bsk_casca",
+        "universeId": "o_eclipse_berserk",
+        "name": "Casca",
+        "phaseLabel": "Casca Base",
+        "rarity": "rare",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_casca.webp",
+        "bonusIdentity": "STR + Assistência em Boss",
+        "bonuses": {
+          "str": 4,
+          "assistPct": 4
+        }
+      },
+      {
+        "id": "bsk_serpico",
+        "universeId": "o_eclipse_berserk",
+        "name": "Serpico",
+        "phaseLabel": "Serpico Base",
+        "rarity": "rare",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_serpico.webp",
+        "bonusIdentity": "PER + Precisão Crítica (Silfe)",
+        "bonuses": {
+          "per": 4,
+          "critChancePct": 4
+        }
+      },
+      {
+        "id": "bsk_void",
+        "universeId": "o_eclipse_berserk",
+        "name": "Void",
+        "phaseLabel": "Void Base",
+        "rarity": "rare",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_void.webp",
+        "bonusIdentity": "INT + Dano de Skills (Mão de Deus)",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "bsk_slan",
+        "universeId": "o_eclipse_berserk",
+        "name": "Slan",
+        "phaseLabel": "Slan Base",
+        "rarity": "rare",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_slan.webp",
+        "bonusIdentity": "INT + Dano em Boss",
+        "bonuses": {
+          "int": 4,
+          "bossDamagePct": 4
+        }
+      },
+      {
+        "id": "bsk_farnese",
+        "universeId": "o_eclipse_berserk",
+        "name": "Farnese",
+        "phaseLabel": "Farnese Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_farnese.webp",
+        "bonusIdentity": "INT + Assistência",
+        "bonuses": {
+          "int": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "bsk_judeau",
+        "universeId": "o_eclipse_berserk",
+        "name": "Judeau",
+        "phaseLabel": "Judeau Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_judeau.webp",
+        "bonusIdentity": "PER + Sorte em Drops",
+        "bonuses": {
+          "per": 3,
+          "dropChancePct": 3
+        }
+      },
+      {
+        "id": "bsk_pippin",
+        "universeId": "o_eclipse_berserk",
+        "name": "Pippin",
+        "phaseLabel": "Pippin Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_pippin.webp",
+        "bonusIdentity": "CON + Redução Dano STA",
+        "bonuses": {
+          "con": 3,
+          "staminaMitigationPct": 3
+        }
+      },
+      {
+        "id": "bsk_irvine",
+        "universeId": "o_eclipse_berserk",
+        "name": "Irvine",
+        "phaseLabel": "Irvine Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_irvine.webp",
+        "bonusIdentity": "PER + Crítico",
+        "bonuses": {
+          "per": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "bsk_silat",
+        "universeId": "o_eclipse_berserk",
+        "name": "Silat",
+        "phaseLabel": "Silat Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_silat.webp",
+        "bonusIdentity": "STR + Crítico",
+        "bonuses": {
+          "str": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "bsk_puck",
+        "universeId": "o_eclipse_berserk",
+        "name": "Puck",
+        "phaseLabel": "Puck Base",
+        "rarity": "common",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_puck.webp",
+        "bonusIdentity": "CON + Assistência (Pó de Elfo)",
+        "bonuses": {
+          "con": 2,
+          "assistPct": 2
+        }
+      },
+      {
+        "id": "bsk_isidro",
+        "universeId": "o_eclipse_berserk",
+        "name": "Isidro",
+        "phaseLabel": "Isidro Base",
+        "rarity": "common",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_isidro.webp",
+        "bonusIdentity": "PER + Ouro (GP)",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "bsk_rickert",
+        "universeId": "o_eclipse_berserk",
+        "name": "Rickert",
+        "phaseLabel": "Rickert Base",
+        "rarity": "common",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_rickert.webp",
+        "bonusIdentity": "INT + Fragmentos na Forja",
+        "bonuses": {
+          "int": 2,
+          "fragmentsPct": 2
+        }
+      },
+      {
+        "id": "bsk_godot",
+        "universeId": "o_eclipse_berserk",
+        "name": "Godot",
+        "phaseLabel": "Godot Base",
+        "rarity": "common",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_godot.webp",
+        "bonusIdentity": "CON + Fragmentos na Forja",
+        "bonuses": {
+          "con": 2,
+          "fragmentsPct": 2
+        }
+      },
+      {
+        "id": "bsk_corkus",
+        "universeId": "o_eclipse_berserk",
+        "name": "Corkus",
+        "phaseLabel": "Corkus Base",
+        "rarity": "common",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_corkus.webp",
+        "bonusIdentity": "PER + Ouro (GP)",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "bsk_luca",
+        "universeId": "o_eclipse_berserk",
+        "name": "Luca",
+        "phaseLabel": "Luca Base",
+        "rarity": "common",
+        "imagePath": "/universes/o_eclipse_berserk/bsk_luca.webp",
+        "bonusIdentity": "CON + Redução Dano STA",
+        "bonuses": {
+          "con": 2,
+          "staminaMitigationPct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "sede_fairy_tail_ft",
+    "name": "Sede da Fairy Tail",
+    "fullName": "Sede da Fairy Tail (Fairy Tail)",
+    "anime": "Fairy Tail",
+    "bgPath": "/universes/sede_fairy_tail_ft/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "ft_natsu",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Natsu Dragneel",
+        "phaseLabel": "Natsu Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_natsu.webp",
+        "bonusIdentity": "STR + Dano em Boss (Dragon Slayer do Fogo)",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "ft_erza",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Erza Scarlet",
+        "phaseLabel": "Erza Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_erza.webp",
+        "bonusIdentity": "CON + Dano em Boss (Titânia)",
+        "bonuses": {
+          "con": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "ft_zeref",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Zeref",
+        "phaseLabel": "Zeref Base",
+        "rarity": "epic",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_zeref.webp",
+        "bonusIdentity": "INT + Dano de Skills (Magia Negra)",
+        "bonuses": {
+          "int": 6,
+          "skillDamagePct": 5
+        }
+      },
+      {
+        "id": "ft_gildarts",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Gildarts Clive",
+        "phaseLabel": "Gildarts Base",
+        "rarity": "epic",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_gildarts.webp",
+        "bonusIdentity": "STR + Dano em Boss (Crash)",
+        "bonuses": {
+          "str": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "ft_laxus",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Laxus Dreyar",
+        "phaseLabel": "Laxus Base",
+        "rarity": "epic",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_laxus.webp",
+        "bonusIdentity": "INT + Crítico (Dragon Slayer do Trovão)",
+        "bonuses": {
+          "int": 6,
+          "critChancePct": 5
+        }
+      },
+      {
+        "id": "ft_gray",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Gray Fullbuster",
+        "phaseLabel": "Gray Base",
+        "rarity": "rare",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_gray.webp",
+        "bonusIdentity": "INT + Dano de Skills (Devil Slayer do Gelo)",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "ft_lucy",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Lucy Heartfilia",
+        "phaseLabel": "Lucy Base",
+        "rarity": "rare",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_lucy.webp",
+        "bonusIdentity": "PER + Assistência (Espíritos Celestiais)",
+        "bonuses": {
+          "per": 4,
+          "assistPct": 4
+        }
+      },
+      {
+        "id": "ft_jellal",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Jellal Fernandes",
+        "phaseLabel": "Jellal Base",
+        "rarity": "rare",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_jellal.webp",
+        "bonusIdentity": "INT + Dano em Boss (Magia Celestial)",
+        "bonuses": {
+          "int": 4,
+          "bossDamagePct": 4
+        }
+      },
+      {
+        "id": "ft_mavis",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Mavis Vermillion",
+        "phaseLabel": "Mavis Base",
+        "rarity": "rare",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_mavis.webp",
+        "bonusIdentity": "INT + Assistência (Fairy Glitter)",
+        "bonuses": {
+          "int": 4,
+          "assistPct": 4
+        }
+      },
+      {
+        "id": "ft_gajeel",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Gajeel Redfox",
+        "phaseLabel": "Gajeel Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_gajeel.webp",
+        "bonusIdentity": "CON + Redução Dano STA (Ferro)",
+        "bonuses": {
+          "con": 3,
+          "staminaMitigationPct": 3
+        }
+      },
+      {
+        "id": "ft_mirajane",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Mirajane Strauss",
+        "phaseLabel": "Mirajane Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_mirajane.webp",
+        "bonusIdentity": "STR + Dano de Skills (Satan Soul)",
+        "bonuses": {
+          "str": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "ft_wendy",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Wendy Marvell",
+        "phaseLabel": "Wendy Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_wendy.webp",
+        "bonusIdentity": "CON + Assistência (Dragon Force)",
+        "bonuses": {
+          "con": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "ft_makarov",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Makarov Dreyar",
+        "phaseLabel": "Makarov Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_makarov.webp",
+        "bonusIdentity": "CON + Redução Dano STA (Fairy Law)",
+        "bonuses": {
+          "con": 3,
+          "staminaMitigationPct": 3
+        }
+      },
+      {
+        "id": "ft_ultear",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Ultear Milkovich",
+        "phaseLabel": "Ultear Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_ultear.webp",
+        "bonusIdentity": "INT + Fragmentos (Arco do Tempo)",
+        "bonuses": {
+          "int": 3,
+          "fragmentsPct": 3
+        }
+      },
+      {
+        "id": "ft_juvia",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Juvia Lockser",
+        "phaseLabel": "Juvia Base",
+        "rarity": "common",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_juvia.webp",
+        "bonusIdentity": "INT + Dano de Skills (Água)",
+        "bonuses": {
+          "int": 2,
+          "skillDamagePct": 2
+        }
+      },
+      {
+        "id": "ft_happy",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Happy",
+        "phaseLabel": "Happy Base",
+        "rarity": "common",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_happy.webp",
+        "bonusIdentity": "PER + Sorte em Drops",
+        "bonuses": {
+          "per": 2,
+          "dropChancePct": 2
+        }
+      },
+      {
+        "id": "ft_levy",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Levy McGarden",
+        "phaseLabel": "Levy Base",
+        "rarity": "common",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_levy.webp",
+        "bonusIdentity": "INT + Fragmentos (Solid Script)",
+        "bonuses": {
+          "int": 2,
+          "fragmentsPct": 2
+        }
+      },
+      {
+        "id": "ft_cana",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Cana Alberona",
+        "phaseLabel": "Cana Base",
+        "rarity": "common",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_cana.webp",
+        "bonusIdentity": "PER + Ouro (GP)",
+        "bonuses": {
+          "per": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "ft_sting",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Sting Eucliffe",
+        "phaseLabel": "Sting Base",
+        "rarity": "common",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_sting.webp",
+        "bonusIdentity": "STR + Crítico (Luz)",
+        "bonuses": {
+          "str": 2,
+          "critChancePct": 2
+        }
+      },
+      {
+        "id": "ft_loke",
+        "universeId": "sede_fairy_tail_ft",
+        "name": "Loke",
+        "phaseLabel": "Loke Base",
+        "rarity": "common",
+        "imagePath": "/universes/sede_fairy_tail_ft/ft_loke.webp",
+        "bonusIdentity": "PER + Crítico (Leão)",
+        "bonuses": {
+          "per": 2,
+          "critChancePct": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "doze_casas_cdz",
+    "name": "As 12 Casas do Zodíaco",
+    "fullName": "As 12 Casas do Zodíaco (Cavaleiros do Zodíaco)",
+    "anime": "Cavaleiros do Zodíaco",
+    "bgPath": "/universes/doze_casas_cdz/bg.webp",
+    "comingSoon": false,
+    "cards": [
+      {
+        "id": "cdz_seiya",
+        "universeId": "doze_casas_cdz",
+        "name": "Seiya de Pégaso",
+        "phaseLabel": "Seiya Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/doze_casas_cdz/cdz_seiya.webp",
+        "bonusIdentity": "STR + Dano em Boss (Meteoro de Pégaso)",
+        "bonuses": {
+          "str": 8,
+          "bossDamagePct": 7
+        }
+      },
+      {
+        "id": "cdz_shaka",
+        "universeId": "doze_casas_cdz",
+        "name": "Shaka de Virgem",
+        "phaseLabel": "Shaka Base",
+        "rarity": "legendary",
+        "imagePath": "/universes/doze_casas_cdz/cdz_shaka.webp",
+        "bonusIdentity": "INT + Dano de Skills (Tesouro do Céu)",
+        "bonuses": {
+          "int": 8,
+          "skillDamagePct": 7
+        }
+      },
+      {
+        "id": "cdz_saga",
+        "universeId": "doze_casas_cdz",
+        "name": "Saga de Gêmeos",
+        "phaseLabel": "Saga Base",
+        "rarity": "epic",
+        "imagePath": "/universes/doze_casas_cdz/cdz_saga.webp",
+        "bonusIdentity": "INT + Dano em Boss (Explosão Galáctica)",
+        "bonuses": {
+          "int": 6,
+          "bossDamagePct": 5
+        }
+      },
+      {
+        "id": "cdz_ikki",
+        "universeId": "doze_casas_cdz",
+        "name": "Ikki de Fênix",
+        "phaseLabel": "Ikki Base",
+        "rarity": "epic",
+        "imagePath": "/universes/doze_casas_cdz/cdz_ikki.webp",
+        "bonusIdentity": "STR + Crítico (Ave Fênix)",
+        "bonuses": {
+          "str": 6,
+          "critChancePct": 5
+        }
+      },
+      {
+        "id": "cdz_dohko",
+        "universeId": "doze_casas_cdz",
+        "name": "Dohko de Libra",
+        "phaseLabel": "Dohko Base",
+        "rarity": "epic",
+        "imagePath": "/universes/doze_casas_cdz/cdz_dohko.webp",
+        "bonusIdentity": "CON + Redução Dano STA (Armas de Libra)",
+        "bonuses": {
+          "con": 6,
+          "staminaMitigationPct": 5
+        }
+      },
+      {
+        "id": "cdz_shiryu",
+        "universeId": "doze_casas_cdz",
+        "name": "Shiryu de Dragão",
+        "phaseLabel": "Shiryu Base",
+        "rarity": "rare",
+        "imagePath": "/universes/doze_casas_cdz/cdz_shiryu.webp",
+        "bonusIdentity": "CON + Dano em Boss (Cólera do Dragão)",
+        "bonuses": {
+          "con": 4,
+          "bossDamagePct": 4
+        }
+      },
+      {
+        "id": "cdz_hyoga",
+        "universeId": "doze_casas_cdz",
+        "name": "Hyoga de Cisne",
+        "phaseLabel": "Hyoga Base",
+        "rarity": "rare",
+        "imagePath": "/universes/doze_casas_cdz/cdz_hyoga.webp",
+        "bonusIdentity": "INT + Dano de Skills (Execução Aurora)",
+        "bonuses": {
+          "int": 4,
+          "skillDamagePct": 4
+        }
+      },
+      {
+        "id": "cdz_mu",
+        "universeId": "doze_casas_cdz",
+        "name": "Mu de Áries",
+        "phaseLabel": "Mu Base",
+        "rarity": "rare",
+        "imagePath": "/universes/doze_casas_cdz/cdz_mu.webp",
+        "bonusIdentity": "INT + Fragmentos (Muralha de Cristal)",
+        "bonuses": {
+          "int": 4,
+          "fragmentsPct": 4
+        }
+      },
+      {
+        "id": "cdz_aiolia",
+        "universeId": "doze_casas_cdz",
+        "name": "Aiolia de Leão",
+        "phaseLabel": "Aiolia Base",
+        "rarity": "rare",
+        "imagePath": "/universes/doze_casas_cdz/cdz_aiolia.webp",
+        "bonusIdentity": "STR + Crítico (Cápsula do Poder)",
+        "bonuses": {
+          "str": 4,
+          "critChancePct": 4
+        }
+      },
+      {
+        "id": "cdz_shun",
+        "universeId": "doze_casas_cdz",
+        "name": "Shun de Andrômeda",
+        "phaseLabel": "Shun Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/doze_casas_cdz/cdz_shun.webp",
+        "bonusIdentity": "CON + Assistência (Corrente Nebulosa)",
+        "bonuses": {
+          "con": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "cdz_saori",
+        "universeId": "doze_casas_cdz",
+        "name": "Saori Kido",
+        "phaseLabel": "Saori Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/doze_casas_cdz/cdz_saori.webp",
+        "bonusIdentity": "INT + Assistência (Cosmo de Atena)",
+        "bonuses": {
+          "int": 3,
+          "assistPct": 3
+        }
+      },
+      {
+        "id": "cdz_camus",
+        "universeId": "doze_casas_cdz",
+        "name": "Camus de Aquário",
+        "phaseLabel": "Camus Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/doze_casas_cdz/cdz_camus.webp",
+        "bonusIdentity": "INT + Dano de Skills (Zero Absoluto)",
+        "bonuses": {
+          "int": 3,
+          "skillDamagePct": 3
+        }
+      },
+      {
+        "id": "cdz_milo",
+        "universeId": "doze_casas_cdz",
+        "name": "Milo de Escorpião",
+        "phaseLabel": "Milo Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/doze_casas_cdz/cdz_milo.webp",
+        "bonusIdentity": "PER + Crítico (Agulha Escarlate)",
+        "bonuses": {
+          "per": 3,
+          "critChancePct": 3
+        }
+      },
+      {
+        "id": "cdz_aioros",
+        "universeId": "doze_casas_cdz",
+        "name": "Aioros de Sagitário",
+        "phaseLabel": "Aioros Base",
+        "rarity": "uncommon",
+        "imagePath": "/universes/doze_casas_cdz/cdz_aioros.webp",
+        "bonusIdentity": "PER + Dano em Boss (Flecha Dourada)",
+        "bonuses": {
+          "per": 3,
+          "bossDamagePct": 3
+        }
+      },
+      {
+        "id": "cdz_kanon",
+        "universeId": "doze_casas_cdz",
+        "name": "Kanon",
+        "phaseLabel": "Kanon Base",
+        "rarity": "common",
+        "imagePath": "/universes/doze_casas_cdz/cdz_kanon.webp",
+        "bonusIdentity": "INT + Dano em Boss (Triângulo de Ouro)",
+        "bonuses": {
+          "int": 2,
+          "bossDamagePct": 2
+        }
+      },
+      {
+        "id": "cdz_shura",
+        "universeId": "doze_casas_cdz",
+        "name": "Shura de Capricórnio",
+        "phaseLabel": "Shura Base",
+        "rarity": "common",
+        "imagePath": "/universes/doze_casas_cdz/cdz_shura.webp",
+        "bonusIdentity": "STR + Crítico (Excalibur)",
+        "bonuses": {
+          "str": 2,
+          "critChancePct": 2
+        }
+      },
+      {
+        "id": "cdz_aldebaran",
+        "universeId": "doze_casas_cdz",
+        "name": "Aldebaran de Touro",
+        "phaseLabel": "Aldebaran Base",
+        "rarity": "common",
+        "imagePath": "/universes/doze_casas_cdz/cdz_aldebaran.webp",
+        "bonusIdentity": "CON + Redução Dano STA (Grande Chifre)",
+        "bonuses": {
+          "con": 2,
+          "staminaMitigationPct": 2
+        }
+      },
+      {
+        "id": "cdz_afrodite",
+        "universeId": "doze_casas_cdz",
+        "name": "Afrodite de Peixes",
+        "phaseLabel": "Afrodite Base",
+        "rarity": "common",
+        "imagePath": "/universes/doze_casas_cdz/cdz_afrodite.webp",
+        "bonusIdentity": "PER + Sorte em Drops (Rosas)",
+        "bonuses": {
+          "per": 2,
+          "dropChancePct": 2
+        }
+      },
+      {
+        "id": "cdz_mascara",
+        "universeId": "doze_casas_cdz",
+        "name": "Máscara da Morte",
+        "phaseLabel": "Máscara da Morte Base",
+        "rarity": "common",
+        "imagePath": "/universes/doze_casas_cdz/cdz_mascara.webp",
+        "bonusIdentity": "INT + Ouro (GP)",
+        "bonuses": {
+          "int": 2,
+          "goldPct": 2
+        }
+      },
+      {
+        "id": "cdz_shaina",
+        "universeId": "doze_casas_cdz",
+        "name": "Shaina de Cobra",
+        "phaseLabel": "Shaina Base",
+        "rarity": "common",
+        "imagePath": "/universes/doze_casas_cdz/cdz_shaina.webp",
+        "bonusIdentity": "PER + Assistência (Garras do Trovão)",
+        "bonuses": {
+          "per": 2,
+          "assistPct": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "mystery_universe_soon",
     "name": "Em Breve",
     "fullName": "Novo Universo (Em Breve)",
