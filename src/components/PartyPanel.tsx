@@ -449,14 +449,23 @@ export function PartyPanel({
                         />
                         <div className="flex-1 min-w-0 space-y-1">
                           <div className="flex items-center justify-between gap-1.5">
-                            <span className="text-xs sm:text-sm font-condensed font-bold text-white truncate flex items-center gap-1">
+                            <span className="text-xs sm:text-sm font-condensed font-bold text-white truncate flex items-center gap-1.5 min-w-0">
                               {isMvp && (
                                 <Crown
                                   className="w-3.5 h-3.5 text-[#ffbe5d] shrink-0"
                                   aria-label="MVP da Luta"
                                 />
                               )}
-                              {member.username}
+                              <span className="truncate">{member.username}</span>
+                              {remoteParty?.leader_id === member.id && (
+                                <span
+                                  className="text-[9px] font-condensed font-bold px-1.5 py-0.2 rounded bg-[#ffbe5d]/15 text-[#ffbe5d] border border-[#ffbe5d]/50 inline-flex items-center gap-0.5 shrink-0"
+                                  title="Líder da Guilda KTZ (pode trocar e reiniciar Bosses)"
+                                >
+                                  <Shield className="w-2.5 h-2.5 text-[#ffbe5d]" />
+                                  Líder
+                                </span>
+                              )}
                             </span>
                             <div className="flex items-center gap-1 shrink-0">
                               {isExhausted && (
