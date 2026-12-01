@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Compass, Disc3, Dumbbell, ScrollText, ShoppingBag, Store, Users } from 'lucide-react';
 import { APP_VERSION } from '@/lib/version';
+import { formatShortDateTime } from '@/lib/game/datetime';
 import { REBIRTH_MIN_LEVEL } from '@/lib/game/classes';
 import {
   applyClassSkill,
@@ -516,10 +517,7 @@ export default function HomePage() {
         author: 'Sistema',
         kind: 'system',
         text,
-        time: new Date(getServerNowMs()).toLocaleTimeString('pt-BR', {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
+        time: formatShortDateTime(getServerNowMs()),
       },
       ...prev.slice(0, 99),
     ]);
@@ -923,10 +921,7 @@ export default function HomePage() {
       return;
     }
 
-    const nowLabel = now.toLocaleTimeString('pt-BR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const nowLabel = formatShortDateTime(now);
     const newEntry: StudyEntry = {
       ...entry,
       minutes: mins,
@@ -1086,10 +1081,7 @@ export default function HomePage() {
       return;
     }
 
-    const nowLabel = now.toLocaleTimeString('pt-BR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const nowLabel = formatShortDateTime(now);
 
     const newEntry: WorkoutEntry = {
       ...entry,
@@ -2086,10 +2078,7 @@ export default function HomePage() {
             author: m.username,
             kind: m.kind,
             text: m.content,
-            time: new Date(m.created_at).toLocaleTimeString('pt-BR', {
-              hour: '2-digit',
-              minute: '2-digit',
-            }),
+            time: formatShortDateTime(m.created_at),
           }))
         : [
             {
@@ -2268,10 +2257,7 @@ export default function HomePage() {
                 author: m.username,
                 kind: m.kind,
                 text: m.content,
-                time: new Date(m.created_at).toLocaleTimeString('pt-BR', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                }),
+                time: formatShortDateTime(m.created_at),
               },
               ...prev.slice(0, 99),
             ];
@@ -2307,10 +2293,7 @@ export default function HomePage() {
             author: fm.username,
             kind: fm.kind,
             text: fm.content,
-            time: new Date(fm.created_at).toLocaleTimeString('pt-BR', {
-              hour: '2-digit',
-              minute: '2-digit',
-            }),
+            time: formatShortDateTime(fm.created_at),
           }))
         );
       }
@@ -2591,10 +2574,7 @@ export default function HomePage() {
         author: heroName,
         kind: 'chat',
         text,
-        time: new Date(getServerNowMs()).toLocaleTimeString('pt-BR', {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
+        time: formatShortDateTime(getServerNowMs()),
       },
       ...prev.slice(0, 99),
     ]);

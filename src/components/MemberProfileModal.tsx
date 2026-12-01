@@ -23,6 +23,7 @@ import {
   buildAchievementContext,
   DEFAULT_METRICS,
 } from '@/lib/game/achievements';
+import { formatFullDateTime, formatShortDateTime } from '@/lib/game/datetime';
 import {
   computeDeckBonuses,
   formatCardBonusPills,
@@ -571,8 +572,11 @@ function MemberProfileModalContent({
                             <span className="font-condensed font-bold text-white truncate">
                               {getStudyDisplayTitle(s)}
                             </span>
-                            <span className="text-[10px] text-[#8a8299] shrink-0">
-                              {s.createdAt}
+                            <span
+                              className="text-[10px] text-[#8a8299] shrink-0 whitespace-nowrap tabular-nums"
+                              title={formatFullDateTime(s.loggedAt)}
+                            >
+                              {formatShortDateTime(s.loggedAt, s.createdAt)}
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] font-condensed">
@@ -621,8 +625,11 @@ function MemberProfileModalContent({
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-[#8a8299] shrink-0">
-                              {w.createdAt}
+                            <span
+                              className="text-[10px] text-[#8a8299] shrink-0 whitespace-nowrap tabular-nums"
+                              title={formatFullDateTime(w.loggedAt)}
+                            >
+                              {formatShortDateTime(w.loggedAt, w.createdAt)}
                             </span>
                           </div>
                           {w.notes && (

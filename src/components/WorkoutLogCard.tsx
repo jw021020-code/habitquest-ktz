@@ -8,6 +8,7 @@ import {
   previewWorkoutReward,
 } from '@/lib/game/formulas';
 import { getDayKey } from '@/lib/game/quests';
+import { formatFullDateTime, formatShortDateTime } from '@/lib/game/datetime';
 import type { Attributes } from '@/lib/game/items';
 import type { DeckBonusSummary } from '@/lib/game/universes';
 import {
@@ -527,7 +528,12 @@ export function WorkoutLogCard({
                             Combo do Dia
                           </span>
                         )}
-                        <span className="text-[11px] text-[#8a8299] ml-1">{entry.createdAt}</span>
+                        <span
+                          className="text-[11px] text-[#8a8299] ml-1 whitespace-nowrap tabular-nums"
+                          title={formatFullDateTime(entry.loggedAt)}
+                        >
+                          {formatShortDateTime(entry.loggedAt, entry.createdAt)}
+                        </span>
                       </div>
                       {entry.notes && (
                         <p className="text-xs text-[#cfc8dc] mt-1 truncate">{entry.notes}</p>

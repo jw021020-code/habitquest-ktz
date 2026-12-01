@@ -21,6 +21,7 @@ import {
   previewStudyReward,
 } from '@/lib/game/formulas';
 import { getDayKey } from '@/lib/game/quests';
+import { formatFullDateTime, formatShortDateTime } from '@/lib/game/datetime';
 import type { Attributes } from '@/lib/game/items';
 import type { DeckBonusSummary } from '@/lib/game/universes';
 
@@ -418,7 +419,12 @@ export function StudyLogCard({
                           {entry.questionsDone} questões feitas
                         </span>
                       )}
-                      <span className="text-[#8a8299]">{entry.createdAt}</span>
+                      <span
+                        className="text-[#8a8299] whitespace-nowrap tabular-nums"
+                        title={formatFullDateTime(entry.loggedAt)}
+                      >
+                        {formatShortDateTime(entry.loggedAt, entry.createdAt)}
+                      </span>
                     </div>
                   </div>
 

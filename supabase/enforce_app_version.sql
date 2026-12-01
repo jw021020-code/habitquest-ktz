@@ -23,6 +23,44 @@ create policy "Allow read app_config"
   to authenticated, anon
   using (true);
 
+create or replace function public.internal_parse_app_semver(p_header text)
+returns integer[]
+language plpgsql
+immutable
+as $$
+declare
+  v_tok text;
+  v_ver_str text;
+  v_parts text[];
+begin
+  if coalesce(p_header, '') = '' then
+    return null;
+  end if;
+
+  foreach v_tok in array string_to_array(replace(p_header, ',', ' '), ' ')
+  loop
+    if v_tok like 'habitquest-ktz/%' then
+      v_ver_str := substring(v_tok from length('habitquest-ktz/') + 1);
+      v_ver_str := regexp_replace(v_ver_str, '[^0-9.].*$', '');
+      if v_ver_str = '' then
+        return null;
+      end if;
+      v_parts := string_to_array(v_ver_str, '.');
+      return ARRAY[
+        coalesce(nullif(v_parts[1], '')::integer, 0),
+        coalesce(nullif(v_parts[2], '')::integer, 0),
+        coalesce(nullif(v_parts[3], '')::integer, 0),
+        coalesce(nullif(v_parts[4], '')::integer, 0)
+      ];
+    end if;
+  end loop;
+
+  return null;
+exception when others then
+  return null;
+end;
+$$;
+
 create or replace function public.enforce_min_app_version()
 returns trigger
 language plpgsql
@@ -33,6 +71,8 @@ declare
   req_headers json;
   client_info text;
   expected_info text;
+  v_client_ver integer[];
+  v_expected_ver integer[];
 begin
   -- Só bloqueia requisições vindas de usuários logados via API (auth.role() = 'authenticated');
   -- nunca bloqueia SQL manual no Dashboard do Supabase.
@@ -52,7 +92,14 @@ begin
   req_headers := coalesce(nullif(current_setting('request.headers', true), ''), '{}')::json;
   client_info := coalesce(req_headers->>'x-client-info', '');
 
-  if not (expected_info = any(string_to_array(replace(client_info, ',', ' '), ' '))) then
+  v_expected_ver := public.internal_parse_app_semver(expected_info);
+  v_client_ver := public.internal_parse_app_semver(client_info);
+
+  if v_expected_ver is not null then
+    if v_client_ver is null or v_client_ver < v_expected_ver then
+      raise exception 'APP_OUTDATED: Versão desatualizada (%). Recarregue a página para atualizar para % ou superior.', client_info, expected_info;
+    end if;
+  elsif not (expected_info = any(string_to_array(replace(client_info, ',', ' '), ' '))) then
     raise exception 'APP_OUTDATED: Versão desatualizada (%). Recarregue a página para atualizar para %.', client_info, expected_info;
   end if;
 

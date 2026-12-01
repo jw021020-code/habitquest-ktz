@@ -811,7 +811,7 @@ export function PartyPanel({
                     )}`}
                   >
                     <p className="text-[#f3f1f7] leading-relaxed">{m.text}</p>
-                    <span className="text-[11px] font-condensed text-[#8a8299] shrink-0">
+                    <span className="text-[11px] font-condensed text-[#8a8299] shrink-0 whitespace-nowrap tabular-nums">
                       {m.time}
                     </span>
                   </div>
@@ -853,7 +853,9 @@ export function PartyPanel({
                         <span className="font-condensed font-bold text-[#d6c7ff] text-xs sm:text-sm">
                           {m.author}
                         </span>
-                        <span className="text-[11px] font-condensed text-[#8a8299]">{m.time}</span>
+                        <span className="text-[11px] font-condensed text-[#8a8299] whitespace-nowrap tabular-nums">
+                          {m.time}
+                        </span>
                       </div>
                       <p className="text-[#f3f1f7] leading-relaxed">{m.text}</p>
                     </div>
