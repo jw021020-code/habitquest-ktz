@@ -225,7 +225,6 @@ $$;
 
 revoke all on function public.internal_total_attributes(text, jsonb, jsonb, jsonb, jsonb) from public, anon, authenticated;
 
-create or replace function public.internal_expected_max_mp(p_level integer, p_total_int integer)
 
 create or replace function public.internal_apply_boss_damage(
   p_party_id uuid,
