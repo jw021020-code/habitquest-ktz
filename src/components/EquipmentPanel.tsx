@@ -70,6 +70,7 @@ interface EquipmentPanelProps {
   costume: EquippedGear;
   useCostume: boolean;
   inventory: string[];
+  recentItemIds?: string[];
   purchasedShopIds?: string[];
   stable: StableState;
   totalAttributes: Attributes;
@@ -159,6 +160,7 @@ type ShopSortMode =
   | 'name-asc';
 type InvSortMode =
   | 'equipped-stats'
+  | 'recent'
   | 'stats-desc'
   | 'str-desc'
   | 'int-desc'
@@ -199,6 +201,7 @@ export function EquipmentPanel({
   costume,
   useCostume,
   inventory,
+  recentItemIds = [],
   purchasedShopIds = [],
   stable,
   totalAttributes,
@@ -300,6 +303,11 @@ export function EquipmentPanel({
     if (eq) ownedCountBySlot[eq.slot] += 1;
   }
 
+  const inventoryOrderMap = new Map<string, number>();
+  inventory.forEach((id, idx) => inventoryOrderMap.set(id, idx));
+  const recentOrderMap = new Map<string, number>();
+  recentItemIds.forEach((id, idx) => recentOrderMap.set(id, idx));
+
   const ownedItems = EQUIPMENT_CATALOG.filter((item) => {
     if (!inventory.includes(item.id)) return false;
     if (slotFilter !== 'all' && item.slot !== slotFilter) return false;
@@ -322,6 +330,17 @@ export function EquipmentPanel({
   }).sort((a, b) => {
     const aEff = getItemEffectiveStats(a, heroClass, enhancements[a.id] ?? 0);
     const bEff = getItemEffectiveStats(b, heroClass, enhancements[b.id] ?? 0);
+    if (invSortMode === 'recent') {
+      const aRec = recentOrderMap.get(a.id);
+      const bRec = recentOrderMap.get(b.id);
+      if (aRec !== undefined && bRec !== undefined) return aRec - bRec;
+      if (aRec !== undefined) return -1;
+      if (bRec !== undefined) return 1;
+      const aIdx = inventoryOrderMap.get(a.id) ?? -1;
+      const bIdx = inventoryOrderMap.get(b.id) ?? -1;
+      if (aIdx !== bIdx) return bIdx - aIdx;
+      return getStatSum(bEff) - getStatSum(aEff) || a.name.localeCompare(b.name);
+    }
     if (invSortMode === 'equipped-stats') {
       const aActive = equipped[a.slot] === a.id || costume[a.slot] === a.id ? 1 : 0;
       const bActive = equipped[b.slot] === b.id || costume[b.slot] === b.id ? 1 : 0;
@@ -842,6 +861,7 @@ export function EquipmentPanel({
                       className="flex-1 bg-[#1a181d] border border-[#3a3447] rounded px-2 py-1.5 text-xs text-white focus:outline-none focus:border-[#925cf3]"
                     >
                       <option value="equipped-stats">Equipados + Mais Fortes</option>
+                      <option value="recent">✨ Mais recentes</option>
                       <option value="stats-desc">Maior Bônus Total</option>
                       <option value="str-desc">Maior STR</option>
                       <option value="int-desc">Maior INT</option>
@@ -890,6 +910,7 @@ export function EquipmentPanel({
                       const hasAffinity = hasClassAffinity(item, heroClass);
                       const enhLv = enhancements[item.id] ?? 0;
                       const effStats = getItemEffectiveStats(item, heroClass, enhLv);
+                      const isRecent = recentOrderMap.has(item.id);
                       return (
                         <div
                           key={item.id}
@@ -915,6 +936,11 @@ export function EquipmentPanel({
                                 {SLOT_LABEL[item.slot]}
                               </span>
                               <div className="flex items-center gap-1 shrink-0">
+                                {isRecent && (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#ffbe5d]/20 text-[#ffbe5d] border border-[#ffbe5d]/50">
+                                    ✨ Novo
+                                  </span>
+                                )}
                                 {enhLv > 0 && (
                                   <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/50">
                                     +{enhLv}

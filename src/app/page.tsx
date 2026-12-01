@@ -127,6 +127,7 @@ import {
   spinRoulette,
 } from '@/lib/game/roulette';
 import { RoulettePanel } from '@/components/RoulettePanel';
+import { ArmoireRewardsModal, ArmoireRewardsResult } from '@/components/ArmoireRewardsModal';
 import {
   accelerateUniverseProgress,
   CARD_CYCLE_MS,
@@ -291,6 +292,8 @@ export default function HomePage() {
   const [costume, setCostume] = useState<EquippedGear>(DEFAULT_EQUIPPED);
   const [useCostume, setUseCostume] = useState<boolean>(false);
   const [inventory, setInventory] = useState<string[]>(DEFAULT_INVENTORY);
+  const [sessionRecentItemIds, setSessionRecentItemIds] = useState<string[]>([]);
+  const [armoireModalData, setArmoireModalData] = useState<ArmoireRewardsResult | null>(null);
   const [stable, setStable] = useState<StableState>(DEFAULT_STABLE);
   const [metrics, setMetrics] = useState<HeroMetrics>(DEFAULT_METRICS);
 
@@ -1426,6 +1429,7 @@ export default function HomePage() {
           return;
         }
         applyServerProfile(res.profile);
+        setSessionRecentItemIds((prev) => [item.id, ...prev.filter((id) => id !== item.id)]);
         const r = res.result;
         if (afterBuy === 'equip') {
           showToast(
@@ -1444,6 +1448,7 @@ export default function HomePage() {
 
     setStats((s) => ({ ...s, gold: s.gold - item.price }));
     setInventory((prev) => [...prev, item.id]);
+    setSessionRecentItemIds((prev) => [item.id, ...prev.filter((id) => id !== item.id)]);
     setMetrics((m) => ({
       ...m,
       purchasedShopIds: Array.from(new Set([...(m.purchasedShopIds ?? []), item.id])),
@@ -1496,7 +1501,18 @@ export default function HomePage() {
           showToast(formatRpcErrorMessage(res.error));
           return;
         }
+        const prevInvSet = new Set(inventory);
         applyServerProfile(res.profile);
+        const nextInv = Array.isArray(res.profile.inventory)
+          ? res.profile.inventory.map(String)
+          : [];
+        const addedIds = nextInv.filter((id) => !prevInvSet.has(id));
+        if (addedIds.length > 0) {
+          setSessionRecentItemIds((prev) => [
+            ...addedIds.slice().reverse(),
+            ...prev.filter((id) => !addedIds.includes(id)),
+          ]);
+        }
         const r = res.result;
         if (r) {
           showToast(`🛍️ ${r.count} itens comprados (-${r.totalCost} GP)!`);
@@ -1522,6 +1538,10 @@ export default function HomePage() {
     const boughtIds = bought.map((it) => it.id);
     setStats((s) => ({ ...s, gold: remainingGold }));
     setInventory((prev) => [...prev, ...boughtIds.filter((id) => !prev.includes(id))]);
+    setSessionRecentItemIds((prev) => [
+      ...boughtIds.slice().reverse(),
+      ...prev.filter((id) => !boughtIds.includes(id)),
+    ]);
     setMetrics((m) => ({
       ...m,
       purchasedShopIds: Array.from(new Set([...(m.purchasedShopIds ?? []), ...boughtIds])),
@@ -2391,6 +2411,9 @@ export default function HomePage() {
 
     if (userId) {
       await withActionLock(async () => {
+        const prevInvSet = new Set(inventory);
+        const prevEggs = stable.eggs;
+        const prevPotions = stable.potions;
         const res = await callGameRpc<{ count: number; summary: string }>('buy_consumable', {
           p_kind: 'armoire',
           p_count: count,
@@ -2400,6 +2423,30 @@ export default function HomePage() {
           return;
         }
         applyServerProfile(res.profile);
+        const nextInv = Array.isArray(res.profile.inventory)
+          ? res.profile.inventory.map(String)
+          : [];
+        const newIds = nextInv.filter((id) => !prevInvSet.has(id));
+        const newItems = newIds
+          .map((id) => getEquipmentById(id))
+          .filter((it): it is EquipmentItem => Boolean(it));
+        const nextStable = normalizeStableState(res.profile.stable);
+        const eggsGained = Math.max(0, nextStable.eggs - prevEggs);
+        const potionsGained = Math.max(0, nextStable.potions - prevPotions);
+
+        if (newIds.length > 0) {
+          setSessionRecentItemIds((prev) => [
+            ...newIds.slice().reverse(),
+            ...prev.filter((id) => !newIds.includes(id)),
+          ]);
+        }
+        setArmoireModalData({
+          count,
+          items: newItems,
+          eggs: eggsGained,
+          potions: potionsGained,
+        });
+
         const r = res.result;
         if (r) {
           showToast(
@@ -2416,6 +2463,7 @@ export default function HomePage() {
     let totalEggs = 0;
     let totalPotions = 0;
     const newEquipNames: string[] = [];
+    const newItems: EquipmentItem[] = [];
     let lastSingleLabel = '';
 
     for (let i = 0; i < count; i++) {
@@ -2424,6 +2472,7 @@ export default function HomePage() {
       if (reward.kind === 'equipment') {
         if (!simInventory.includes(reward.item.id)) {
           simInventory.push(reward.item.id);
+          newItems.push(reward.item);
         }
         newEquipNames.push(reward.item.name);
       } else if (reward.kind === 'stable_pack') {
@@ -2443,6 +2492,13 @@ export default function HomePage() {
     if (simInventory.length > inventory.length) {
       setInventory(simInventory);
     }
+    if (newItems.length > 0) {
+      const newIds = newItems.map((it) => it.id);
+      setSessionRecentItemIds((prev) => [
+        ...newIds.slice().reverse(),
+        ...prev.filter((id) => !newIds.includes(id)),
+      ]);
+    }
     if (totalEggs > 0 || totalPotions > 0) {
       setStable((prev) => ({
         ...prev,
@@ -2450,6 +2506,13 @@ export default function HomePage() {
         potions: prev.potions + totalPotions,
       }));
     }
+
+    setArmoireModalData({
+      count,
+      items: newItems,
+      eggs: totalEggs,
+      potions: totalPotions,
+    });
 
     if (count === 1) {
       pushActionLog(`🎁 ${heroName} abriu o Armoire Encantado e ganhou: ${lastSingleLabel}!`);
@@ -3601,6 +3664,7 @@ export default function HomePage() {
         costume={costume}
         useCostume={useCostume}
         inventory={inventory}
+        recentItemIds={sessionRecentItemIds}
         purchasedShopIds={metrics.purchasedShopIds ?? []}
         stable={stable}
         totalAttributes={totalAttributes}
@@ -3728,6 +3792,19 @@ export default function HomePage() {
         userEmail={userEmail}
         onAuthSuccess={refreshSupabaseSession}
         onAfterLogout={handleLogoutReset}
+      />
+
+      <ArmoireRewardsModal
+        data={armoireModalData}
+        gold={stats.gold}
+        heroClass={stats.heroClass}
+        equipped={equipped}
+        costume={costume}
+        enhancements={metrics.itemEnhancements ?? {}}
+        onToggleEquip={handleToggleEquip}
+        onToggleCostumeEquip={handleToggleCostumeEquip}
+        onBuyMore={handleBuyArmoire}
+        onClose={() => setArmoireModalData(null)}
       />
 
       <footer className="max-w-7xl w-full mx-auto px-4 py-3 text-center text-[11px] font-condensed text-[#7e7791]">

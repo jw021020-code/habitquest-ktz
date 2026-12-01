@@ -1,4 +1,4 @@
-# HabitQuest KTZ — Project Context (`v2.1.0`)
+# HabitQuest KTZ — Project Context (`v2.1.1`)
 
 ## Visão Geral
 Aplicação gamificada de estudos e treinamento físico para a guilda **KTZ - Know The Zero**, inspirada no Habitica e construída com **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS** e **Supabase/Postgres** (auth + Realtime + RPCs `SECURITY DEFINER`).

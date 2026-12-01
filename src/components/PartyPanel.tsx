@@ -4,12 +4,16 @@ import React, { useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Coins,
   Crown,
   Eye,
   Heart,
   History,
   MessageSquare,
+  ScrollText,
   Search,
   Send,
   Shield,
@@ -25,10 +29,13 @@ import { CharacterAppearance, EquippedGear } from '@/lib/game/items';
 import {
   BOSS_CATALOG,
   BossCategory,
+  BossDefinition,
   CLASS_INFO,
   getBossAtIndexAndCycle,
   getBossById,
   getBossContributionReward,
+  getBossContributionTiers,
+  getNextBossContributionTier,
 } from '@/lib/game/skills';
 import { RemoteParty, RemoteProfile } from '@/lib/supabase/data';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -125,6 +132,8 @@ export function PartyPanel({
   const [rightTab, setRightTab] = useState<'history' | 'chat'>('history');
   const [chatInput, setChatInput] = useState('');
   const [catalogOpen, setCatalogOpen] = useState(false);
+  const [loreModalBoss, setLoreModalBoss] = useState<BossDefinition | null>(null);
+  const [tiersExpanded, setTiersExpanded] = useState(false);
   const [bossCatFilter, setBossCatFilter] = useState<'all' | BossCategory | 'potions'>('all');
   const [bossSearch, setBossSearch] = useState('');
   const [selectedCycle, setSelectedCycle] = useState<number>(0);
@@ -154,6 +163,16 @@ export function PartyPanel({
     rewardGold,
     localBossAssist
   );
+  const contributionTiers = getBossContributionTiers(bossMaxHp, rewardXp, rewardGold, bossStage);
+  const nextTierInfo = getNextBossContributionTier(
+    localBossDmg,
+    bossMaxHp,
+    rewardXp,
+    rewardGold,
+    localBossAssist,
+    bossStage
+  );
+  const currentTierIndex = contributionTiers.findIndex((t) => t.tierId === myContribution.tierId);
 
   const getContribTotal = (dmg: number, assist: number) =>
     dmg > 0 ? dmg + Math.min(Math.max(0, assist), Math.round(bossMaxHp * 0.5)) : 0;
@@ -264,9 +283,29 @@ export function PartyPanel({
                   {bossName}
                 </h3>
                 {bossMeta && (
-                  <p className="text-[11px] text-[#a8a1b5] mt-1 line-clamp-2 max-w-sm">
-                    {bossMeta.lore || bossMeta.questTitle}
-                  </p>
+                  <div className="mt-1.5 max-w-sm flex flex-col items-center gap-1.5">
+                    <p className="text-[11px] text-[#a8a1b5] line-clamp-2 leading-relaxed">
+                      {bossMeta.lore || bossMeta.questTitle}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLoreModalBoss({
+                          ...bossMeta,
+                          name: bossName,
+                          sprite: bossSprite,
+                          maxHp: bossMaxHp,
+                          attack: bossAttack,
+                          rewardGold,
+                          rewardXp,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#271b3d] hover:bg-[#36205d] border border-[#6133b4] text-[11px] font-condensed font-bold text-[#d6c7ff] hover:text-white transition cursor-pointer"
+                    >
+                      <ScrollText className="w-3 h-3 text-[#ffbe5d]" />
+                      Ler história completa
+                    </button>
+                  </div>
                 )}
 
                 {/* Barra Grossa de HP do Boss */}
@@ -335,11 +374,11 @@ export function PartyPanel({
                 </div>
               )}
 
-              {/* Detalhes do Contra-ataque e Recompensas Compartilhadas */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              {/* Detalhes do Contra-ataque e Níveis de Contribuição */}
+              <div className="space-y-2.5 text-xs">
                 <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3">
                   <div className="font-condensed font-bold uppercase text-[#ff8b8e] mb-1">
-                    ⚔️ Contra-Ataque
+                    ⚔️ Contra-Ataque do Boss
                   </div>
                   <p className="text-[11px] text-[#cfc8dc]">
                     Causa{' '}
@@ -356,19 +395,140 @@ export function PartyPanel({
                   </p>
                 </div>
 
-                <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3">
-                  <div className="font-condensed font-bold uppercase text-[#ffbe5d] mb-1">
-                    🏆 Recompensa por Contribuição ({myContribution.badge} · {myContribution.damagePct}%)
+                <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-condensed font-bold uppercase text-[#ffbe5d]">
+                        🏆 Contribuição: {myContribution.badge} · {myContribution.damagePct}%
+                      </div>
+                      <p className="text-[10px] text-[#a8a1b5]">
+                        Seus pontos: {localBossDmg} dano
+                        {localBossAssist > 0 ? ` + ${localBossAssist} assist.` : ''} (
+                        {nextTierInfo.totalContribution} / {bossMaxHp})
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setTiersExpanded((v) => !v)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#271b3d] hover:bg-[#36205d] border border-[#6133b4] text-[10px] font-condensed font-bold uppercase tracking-wider text-[#d6c7ff] hover:text-white transition cursor-pointer"
+                    >
+                      {tiersExpanded ? (
+                        <>
+                          Ocultar níveis <ChevronUp className="w-3 h-3" />
+                        </>
+                      ) : (
+                        <>
+                          Ver todos os 5 níveis <ChevronDown className="w-3 h-3" />
+                        </>
+                      )}
+                    </button>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-condensed font-bold">
-                    <span className="flex items-center gap-1 text-[#24cc8f]">
-                      <Sparkles className="w-3 h-3" />+{myContribution.xp} XP
-                    </span>
-                    <span className="flex items-center gap-1 text-[#ffbe5d]">
-                      <Coins className="w-3 h-3" />+{myContribution.gold} GP · +{myContribution.drops} Ovo/Poção
-                    </span>
-                    <span className="text-[#50b5e9]">+25% STA · +15% MP</span>
+
+                  {/* Trilha compacta dos 5 níveis */}
+                  <div className="grid grid-cols-5 gap-1">
+                    {contributionTiers.map((tier, idx) => {
+                      const isCurrent = tier.tierId === myContribution.tierId;
+                      const isReached = currentTierIndex >= 0 && idx < currentTierIndex;
+                      return (
+                        <div
+                          key={tier.tierId}
+                          title={`${tier.badge} (${tier.requirementLabel}): +${tier.xp} XP, +${tier.gold} GP, +${tier.drops} Ovos/Poções`}
+                          className={`rounded px-1.5 py-1.5 text-center border transition ${
+                            isCurrent
+                              ? 'bg-[#36205d] border-[#ffbe5d] text-white shadow-sm'
+                              : isReached
+                                ? 'bg-[#1f2c27] border-[#24cc8f]/40 text-[#24cc8f]'
+                                : 'bg-[#23202a] border-[#342e40] text-[#8a8299]'
+                          }`}
+                        >
+                          <div className="text-[10px] font-condensed font-bold leading-tight truncate">
+                            {isReached && <CheckCircle2 className="w-2.5 h-2.5 inline mr-0.5" />}
+                            {tier.shortLabel}
+                          </div>
+                          <div className="text-[9px] opacity-85 tabular-nums">
+                            {tier.minPct === 0 ? '0%' : `${tier.minPct}%+`}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
+
+                  {/* Recompensas atuais + quanto falta */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#2d2738]">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-condensed font-bold">
+                      <span className="flex items-center gap-1 text-[#24cc8f]">
+                        <Sparkles className="w-3 h-3" />+{myContribution.xp} XP
+                      </span>
+                      <span className="flex items-center gap-1 text-[#ffbe5d]">
+                        <Coins className="w-3 h-3" />+{myContribution.gold} GP · +{myContribution.drops}{' '}
+                        Ovo/Poção
+                      </span>
+                      <span className="text-[#50b5e9]">+25% STA · +15% MP</span>
+                    </div>
+                    <span className="text-[10px] font-condensed text-[#d6c7ff]">
+                      {nextTierInfo.nextTier ? (
+                        <>
+                          Faltam{' '}
+                          <strong className="text-[#ffbe5d]">{nextTierInfo.pointsRemaining}</strong>{' '}
+                          pts para {nextTierInfo.nextTier.badge}
+                        </>
+                      ) : (
+                        <span className="text-[#24cc8f] font-bold">
+                          🎉 Nível máximo alcançado!
+                        </span>
+                      )}
+                    </span>
+                  </div>
+
+                  {/* Tabela completa dos 5 níveis (expansível) */}
+                  {tiersExpanded && (
+                    <div className="pt-2 border-t border-[#342e40] space-y-1.5">
+                      <p className="text-[10px] font-condensed font-bold uppercase tracking-wider text-[#a8a1b5]">
+                        Todas as faixas de recompensa neste Boss
+                      </p>
+                      <div className="space-y-1">
+                        {contributionTiers.map((tier) => {
+                          const isCurrent = tier.tierId === myContribution.tierId;
+                          return (
+                            <div
+                              key={tier.tierId}
+                              className={`rounded px-2.5 py-2 border flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] ${
+                                isCurrent
+                                  ? 'bg-[#36205d]/70 border-[#ffbe5d] text-white'
+                                  : 'bg-[#23202a] border-[#342e40] text-[#cfc8dc]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="font-condensed font-bold">{tier.badge}</span>
+                                <span className="text-[10px] text-[#a8a1b5] tabular-nums">
+                                  ({tier.requirementLabel} ·{' '}
+                                  {tier.minPoints === 0
+                                    ? '0 pts'
+                                    : `mín. ${tier.minPoints} pts`}
+                                  )
+                                </span>
+                                {isCurrent && (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#ffbe5d]/20 text-[#ffbe5d] text-[9px] font-condensed font-bold uppercase">
+                                    Você está aqui
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-condensed font-bold tabular-nums">
+                                <span className="text-[#24cc8f]">+{tier.xp} XP</span>
+                                <span className="text-[#ffbe5d]">+{tier.gold} GP</span>
+                                <span className="text-[#d6c7ff]">+{tier.drops} Ovos/Poções</span>
+                                <span className="text-[#50b5e9]">
+                                  {tier.equipDropChancePct > 0
+                                    ? `Equip: ${tier.equipDropChancePct}% (${tier.equipRaritySummary})`
+                                    : 'Sem equip'}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -822,9 +982,19 @@ export function PartyPanel({
                     </div>
 
                     {b.lore && (
-                      <p className="text-[11px] text-[#a8a1b5] line-clamp-2 leading-snug">
-                        {b.lore}
-                      </p>
+                      <div className="space-y-1.5">
+                        <p className="text-[11px] text-[#a8a1b5] line-clamp-2 leading-snug">
+                          {b.lore}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setLoreModalBoss(scaled)}
+                          className="inline-flex items-center gap-1 text-[10px] font-condensed font-bold text-[#d6c7ff] hover:text-[#ffbe5d] transition cursor-pointer"
+                        >
+                          <ScrollText className="w-3 h-3" />
+                          Ler história completa
+                        </button>
+                      </div>
                     )}
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#3a3447]">
@@ -859,6 +1029,80 @@ export function PartyPanel({
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Pergaminho com História Completa do Boss */}
+      {loreModalBoss && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setLoreModalBoss(null)}
+        >
+          <div
+            className="bg-[#23202a] border border-[#6133b4] rounded-md w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#36205d] px-4 py-3 flex items-center justify-between border-b border-[#4f2a93]">
+              <div className="flex items-center gap-2 min-w-0">
+                <ScrollText className="w-4 h-4 text-[#ffbe5d] shrink-0" />
+                <h2 className="font-condensed font-bold text-base uppercase tracking-wide text-white truncate">
+                  Crônica do Boss
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLoreModalBoss(null)}
+                className="p-1 rounded hover:bg-black/20 text-white/80 hover:text-white cursor-pointer"
+                aria-label="Fechar"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 overflow-y-auto space-y-4">
+              <div className="flex items-center gap-4 bg-[#1a181d] border border-[#3a3447] rounded-md p-3.5">
+                <div className="w-20 h-20 rounded-md bg-[#271b3d] border-2 border-[#6133b4] flex items-center justify-center shrink-0">
+                  <img
+                    src={loreModalBoss.sprite}
+                    alt={loreModalBoss.name}
+                    className="w-16 h-16 object-contain [image-rendering:pixelated]"
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <h3 className="font-condensed font-bold text-lg text-white leading-tight">
+                    {loreModalBoss.name}
+                  </h3>
+                  <p className="text-xs text-[#d6c7ff]">{loreModalBoss.questTitle}</p>
+                  <div className="flex flex-wrap gap-2 pt-0.5 text-[11px] font-condensed font-bold">
+                    <span className="text-[#ff8b8e]">HP {loreModalBoss.maxHp}</span>
+                    <span className="text-[#ffbe5d]">Atq {loreModalBoss.attack}</span>
+                    <span className="text-[#24cc8f]">
+                      +{loreModalBoss.rewardGold} GP · +{loreModalBoss.rewardXp} XP
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-4">
+                <p className="text-[11px] font-condensed font-bold uppercase tracking-wider text-[#ffbe5d] mb-2">
+                  Prólogo da Missão
+                </p>
+                <p className="text-sm text-[#f3f1f7] leading-relaxed whitespace-pre-line">
+                  {loreModalBoss.lore || 'Sem prólogo registrado para este Boss.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-[#2c2836] border-t border-[#3a3447] px-4 py-2.5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setLoreModalBoss(null)}
+                className="px-4 py-1.5 rounded bg-[#6133b4] hover:bg-[#7241cc] text-white text-xs font-condensed font-bold uppercase tracking-wider transition cursor-pointer"
+              >
+                Fechar
+              </button>
             </div>
           </div>
         </div>
