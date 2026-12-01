@@ -3819,9 +3819,9 @@ insert into public.game_skills (id, class_id, name, mp_cost, daily_limit, is_gro
   ('shadow_steps', 'rogue', 'Passos Sombrios', 16, null, false, 'stance'),
   ('mark_prey', 'rogue', 'Marcar Presa', 24, null, true, 'buff'),
   ('arcane_bolt', 'wizard', 'Raio Arcano', 18, null, false, 'damage'),
+  ('arcane_overcharge', 'wizard', 'Sobrecarga Arcana', 20, null, false, 'stance'),
   ('ethereal_wave', 'wizard', 'Onda Etérea', 24, 2, true, 'heal'),
-  ('curse_weakness', 'wizard', 'Maldição da Fraqueza', 20, null, true, 'buff'),
-  ('focused_flame', 'wizard', 'Chama Concentrada', 34, null, false, 'damage')
+  ('curse_weakness', 'wizard', 'Maldição da Fraqueza', 20, null, true, 'buff')
 on conflict (id) do update set
   class_id = excluded.class_id,
   name = excluded.name,
@@ -4242,16 +4242,119 @@ $$;
 
 revoke all on function public.internal_total_attributes(text, jsonb, jsonb, jsonb, jsonb) from public, anon, authenticated;
 
+create or replace function public.internal_expected_max_hp(p_level integer, p_total_con integer)
+returns integer
+language sql
+immutable
+set search_path = public, pg_temp
+as $$
+  select 50 + greatest(0, p_level - 1) * 5 + greatest(0, p_total_con) * 2;
+$$;
+
+revoke all on function public.internal_expected_max_hp(integer, integer) from public, anon, authenticated;
+
 create or replace function public.internal_expected_max_mp(p_level integer, p_total_int integer)
 returns integer
 language sql
 immutable
 set search_path = public, pg_temp
 as $$
-  select 30 + greatest(0, p_total_int) * 2 + greatest(1, p_level) * 2;
+  select 50 + greatest(1, p_level) + floor(greatest(0, p_total_int) * 0.5)::integer;
 $$;
 
 revoke all on function public.internal_expected_max_mp(integer, integer) from public, anon, authenticated;
+
+create or replace function public.internal_skill_level_scale(p_level integer)
+returns numeric
+language sql
+immutable
+set search_path = public, pg_temp
+as $$
+  select 1.0 + (public.internal_level_scale(p_level) - 1.0) * 0.55;
+$$;
+
+revoke all on function public.internal_skill_level_scale(integer) from public, anon, authenticated;
+
+create or replace function public.internal_int_skill_power_mult(p_total_int integer, p_hero_class text)
+returns numeric
+language sql
+immutable
+set search_path = public, pg_temp
+as $$
+  select (1.0 + (greatest(0, p_total_int)::numeric * 0.6) / (greatest(0, p_total_int)::numeric + 100.0))
+       * (case when p_hero_class = 'wizard' then 1.12 else 1.0 end);
+$$;
+
+revoke all on function public.internal_int_skill_power_mult(integer, text) from public, anon, authenticated;
+
+create or replace function public.internal_effective_skill_mp_cost(p_base_cost integer, p_total_int integer)
+returns integer
+language sql
+immutable
+set search_path = public, pg_temp
+as $$
+  select greatest(8, round((p_base_cost * (1.0 - least(0.15::numeric, (greatest(0, p_total_int)::numeric * 0.22) / (greatest(0, p_total_int)::numeric + 100.0))))::numeric)::integer);
+$$;
+
+revoke all on function public.internal_effective_skill_mp_cost(integer, integer) from public, anon, authenticated;
+
+create or replace function public.internal_con_mitigation(p_total_con integer)
+returns numeric
+language sql
+immutable
+set search_path = public, pg_temp
+as $$
+  select greatest(0.25::numeric, 1.0 - (greatest(0, p_total_con)::numeric * 0.75) / (greatest(0, p_total_con)::numeric + 45.0));
+$$;
+
+revoke all on function public.internal_con_mitigation(integer) from public, anon, authenticated;
+
+create or replace function public.internal_drop_chance(p_total_per integer, p_deck_drop_pct numeric)
+returns numeric
+language sql
+immutable
+set search_path = public, pg_temp
+as $$
+  select least(0.5::numeric, 0.14 + (greatest(0, p_total_per)::numeric * 0.36) / (greatest(0, p_total_per)::numeric + 90.0) + greatest(0.0, coalesce(p_deck_drop_pct, 0.0)) / 100.0);
+$$;
+
+revoke all on function public.internal_drop_chance(integer, numeric) from public, anon, authenticated;
+
+create or replace function public.internal_crit_chance(
+  p_hero_class text,
+  p_str integer,
+  p_per integer,
+  p_shadow integer,
+  p_deck_crit_pct numeric
+)
+returns numeric
+language sql
+immutable
+set search_path = public, pg_temp
+as $$
+  select least(
+    0.6::numeric,
+    0.08
+    + greatest(0, p_str)::numeric * 0.0035
+    + greatest(0, p_per)::numeric * 0.004
+    + (case when p_hero_class = 'rogue' then 0.05 else 0.0 end)
+    + (case when coalesce(p_shadow, 0) > 0 then 0.2 else 0.0 end)
+    + (coalesce(p_deck_crit_pct, 0.0) / 100.0)
+  );
+$$;
+
+revoke all on function public.internal_crit_chance(text, integer, integer, integer, numeric) from public, anon, authenticated;
+
+create or replace function public.internal_arcane_overcharge_pct(p_total_int integer)
+returns integer
+language sql
+immutable
+set search_path = public, pg_temp
+as $$
+  select least(50, round((35.0 + (greatest(0, p_total_int)::numeric * 15.0) / (greatest(0, p_total_int)::numeric + 60.0))::numeric)::integer);
+$$;
+
+revoke all on function public.internal_arcane_overcharge_pct(integer) from public, anon, authenticated;
 
 create or replace function public.internal_rarity_label_pt(p_rarity text)
 returns text
@@ -4399,7 +4502,9 @@ create or replace function public.internal_grant_xp_and_resources(
   p_gold_delta integer,
   p_full_restore boolean,
   p_victory_restore boolean,
-  p_reset_buffs boolean
+  p_reset_buffs boolean,
+  p_total_con integer default 0,
+  p_hero_class text default 'apprentice'
 )
 returns jsonb
 language plpgsql
@@ -4410,20 +4515,27 @@ declare
     when p_reset_buffs then greatest(0, p_total_int - coalesce((p_buffs->>'int')::integer, 0))
     else greatest(0, p_total_int)
   end;
+  v_eff_con integer := case
+    when p_reset_buffs then greatest(0, p_total_con - coalesce((p_buffs->>'con')::integer, 0))
+    else greatest(0, p_total_con)
+  end;
+  v_base_max_hp integer := greatest(public.internal_expected_max_hp(p_level, v_eff_con), coalesce(p_max_hp, 50));
   v_base_max_mp integer := public.internal_expected_max_mp(p_level, v_eff_int);
   v_level integer := greatest(1, p_level);
   v_xp integer := greatest(0, p_xp + coalesce(p_xp_gain, 0));
   v_xp_to_next integer := public.internal_xp_to_next(v_level);
-  v_max_hp integer := greatest(1, p_max_hp);
+  v_max_hp integer := v_base_max_hp;
   v_hp integer := case
     when p_full_restore then v_max_hp
-    when p_victory_restore then least(v_max_hp, p_hp + round((v_max_hp * 0.25)::numeric)::integer)
+    when p_victory_restore then least(v_max_hp, least(v_max_hp, p_hp) + round((v_max_hp * 0.25)::numeric)::integer)
     else least(v_max_hp, greatest(0, p_hp))
   end;
   v_max_mp integer := v_base_max_mp;
+  v_boss_mp_restore integer := case when p_hero_class = 'wizard' then 20 else 15 end;
+  v_level_mp_restore integer := case when p_hero_class = 'wizard' then 25 else 20 end;
   v_mp integer := case
     when p_full_restore then v_max_mp
-    when p_victory_restore then least(v_max_mp, least(v_max_mp, p_mp) + round((v_max_mp * 0.15)::numeric)::integer)
+    when p_victory_restore then least(v_max_mp, least(v_max_mp, p_mp) + v_boss_mp_restore)
     else least(v_max_mp, greatest(0, p_mp))
   end;
   v_leveled_up boolean := false;
@@ -4434,10 +4546,10 @@ begin
     v_xp := v_xp - v_xp_to_next;
     v_level := v_level + 1;
     v_xp_to_next := public.internal_xp_to_next(v_level);
-    v_max_hp := v_max_hp + 5;
+    v_max_hp := public.internal_expected_max_hp(v_level, v_eff_con);
     v_hp := least(v_max_hp, v_hp + round((v_max_hp * 0.4)::numeric)::integer);
     v_max_mp := public.internal_expected_max_mp(v_level, v_eff_int);
-    v_mp := least(v_max_mp, v_mp + round((v_max_mp * 0.25)::numeric)::integer);
+    v_mp := least(v_max_mp, v_mp + v_level_mp_restore);
     v_leveled_up := true;
   end loop;
 
@@ -4461,7 +4573,7 @@ begin
 end;
 $$;
 
-revoke all on function public.internal_grant_xp_and_resources(integer, integer, integer, integer, integer, integer, integer, jsonb, integer, integer, integer, boolean, boolean, boolean) from public, anon, authenticated;
+revoke all on function public.internal_grant_xp_and_resources(integer, integer, integer, integer, integer, integer, integer, jsonb, integer, integer, integer, boolean, boolean, boolean, integer, text) from public, anon, authenticated;
 
 create or replace function public.internal_cardio_km_eq(p_entry jsonb)
 returns numeric
@@ -5199,7 +5311,9 @@ begin
       v_cur_level, v_cur_xp, v_cur_hp, v_cur_max_hp, v_cur_mp, v_cur_max_mp, v_cur_gold,
       v_cur_buffs, coalesce((v_attrs->>'int')::integer, 0),
       (v_reward->>'xp')::integer, (v_reward->>'gold')::integer,
-      false, true, true
+      false, true, true,
+      coalesce((v_attrs->>'con')::integer, 0),
+      v_profile.hero_class
     );
 
     v_cur_level := (v_res->>'level')::integer;
@@ -5790,6 +5904,10 @@ declare
   v_prev_inst_id text;
   v_defeated_ids uuid[];
   v_stable jsonb;
+  v_status_effects jsonb := '[]'::jsonb;
+  v_has_overcharge boolean := false;
+  v_overcharge_mult numeric := 1.0;
+  v_guard_assist integer := 0;
 begin
   if v_uid is null then raise exception 'UNAUTHENTICATED'; end if;
   perform set_config('habitquest.trusted_rpc', 'on', true);
@@ -5850,24 +5968,44 @@ begin
   v_total_factor := least(20.0::numeric, (v_mins::numeric / 30.0) + (v_qs::numeric * 0.08));
   v_effort_scale := least(2.0::numeric, greatest(0.15::numeric, v_total_factor / 2.0));
 
-  v_exhaust_mult := case when v_profile.hp <= 0 and not v_crit_guar then 0.7 else 1.0 end;
+  v_status_effects := case when jsonb_typeof(v_metrics->'statusEffects') = 'array' then v_metrics->'statusEffects' else '[]'::jsonb end;
+  select exists (
+    select 1 from jsonb_array_elements(v_status_effects) elem where elem->>'id' = 'arcane_overcharge'
+  ) into v_has_overcharge;
+  v_overcharge_mult := case when v_has_overcharge then 1.0 + (public.internal_arcane_overcharge_pct((v_attrs->>'int')::integer)::numeric / 100.0) else 1.0 end;
+
+  v_exhaust_mult := case when v_profile.hp <= 0 and not v_crit_guar and not v_has_overcharge then 0.7 else 1.0 end;
   v_vuln_mult := case when v_boss_vuln then 1.2 else 1.0 end;
   v_level_scale := public.internal_level_scale(v_profile.level);
-  v_crit_chance := least(0.6::numeric, 0.08 + ((v_attrs->>'str')::numeric + (v_attrs->>'per')::numeric) * 0.004 + (case when v_shadow > 0 then 0.2 else 0.0 end) + ((v_deck->>'critChancePct')::numeric / 100.0));
+  v_crit_chance := public.internal_crit_chance(
+    v_profile.hero_class,
+    (v_attrs->>'str')::integer,
+    (v_attrs->>'per')::integer,
+    v_shadow,
+    (v_deck->>'critChancePct')::numeric
+  );
   v_is_crit := v_crit_guar or (random()::numeric < v_crit_chance);
-  v_crit_mult := case when v_crit_guar then 1.75 when v_is_crit then 1.5 else 1.0 end;
+  v_crit_mult := case
+    when v_crit_guar then (case when v_profile.hero_class = 'warrior' then 1.9 else 1.75 end)
+    when v_is_crit then (case when v_profile.hero_class = 'warrior' then 1.65 else 1.5 end)
+    else 1.0
+  end;
 
   v_xp_gain := greatest(1, round(((26.0 * v_total_factor) * v_level_scale * greatest(1.0, v_catchup))::numeric)::integer);
-  v_gold_gain := greatest(1, round(((6.0 * v_total_factor) * (1.0 + (v_attrs->>'per')::numeric * 0.02) * v_crit_mult * v_exhaust_mult * (1.0 + (v_deck->>'goldPct')::numeric / 100.0))::numeric)::integer);
-  v_boss_dmg := greatest(1, round(((10.0 * v_total_factor) * (1.0 + (v_attrs->>'str')::numeric * 0.02 + (v_attrs->>'int')::numeric * 0.014 + (v_attrs->>'con')::numeric * 0.012 + (v_attrs->>'per')::numeric * 0.01) * v_level_scale * v_crit_mult * v_exhaust_mult * v_vuln_mult * (1.0 + (v_deck->>'bossDamagePct')::numeric / 100.0))::numeric)::integer);
-  v_mp_gain := case when 4.0 * least(3.0::numeric, v_total_factor) > 0 then greatest(1, floor((4.0 * least(3.0::numeric, v_total_factor)) * (1.0 + (v_attrs->>'int')::numeric * 0.025))::integer) else 0 end;
+  v_gold_gain := greatest(1, round(((6.0 * v_total_factor) * (1.0 + (v_attrs->>'per')::numeric * 0.02) * (case when v_profile.hero_class = 'rogue' then 1.1 else 1.0 end) * (case when v_shadow > 0 then 1.15 else 1.0 end) * v_crit_mult * v_exhaust_mult * (1.0 + (v_deck->>'goldPct')::numeric / 100.0))::numeric)::integer);
+  v_boss_dmg := greatest(1, round(((10.0 * v_total_factor) * (1.0 + (v_attrs->>'str')::numeric * 0.02 + (v_attrs->>'int')::numeric * 0.014 + (v_attrs->>'con')::numeric * 0.012 + (v_attrs->>'per')::numeric * 0.01) * (case when v_profile.hero_class = 'warrior' then 1.05 else 1.0 end) * v_overcharge_mult * v_level_scale * v_crit_mult * v_exhaust_mult * v_vuln_mult * (1.0 + (v_deck->>'bossDamagePct')::numeric / 100.0))::numeric)::integer);
+  v_mp_gain := case when v_total_factor > 0 then greatest(1, floor(3.5 * least(4.0::numeric, v_total_factor))::integer) else 0 end;
 
-  v_con_mit := greatest(0.35::numeric, 1.0 - (v_attrs->>'con')::numeric * 0.02);
+  v_con_mit := public.internal_con_mitigation((v_attrs->>'con')::integer);
   v_weak_mult := case when v_boss_weak then 0.75 else 1.0 end;
   v_guard_mult := case when v_guard > 0 then 0.5 else 1.0 end;
   v_shadow_mult := case when v_shadow > 0 then 0.6 else 1.0 end;
   v_deck_mit := greatest(0.7::numeric, 1.0 - (v_deck->>'staminaMitigationPct')::numeric / 100.0);
-  v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * v_weak_mult * v_guard_mult * v_shadow_mult * v_effort_scale * v_deck_mit)::numeric)::integer);
+  v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * (case when v_profile.hero_class = 'healer' then 0.85 else 1.0 end) * v_weak_mult * v_guard_mult * v_shadow_mult * v_effort_scale * v_deck_mit)::numeric)::integer);
+
+  if v_guard > 0 and v_stam_loss > 0 then
+    v_guard_assist := round(((18.0 + (v_attrs->>'con')::numeric * 0.35) * public.internal_skill_level_scale(v_profile.level))::numeric)::integer;
+  end if;
 
   v_old_hp := v_profile.hp;
   v_old_mp := v_profile.mp;
@@ -5875,18 +6013,20 @@ begin
     v_profile.level,
     v_profile.xp,
     greatest(0, v_profile.hp - v_stam_loss),
-    v_profile.max_hp,
+    public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer),
     least(public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer), least(public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer), v_profile.mp) + v_mp_gain),
     public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer),
     v_profile.gold,
     v_profile.buffs,
     (v_attrs->>'int')::integer,
-    v_xp_gain, v_gold_gain, false, false, false
+    v_xp_gain, v_gold_gain, false, false, false,
+    (v_attrs->>'con')::integer,
+    v_profile.hero_class
   );
 
   -- Drop de tarefa
   v_stable := coalesce(v_profile.stable, '{"eggs":0,"potions":0,"pets":{}}'::jsonb);
-  v_drop_roll := least(0.5::numeric, least(0.4::numeric, 0.16 + greatest(0, (v_attrs->>'per')::numeric) * 0.0025) * least(2.5::numeric, greatest(0.05::numeric, v_total_factor / 1.5)) + greatest(0, (v_deck->>'dropChancePct')::numeric) / 100.0);
+  v_drop_roll := least(0.5::numeric, (public.internal_drop_chance((v_attrs->>'per')::integer, 0) * least(2.5::numeric, greatest(0.05::numeric, v_total_factor / 1.5))) + greatest(0, (v_deck->>'dropChancePct')::numeric) / 100.0);
   if random()::numeric <= v_drop_roll then
     if random() < 0.5 then
       v_drop_kind := 'egg'; v_drop_label := 'Ovo';
@@ -5936,6 +6076,12 @@ begin
   v_metrics := jsonb_set(v_metrics, '{roulette}', v_roulette, true);
   v_metrics := jsonb_set(v_metrics, '{universes}', v_uni, true);
   v_metrics := jsonb_set(v_metrics, '{postureState}', jsonb_build_object('guardCharges', greatest(0, v_guard - 1), 'critGuarantee', false, 'shadowCharges', greatest(0, v_shadow - 1)), true);
+  if v_has_overcharge then
+    select coalesce(jsonb_agg(elem), '[]'::jsonb) into v_status_effects
+    from jsonb_array_elements(v_status_effects) elem
+    where elem->>'id' <> 'arcane_overcharge';
+    v_metrics := jsonb_set(v_metrics, '{statusEffects}', v_status_effects, true);
+  end if;
   if v_party.id is not null then
     v_prev_inst_id := coalesce(v_metrics->>'currentBossInstanceId', '');
     v_metrics := jsonb_set(v_metrics, '{currentBossStage}', to_jsonb(v_party.boss_stage), true);
@@ -5943,9 +6089,9 @@ begin
     v_metrics := jsonb_set(v_metrics, '{currentBossDamage}', to_jsonb(
       (case when v_prev_inst_id = v_party.boss_instance_id::text then coalesce((v_metrics->>'currentBossDamage')::integer, 0) else 0 end) + v_boss_dmg
     ), true);
-    if v_prev_inst_id <> v_party.boss_instance_id::text then
-      v_metrics := jsonb_set(v_metrics, '{currentBossAssist}', '0'::jsonb, true);
-    end if;
+    v_metrics := jsonb_set(v_metrics, '{currentBossAssist}', to_jsonb(
+      (case when v_prev_inst_id = v_party.boss_instance_id::text then coalesce((v_metrics->>'currentBossAssist')::integer, 0) else 0 end) + v_guard_assist
+    ), true);
   end if;
 
   update public.profiles
@@ -5978,7 +6124,7 @@ begin
     insert into public.party_messages (party_id, user_id, username, kind, content)
     values (v_party.id, v_uid, 'Sistema', 'system', v_profile.username || ' registrou ' || v_label || ' (' || array_to_string(v_parts, ', ') || ').');
 
-    v_boss_res := public.internal_apply_boss_damage(v_party.id, v_uid, v_profile.username, v_boss_dmg, 0, v_label);
+    v_boss_res := public.internal_apply_boss_damage(v_party.id, v_uid, v_profile.username, v_boss_dmg, v_guard_assist, v_label);
     if v_drop_label is not null then
       insert into public.party_messages (party_id, user_id, username, kind, content)
       values (v_party.id, v_uid, 'Sistema', 'system', '🎁 ' || v_profile.username || ' encontrou: ' || v_drop_label || '!');
@@ -6115,6 +6261,8 @@ declare
   v_claim_res jsonb;
   v_prev_inst_id text;
   v_defeated_ids uuid[];
+  v_guard_assist integer := 0;
+  v_workout_fury_mult numeric := 1.0;
 begin
   if v_uid is null then raise exception 'UNAUTHENTICATED'; end if;
   perform set_config('habitquest.trusted_rpc', 'on', true);
@@ -6220,40 +6368,57 @@ begin
   v_base_xp := (case when v_musc then 68 else 0 end) + (case when v_cardio then 32.0 * v_km_eq else 0 end);
   v_base_gold := (case when v_musc then 10 else 0 end) + (case when v_cardio then 5.0 * v_km_eq else 0 end);
   v_base_dmg := (case when v_musc then 17 else 0 end) + (case when v_cardio then 9.0 * v_km_eq else 0 end);
-  v_base_mp := (case when v_musc then 5 else 0 end) + (case when v_cardio then least(10.0::numeric, greatest(2.0::numeric, v_km_eq * 1.5)) else 0 end);
+  v_base_mp := (case when v_musc then 5 else 0 end) + (case when v_cardio then least(9.0::numeric, greatest(2.0::numeric, v_km_eq * 1.4)) else 0 end);
   v_effort_scale := least(2.0::numeric, greatest(0.2::numeric, (case when v_musc then 1.0 else 0 end) + v_km_eq / 3.0));
   v_effort_factor := least(2.5::numeric, greatest(0.3::numeric, (case when v_musc then 1.5 else 0 end) + v_km_eq * 0.25));
 
   v_exhaust_mult := case when v_profile.hp <= 0 and not v_crit_guar then 0.7 else 1.0 end;
   v_vuln_mult := case when v_boss_vuln then 1.2 else 1.0 end;
   v_level_scale := public.internal_level_scale(v_profile.level);
-  v_crit_chance := least(0.6::numeric, 0.08 + ((v_attrs->>'str')::numeric + (v_attrs->>'per')::numeric) * 0.004 + (case when v_shadow > 0 then 0.2 else 0.0 end) + ((v_deck->>'critChancePct')::numeric / 100.0));
+  v_crit_chance := public.internal_crit_chance(
+    v_profile.hero_class,
+    (v_attrs->>'str')::integer,
+    (v_attrs->>'per')::integer,
+    v_shadow,
+    (v_deck->>'critChancePct')::numeric
+  );
   v_is_crit := v_crit_guar or (random()::numeric < v_crit_chance);
-  v_crit_mult := case when v_crit_guar then 1.75 when v_is_crit then 1.5 else 1.0 end;
+  v_crit_mult := case
+    when v_crit_guar then (case when v_profile.hero_class = 'warrior' then 1.9 else 1.75 end)
+    when v_is_crit then (case when v_profile.hero_class = 'warrior' then 1.65 else 1.5 end)
+    else 1.0
+  end;
+  v_workout_fury_mult := case when v_crit_guar and v_profile.hero_class = 'warrior' then 1.25 else 1.0 end;
 
   v_xp_gain := greatest(1, round((v_base_xp * v_level_scale * greatest(1.0, v_catchup))::numeric)::integer);
-  v_gold_gain := greatest(1, round((v_base_gold * (1.0 + (v_attrs->>'per')::numeric * 0.02) * v_crit_mult * v_exhaust_mult * (1.0 + (v_deck->>'goldPct')::numeric / 100.0))::numeric)::integer);
-  v_boss_dmg := greatest(1, round((v_base_dmg * (1.0 + (v_attrs->>'str')::numeric * 0.02 + (v_attrs->>'int')::numeric * 0.014 + (v_attrs->>'con')::numeric * 0.012 + (v_attrs->>'per')::numeric * 0.01) * v_level_scale * v_crit_mult * v_exhaust_mult * v_vuln_mult * (1.0 + (v_deck->>'bossDamagePct')::numeric / 100.0))::numeric)::integer);
-  v_mp_gain := case when v_base_mp > 0 then greatest(1, floor(v_base_mp * (1.0 + (v_attrs->>'int')::numeric * 0.025))::integer) else 0 end;
+  v_gold_gain := greatest(1, round((v_base_gold * (1.0 + (v_attrs->>'per')::numeric * 0.02) * (case when v_profile.hero_class = 'rogue' then 1.1 else 1.0 end) * (case when v_shadow > 0 then 1.15 else 1.0 end) * v_crit_mult * v_exhaust_mult * (1.0 + (v_deck->>'goldPct')::numeric / 100.0))::numeric)::integer);
+  v_boss_dmg := greatest(1, round((v_base_dmg * (1.0 + (v_attrs->>'str')::numeric * 0.02 + (v_attrs->>'int')::numeric * 0.014 + (v_attrs->>'con')::numeric * 0.012 + (v_attrs->>'per')::numeric * 0.01) * (case when v_profile.hero_class = 'warrior' then 1.05 else 1.0 end) * v_workout_fury_mult * v_level_scale * v_crit_mult * v_exhaust_mult * v_vuln_mult * (1.0 + (v_deck->>'bossDamagePct')::numeric / 100.0))::numeric)::integer);
+  v_mp_gain := case when v_base_mp > 0 then greatest(1, floor(v_base_mp)::integer) else 0 end;
 
-  v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * greatest(0.35::numeric, 1.0 - (v_attrs->>'con')::numeric * 0.02) * (case when v_boss_weak then 0.75 else 1.0 end) * (case when v_guard > 0 then 0.5 else 1.0 end) * (case when v_shadow > 0 then 0.6 else 1.0 end) * v_effort_scale * greatest(0.7::numeric, 1.0 - (v_deck->>'staminaMitigationPct')::numeric / 100.0))::numeric)::integer);
+  v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * public.internal_con_mitigation((v_attrs->>'con')::integer) * (case when v_profile.hero_class = 'healer' then 0.85 else 1.0 end) * (case when v_boss_weak then 0.75 else 1.0 end) * (case when v_guard > 0 then 0.5 else 1.0 end) * (case when v_shadow > 0 then 0.6 else 1.0 end) * v_effort_scale * greatest(0.7::numeric, 1.0 - (v_deck->>'staminaMitigationPct')::numeric / 100.0))::numeric)::integer);
+
+  if v_guard > 0 and v_stam_loss > 0 then
+    v_guard_assist := round(((18.0 + (v_attrs->>'con')::numeric * 0.35) * public.internal_skill_level_scale(v_profile.level))::numeric)::integer;
+  end if;
 
   v_old_hp := v_profile.hp;
   v_prog := public.internal_grant_xp_and_resources(
     v_profile.level,
     v_profile.xp,
     greatest(0, v_profile.hp - v_stam_loss),
-    v_profile.max_hp,
+    public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer),
     least(public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer), least(public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer), v_profile.mp) + v_mp_gain),
     public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer),
     v_profile.gold,
     v_profile.buffs,
     (v_attrs->>'int')::integer,
-    v_xp_gain, v_gold_gain, false, false, false
+    v_xp_gain, v_gold_gain, false, false, false,
+    (v_attrs->>'con')::integer,
+    v_profile.hero_class
   );
 
   v_stable := coalesce(v_profile.stable, '{"eggs":0,"potions":0,"pets":{}}'::jsonb);
-  v_drop_roll := least(0.5::numeric, least(0.4::numeric, 0.16 + greatest(0, (v_attrs->>'per')::numeric) * 0.0025) * least(2.5::numeric, greatest(0.05::numeric, v_effort_factor / 1.5)) + greatest(0, (v_deck->>'dropChancePct')::numeric) / 100.0);
+  v_drop_roll := least(0.5::numeric, (public.internal_drop_chance((v_attrs->>'per')::integer, 0) * least(2.5::numeric, greatest(0.05::numeric, v_effort_factor / 1.5))) + greatest(0, (v_deck->>'dropChancePct')::numeric) / 100.0);
   if random()::numeric <= v_drop_roll then
     if random() < 0.5 then
       v_drop_label := 'Ovo';
@@ -6297,9 +6462,9 @@ begin
     v_metrics := jsonb_set(v_metrics, '{currentBossDamage}', to_jsonb(
       (case when v_prev_inst_id = v_party.boss_instance_id::text then coalesce((v_metrics->>'currentBossDamage')::integer, 0) else 0 end) + v_boss_dmg
     ), true);
-    if v_prev_inst_id <> v_party.boss_instance_id::text then
-      v_metrics := jsonb_set(v_metrics, '{currentBossAssist}', '0'::jsonb, true);
-    end if;
+    v_metrics := jsonb_set(v_metrics, '{currentBossAssist}', to_jsonb(
+      (case when v_prev_inst_id = v_party.boss_instance_id::text then coalesce((v_metrics->>'currentBossAssist')::integer, 0) else 0 end) + v_guard_assist
+    ), true);
   end if;
 
   update public.profiles
@@ -6327,7 +6492,7 @@ begin
     insert into public.party_messages (party_id, user_id, username, kind, content)
     values (v_party.id, v_uid, 'Sistema', 'system', '💪 ' || v_profile.username || ' registrou Treino: ' || v_label || '.');
 
-    v_boss_res := public.internal_apply_boss_damage(v_party.id, v_uid, v_profile.username, v_boss_dmg, 0, 'Treino: ' || v_label);
+    v_boss_res := public.internal_apply_boss_damage(v_party.id, v_uid, v_profile.username, v_boss_dmg, v_guard_assist, 'Treino: ' || v_label);
     if v_drop_label is not null then
       insert into public.party_messages (party_id, user_id, username, kind, content)
       values (v_party.id, v_uid, 'Sistema', 'system', '🎁 ' || v_profile.username || ' encontrou: ' || v_drop_label || '!');
@@ -6413,10 +6578,17 @@ declare
   v_crit_guar boolean;
   v_shadow integer;
   v_level_scale numeric;
+  v_skill_level_scale numeric;
+  v_skill_power_mult numeric;
+  v_healer_heal_mult numeric;
   v_exhaust_mult numeric;
   v_vuln_mult numeric;
   v_shadow_crit boolean;
+  v_crit_chance numeric;
   v_crit_mult numeric;
+  v_status_effects jsonb := '[]'::jsonb;
+  v_has_overcharge boolean := false;
+  v_loot_lv_mult numeric;
   v_boss_dmg integer := 0;
   v_assist integer := 0;
   v_healed_hp integer := 0;
@@ -6479,15 +6651,22 @@ begin
     raise exception 'SKILL_WRONG_CLASS';
   end if;
   v_skill_name := v_skill.name;
-  v_mp_cost := v_skill.mp_cost;
   v_daily_limit := v_skill.daily_limit;
   v_is_group := v_skill.is_group;
 
+  v_metrics := coalesce(v_profile.metrics, '{}'::jsonb);
+  v_attrs := public.internal_total_attributes(v_profile.hero_class, v_profile.equipped, v_profile.allocated_stats, v_profile.buffs, v_metrics);
+  v_deck := v_attrs->'deck';
+  v_str := (v_attrs->>'str')::integer;
+  v_int := (v_attrs->>'int')::integer;
+  v_con := (v_attrs->>'con')::integer;
+  v_per := (v_attrs->>'per')::integer;
+
+  v_mp_cost := public.internal_effective_skill_mp_cost(v_skill.mp_cost, v_int);
   if v_profile.mp < v_mp_cost then
     raise exception 'NO_MP: Mana insuficiente!';
   end if;
 
-  v_metrics := coalesce(v_profile.metrics, '{}'::jsonb);
   v_daily_casts := coalesce(v_metrics->'dailySkillCasts', '{}'::jsonb);
   if coalesce(v_daily_casts->>'dayKey', '') = v_today_key then
     v_counts := coalesce(v_daily_casts->'counts', '{}'::jsonb);
@@ -6529,31 +6708,39 @@ begin
     raise exception 'BOSS_ALREADY_WEAKENED: O Boss já está Enfraquecido!';
   end if;
 
-  v_attrs := public.internal_total_attributes(v_profile.hero_class, v_profile.equipped, v_profile.allocated_stats, v_profile.buffs, v_metrics);
-  v_deck := v_attrs->'deck';
-  v_str := (v_attrs->>'str')::integer;
-  v_int := (v_attrs->>'int')::integer;
-  v_con := (v_attrs->>'con')::integer;
-  v_per := (v_attrs->>'per')::integer;
-
   v_buffs := coalesce(v_profile.buffs, '{"str":0,"int":0,"con":0,"per":0}'::jsonb);
   v_posture := coalesce(v_metrics->'postureState', '{"guardCharges":0,"critGuarantee":false,"shadowCharges":0}'::jsonb);
   v_guard := greatest(0, coalesce((v_posture->>'guardCharges')::integer, 0));
   v_crit_guar := coalesce((v_posture->>'critGuarantee')::boolean, false);
   v_shadow := greatest(0, coalesce((v_posture->>'shadowCharges')::integer, 0));
 
+  v_status_effects := case when jsonb_typeof(v_metrics->'statusEffects') = 'array' then v_metrics->'statusEffects' else '[]'::jsonb end;
+  if p_skill_id = 'arcane_bolt' then
+    select exists (
+      select 1 from jsonb_array_elements(v_status_effects) elem where elem->>'id' = 'arcane_overcharge'
+    ) into v_has_overcharge;
+  end if;
+
   v_level_scale := public.internal_level_scale(v_profile.level);
-  v_exhaust_mult := case when v_profile.hp <= 0 and not v_crit_guar then 0.7 else 1.0 end;
+  v_skill_level_scale := public.internal_skill_level_scale(v_profile.level);
+  v_skill_power_mult := public.internal_int_skill_power_mult(v_int, v_profile.hero_class);
+  v_healer_heal_mult := case when v_profile.hero_class = 'healer' then 1.15 else 1.0 end;
+  v_exhaust_mult := case when v_profile.hp <= 0 and not v_crit_guar and not v_has_overcharge then 0.7 else 1.0 end;
   v_vuln_mult := case when v_boss_vuln then 1.2 else 1.0 end;
-  v_shadow_crit := (not v_crit_guar) and v_shadow > 0 and random() < 0.2;
-  v_crit_mult := case when v_crit_guar then 1.75 when v_shadow_crit then 1.5 else 1.0 end;
+  v_crit_chance := public.internal_crit_chance(v_profile.hero_class, v_str, v_per, v_shadow, (v_deck->>'critChancePct')::numeric);
+  v_shadow_crit := (not v_crit_guar) and (random()::numeric < v_crit_chance);
+  v_crit_mult := case
+    when v_crit_guar then (case when v_profile.hero_class = 'warrior' then 1.9 else 1.75 end)
+    when v_shadow_crit then (case when v_profile.hero_class = 'warrior' then 1.65 else 1.5 end)
+    else 1.0
+  end;
 
   v_hp := v_profile.hp;
   v_mp := v_profile.mp - v_mp_cost;
   v_gold := v_profile.gold;
   v_stable := coalesce(v_profile.stable, '{"eggs":0,"potions":0,"pets":{}}'::jsonb);
 
-  v_con_mit := greatest(0.35::numeric, 1.0 - v_con * 0.02);
+  v_con_mit := public.internal_con_mitigation(v_con);
   v_weak_mult := case when v_boss_weak then 0.75 else 1.0 end;
   v_guard_mult := case when v_guard > 0 then 0.5 else 1.0 end;
   v_shadow_mult := case when v_shadow > 0 then 0.6 else 1.0 end;
@@ -6561,24 +6748,24 @@ begin
 
   case p_skill_id
     when 'improvised_strike' then
-      v_boss_dmg := greatest(1, round(((8 + v_str * 0.6 + v_int * 0.3) * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
-      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * v_weak_mult * v_guard_mult * v_shadow_mult * 0.9 * v_deck_mit)::numeric)::integer);
+      v_boss_dmg := greatest(1, round(((8 + v_str * 0.6 + v_int * 0.3) * v_skill_level_scale * v_skill_power_mult * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
+      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * (case when v_profile.hero_class = 'healer' then 0.85 else 1.0 end) * v_weak_mult * v_guard_mult * v_shadow_mult * 0.9 * v_deck_mit)::numeric)::integer);
       v_hp := greatest(0, v_hp - v_stam_loss);
       v_crit_guar := false;
     when 'quick_breath' then
-      v_healed_hp := least(v_profile.max_hp - v_hp, round((8 + v_con * 0.5)::numeric)::integer);
+      v_healed_hp := least(v_profile.max_hp - v_hp, round(((10 + v_con * 0.6) * v_skill_power_mult * v_healer_heal_mult)::numeric)::integer);
       v_hp := v_hp + v_healed_hp;
     when 'shield_bash' then
-      v_boss_dmg := greatest(1, round(((12 + v_con * 1.1 + v_str * 0.5) * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
-      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * v_weak_mult * v_guard_mult * v_shadow_mult * 0.5 * v_deck_mit)::numeric)::integer);
+      v_boss_dmg := greatest(1, round(((12 + v_con * 1.05 + v_str * 0.45) * v_skill_level_scale * v_skill_power_mult * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
+      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * (case when v_profile.hero_class = 'healer' then 0.85 else 1.0 end) * v_weak_mult * v_guard_mult * v_shadow_mult * 0.5 * v_deck_mit)::numeric)::integer);
       v_hp := greatest(0, v_hp - v_stam_loss);
       v_crit_guar := false;
     when 'guild_wall' then
-      v_group_heal := least(150, greatest(1, round((14 + v_con * 0.9)::numeric)::integer));
+      v_group_heal := least(240, greatest(1, round(((16 + v_con * 1.0) * v_healer_heal_mult * v_skill_power_mult)::numeric)::integer));
       v_healed_hp := least(v_profile.max_hp - v_hp, v_group_heal);
       v_hp := v_hp + v_healed_hp;
-      v_assist := round(((55 + v_con * 0.9) * v_level_scale)::numeric)::integer;
-      v_gold_gain := 10; v_gold := v_gold + v_gold_gain;
+      v_assist := round(((45 + v_con * 0.6) * v_skill_level_scale * v_skill_power_mult)::numeric)::integer;
+      v_gold_gain := 12; v_gold := v_gold + v_gold_gain;
     when 'defensive_stance' then
       v_guard := 3;
     when 'guild_bastion' then
@@ -6596,24 +6783,24 @@ begin
       v_buffs := jsonb_set(v_buffs, '{con}', to_jsonb(v_next_buff_val), true);
       v_applied_buff_key := 'con';
       if v_applied_buff_amt <= 0 then v_applied_buff_amt := v_buff_bonus; end if;
-      v_assist := round((65 * v_level_scale)::numeric)::integer;
+      v_assist := round((50 * v_skill_level_scale * v_skill_power_mult)::numeric)::integer;
       v_gold_gain := 12; v_gold := v_gold + v_gold_gain;
     when 'heavy_slash' then
-      v_boss_dmg := greatest(1, round(((16 + v_str * 1.5) * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
-      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * v_weak_mult * v_guard_mult * v_shadow_mult * 1.0 * v_deck_mit)::numeric)::integer);
+      v_boss_dmg := greatest(1, round(((15 + v_str * 1.35 + v_con * 0.25) * v_skill_level_scale * v_skill_power_mult * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
+      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * (case when v_profile.hero_class = 'healer' then 0.85 else 1.0 end) * v_weak_mult * v_guard_mult * v_shadow_mult * 1.0 * v_deck_mit)::numeric)::integer);
       v_hp := greatest(0, v_hp - v_stam_loss);
       v_crit_guar := false;
     when 'sure_strike' then
       v_crit_guar := true;
     when 'guard_break' then
-      v_boss_dmg := greatest(1, round(((10 + v_str * 0.9) * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
-      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * v_weak_mult * v_guard_mult * v_shadow_mult * 1.0 * v_deck_mit)::numeric)::integer);
+      v_boss_dmg := greatest(1, round(((10 + v_str * 0.85) * v_skill_level_scale * v_skill_power_mult * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
+      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * (case when v_profile.hero_class = 'healer' then 0.85 else 1.0 end) * v_weak_mult * v_guard_mult * v_shadow_mult * 1.0 * v_deck_mit)::numeric)::integer);
       v_hp := greatest(0, v_hp - v_stam_loss);
       v_crit_guar := false;
       v_already_vuln := v_boss_vuln;
       v_applied_vuln := true;
       if not v_already_vuln then
-        v_assist := round((55 * v_level_scale)::numeric)::integer;
+        v_assist := round((45 * v_skill_level_scale * v_skill_power_mult)::numeric)::integer;
         v_gold_gain := 12; v_gold := v_gold + v_gold_gain;
       end if;
     when 'war_cry' then
@@ -6631,20 +6818,22 @@ begin
       v_buffs := jsonb_set(v_buffs, '{str}', to_jsonb(v_next_buff_val), true);
       v_applied_buff_key := 'str';
       if v_applied_buff_amt <= 0 then v_applied_buff_amt := v_buff_bonus; end if;
-      v_assist := round((65 * v_level_scale)::numeric)::integer;
+      v_assist := round((50 * v_skill_level_scale * v_skill_power_mult)::numeric)::integer;
       v_gold_gain := 12; v_gold := v_gold + v_gold_gain;
     when 'agile_dash' then
-      v_boss_dmg := greatest(1, round(((12 + v_per * 1.3) * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
+      v_boss_dmg := greatest(1, round(((12 + v_per * 1.2 + v_str * 0.25) * v_skill_level_scale * v_skill_power_mult * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
       v_dodged := random() < 0.5;
       if not v_dodged then
-        v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * v_weak_mult * v_guard_mult * v_shadow_mult * 1.0 * v_deck_mit)::numeric)::integer);
+        v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * (case when v_profile.hero_class = 'healer' then 0.85 else 1.0 end) * v_weak_mult * v_guard_mult * v_shadow_mult * 1.0 * v_deck_mit)::numeric)::integer);
         v_hp := greatest(0, v_hp - v_stam_loss);
       end if;
       v_crit_guar := false;
     when 'opportunist_loot' then
-      v_gold_gain := least(45, greatest(1, round(((12 + v_per * 0.8) * v_exhaust_mult)::numeric)::integer));
+      v_loot_lv_mult := 1.0 + least(0.6::numeric, greatest(0, v_profile.level - 1)::numeric * 0.015);
+      v_gold_gain := least(80, greatest(1, round(((14 + v_per * 0.75) * v_loot_lv_mult * v_skill_power_mult * v_exhaust_mult)::numeric)::integer));
       v_gold := v_gold + v_gold_gain;
-      v_drop_roll := least(0.5::numeric, least(0.4::numeric, 0.16 + greatest(0, v_per + 25) * 0.0025) + greatest(0, (v_deck->>'dropChancePct')::numeric) / 100.0);
+      v_assist := round((25 * v_skill_level_scale * v_skill_power_mult)::numeric)::integer;
+      v_drop_roll := public.internal_drop_chance(v_per, (v_deck->>'dropChancePct')::numeric);
       if random()::numeric <= v_drop_roll then
         if random() < 0.5 then
           v_drop_label := 'Ovo';
@@ -6671,26 +6860,35 @@ begin
       v_buffs := jsonb_set(v_buffs, '{per}', to_jsonb(v_next_buff_val), true);
       v_applied_buff_key := 'per';
       if v_applied_buff_amt <= 0 then v_applied_buff_amt := v_buff_bonus; end if;
-      v_assist := round((65 * v_level_scale)::numeric)::integer;
+      v_assist := round((50 * v_skill_level_scale * v_skill_power_mult)::numeric)::integer;
       v_gold_gain := 15; v_gold := v_gold + v_gold_gain;
     when 'arcane_bolt' then
-      v_boss_dmg := greatest(1, round(((14 + v_int * 1.4) * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
-      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * v_weak_mult * v_guard_mult * v_shadow_mult * 0.9 * v_deck_mit)::numeric)::integer);
+      v_boss_dmg := greatest(1, round(((14 + v_int * 1.25 + v_per * 0.2) * v_skill_level_scale * v_skill_power_mult * (case when v_has_overcharge then 1.35 else 1.0 end) * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
+      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * (case when v_profile.hero_class = 'healer' then 0.85 else 1.0 end) * v_weak_mult * v_guard_mult * v_shadow_mult * 0.9 * v_deck_mit)::numeric)::integer);
       v_hp := greatest(0, v_hp - v_stam_loss);
       v_crit_guar := false;
+      if v_has_overcharge then
+        select coalesce(jsonb_agg(elem), '[]'::jsonb) into v_status_effects
+        from jsonb_array_elements(v_status_effects) elem
+        where elem->>'id' <> 'arcane_overcharge';
+        v_metrics := jsonb_set(v_metrics, '{statusEffects}', v_status_effects, true);
+      end if;
+    when 'arcane_overcharge' then
+      select coalesce(jsonb_agg(elem), '[]'::jsonb) into v_status_effects
+      from jsonb_array_elements(v_status_effects) elem
+      where elem->>'id' <> 'arcane_overcharge';
+      v_status_effects := v_status_effects || jsonb_build_array(
+        jsonb_build_object('id', 'arcane_overcharge', 'stacks', 1, 'value', public.internal_arcane_overcharge_pct(v_int), 'expiresOn', 'consumed')
+      );
+      v_metrics := jsonb_set(v_metrics, '{statusEffects}', v_status_effects, true);
     when 'ethereal_wave' then
-      v_group_mana := least(24, greatest(1, round((12 + floor(v_int * 0.25))::numeric)::integer));
-      v_assist := round(((65 + v_int * 0.6) * v_level_scale)::numeric)::integer;
+      v_group_mana := least(18, greatest(8, round((10 + v_int * 0.1)::numeric)::integer));
+      v_assist := round(((50 + v_int * 0.4) * v_skill_level_scale * v_skill_power_mult)::numeric)::integer;
       v_gold_gain := 10; v_gold := v_gold + v_gold_gain;
     when 'curse_weakness' then
       v_applied_weak := true;
-      v_assist := round((70 * v_level_scale)::numeric)::integer;
+      v_assist := round((55 * v_skill_level_scale * v_skill_power_mult)::numeric)::integer;
       v_gold_gain := 12; v_gold := v_gold + v_gold_gain;
-    when 'focused_flame' then
-      v_boss_dmg := greatest(1, round(((26 + v_int * 2.0) * v_exhaust_mult * v_vuln_mult * v_crit_mult)::numeric)::integer);
-      v_stam_loss := greatest(1, round((v_boss_attack * 0.85 * v_con_mit * v_weak_mult * v_guard_mult * v_shadow_mult * 1.0 * v_deck_mit)::numeric)::integer);
-      v_hp := greatest(0, v_hp - v_stam_loss);
-      v_crit_guar := false;
   end case;
 
   if v_boss_dmg > 0 then
@@ -6871,7 +7069,7 @@ begin
   v_mult := 1.0 + least(6, v_next_streak - 1) * 0.1;
   v_gold := round(((15 + greatest(1, v_profile.level) * 3) * v_mult)::numeric)::integer;
   v_sta_restore := greatest(6, round((v_profile.max_hp * 0.2)::numeric)::integer);
-  v_mp_restore := greatest(5, round((v_profile.max_mp * 0.2)::numeric)::integer);
+  v_mp_restore := 15;
   v_cycle_day := ((v_next_streak - 1) % 7) + 1;
 
   v_inv := case when jsonb_typeof(v_profile.inventory) = 'array' then v_profile.inventory else '[]'::jsonb end;
@@ -7820,7 +8018,10 @@ begin
   v_max_mp := public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer);
 
   update public.profiles
-  set metrics = v_metrics, max_mp = v_max_mp, mp = least(mp, v_max_mp)
+  set metrics = v_metrics,
+      max_hp = public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer),
+      hp = least(public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer), hp + greatest(0, public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer) - max_hp)),
+      max_mp = v_max_mp, mp = least(mp, v_max_mp)
   where id = v_uid
   returning * into v_profile;
 
@@ -7916,6 +8117,8 @@ begin
     equipped = v_equipped,
     costume = v_costume,
     metrics = v_metrics,
+    max_hp = public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer),
+    hp = least(public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer), hp + greatest(0, public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer) - max_hp)),
     max_mp = v_max_mp,
     mp = least(mp, v_max_mp)
   where id = v_uid
@@ -8051,6 +8254,8 @@ begin
     equipped = v_equipped,
     costume = v_costume,
     metrics = v_metrics,
+    max_hp = public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer),
+    hp = least(public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer), hp + greatest(0, public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer) - max_hp)),
     max_mp = v_max_mp,
     mp = least(mp, v_max_mp)
   where id = v_uid
@@ -8461,7 +8666,10 @@ begin
   v_max_mp := public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer);
 
   update public.profiles
-  set equipped = v_equipped, max_mp = v_max_mp, mp = least(mp, v_max_mp)
+  set equipped = v_equipped,
+      max_hp = public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer),
+      hp = least(public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer), hp + greatest(0, public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer) - max_hp)),
+      max_mp = v_max_mp, mp = least(mp, v_max_mp)
   where id = v_uid
   returning * into v_profile;
 
@@ -8533,7 +8741,10 @@ begin
   v_max_mp := public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer);
 
   update public.profiles
-  set gold = gold - v_cost_gold, metrics = v_metrics, max_mp = v_max_mp, mp = least(mp, v_max_mp)
+  set gold = gold - v_cost_gold, metrics = v_metrics,
+      max_hp = public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer),
+      hp = least(public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer), hp + greatest(0, public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer) - max_hp)),
+      max_mp = v_max_mp, mp = least(mp, v_max_mp)
   where id = v_uid returning * into v_profile;
 
   if v_profile.party_id is not null then
@@ -8677,6 +8888,7 @@ declare
   v_spent integer;
   v_free integer;
   v_attrs jsonb;
+  v_max_hp integer;
   v_max_mp integer;
 begin
   if v_uid is null then raise exception 'UNAUTHENTICATED'; end if;
@@ -8695,10 +8907,15 @@ begin
 
   v_alloc := jsonb_set(v_alloc, ARRAY[p_stat], to_jsonb(coalesce((v_alloc->>p_stat)::integer, 0) + 1), true);
   v_attrs := public.internal_total_attributes(v_profile.hero_class, v_profile.equipped, v_alloc, v_profile.buffs, coalesce(v_profile.metrics, '{}'::jsonb));
+  v_max_hp := public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer);
   v_max_mp := public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer);
 
   update public.profiles
-  set allocated_stats = v_alloc, max_mp = v_max_mp, mp = least(mp, v_max_mp)
+  set allocated_stats = v_alloc,
+      max_hp = v_max_hp,
+      hp = least(v_max_hp, hp + greatest(0, v_max_hp - max_hp)),
+      max_mp = v_max_mp,
+      mp = least(mp, v_max_mp)
   where id = v_uid returning * into v_profile;
 
   return jsonb_build_object('profile', to_jsonb(v_profile));
@@ -8746,7 +8963,11 @@ begin
   v_max_mp := public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer);
 
   update public.profiles
-  set hero_class = p_class, max_mp = v_max_mp, mp = least(mp, v_max_mp)
+  set hero_class = p_class,
+      max_hp = public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer),
+      hp = least(public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer), hp + greatest(0, public.internal_expected_max_hp(v_profile.level, (v_attrs->>'con')::integer) - max_hp)),
+      max_mp = v_max_mp,
+      mp = least(mp, v_max_mp)
   where id = v_uid returning * into v_profile;
 
   v_label := v_class.label;
@@ -8783,7 +9004,7 @@ begin
   select * into v_profile from public.profiles where id = v_uid for update;
   if not found then raise exception 'PROFILE_NOT_FOUND'; end if;
 
-  if v_profile.level < 10 then raise exception 'REBIRTH_REQUIRES_LEVEL_10'; end if;
+  if v_profile.level < 50 then raise exception 'REBIRTH_REQUIRES_LEVEL_50'; end if;
 
   -- +50 GP apenas no 1o Renascimento para fechar loop de farm de GP; peakLevel preserva o maior nivel para Catch-Up!
   v_gold_bonus := case when coalesce(v_profile.rebirths, 0) = 0 then 50 else 0 end;
@@ -8794,13 +9015,17 @@ begin
     v_metrics := jsonb_set(v_metrics, '{totalGoldEarned}', to_jsonb(coalesce((v_metrics->>'totalGoldEarned')::integer, 0) + v_gold_bonus), true);
   end if;
   v_metrics := jsonb_set(v_metrics, '{postureState}', '{"guardCharges":0,"critGuarantee":false,"shadowCharges":0}'::jsonb, true);
+  v_metrics := jsonb_set(v_metrics, '{statusEffects}', '[]'::jsonb, true);
 
   v_attrs := public.internal_total_attributes('apprentice', v_profile.equipped, '{"str":0,"int":0,"con":0,"per":0}'::jsonb, '{"str":0,"int":0,"con":0,"per":0}'::jsonb, v_metrics);
   v_max_mp := public.internal_expected_max_mp(1, (v_attrs->>'int')::integer);
 
   update public.profiles
   set
-    level = 1, hp = 50, max_hp = 50, mp = least(30, v_max_mp), max_mp = v_max_mp,
+    level = 1,
+    hp = least(50, public.internal_expected_max_hp(1, (v_attrs->>'con')::integer)),
+    max_hp = public.internal_expected_max_hp(1, (v_attrs->>'con')::integer),
+    mp = least(30, v_max_mp), max_mp = v_max_mp,
     xp = 0, xp_to_next = 350, gold = gold + v_gold_bonus,
     hero_class = 'apprentice',
     buffs = '{"str":0,"int":0,"con":0,"per":0}'::jsonb,

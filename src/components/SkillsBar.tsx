@@ -13,15 +13,27 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { BossCombatModifiers } from '@/lib/game/formulas';
+import {
+  BossCombatModifiers,
+  hasStatusEffect,
+  PlayerStats,
+  previewClassSkill,
+  ZERO_ATTRS,
+} from '@/lib/game/formulas';
+import { getClassDefinition } from '@/lib/game/classes';
 import { Attributes, CombatHeroClass, PlayableHeroClass } from '@/lib/game/items';
 import { PARTY_BUFF_CAP } from '@/lib/game/party-effects';
 import { CLASS_INFO, CLASS_SKILLS, CLASS_UNLOCK_LEVEL, ClassSkill } from '@/lib/game/skills';
+import { DeckBonusSummary } from '@/lib/game/universes';
 
 interface SkillsBarProps {
   heroClass: PlayableHeroClass;
   level: number;
   mp: number;
+  stats?: PlayerStats;
+  attributes?: Attributes;
+  bossAttack?: number;
+  deckBonuses?: DeckBonusSummary;
   guardCharges?: number;
   critGuarantee?: boolean;
   shadowCharges?: number;
@@ -53,6 +65,10 @@ export function SkillsBar({
   heroClass,
   level,
   mp,
+  stats,
+  attributes = ZERO_ATTRS,
+  bossAttack = 12,
+  deckBonuses,
   guardCharges = 0,
   critGuarantee = false,
   shadowCharges = 0,
@@ -70,6 +86,23 @@ export function SkillsBar({
   const skills = CLASS_SKILLS[heroClass] ?? [];
   const levelsRemaining = Math.max(0, CLASS_UNLOCK_LEVEL - level);
   const currentMeta = CLASS_INFO[heroClass];
+  const currentClassDef = getClassDefinition(heroClass);
+  const previewStats: PlayerStats = stats ?? {
+    level,
+    hp: 50,
+    max_hp: 50,
+    mp,
+    max_mp: 50,
+    xp: 0,
+    xp_to_next: 350,
+    gold: 0,
+    heroClass,
+    buffs: buffs ?? ZERO_ATTRS,
+    guardCharges,
+    critGuarantee,
+    shadowCharges,
+  };
+  const hasOvercharge = hasStatusEffect(previewStats, 'arcane_overcharge');
 
   return (
     <section className="max-w-7xl w-full mx-auto px-4 pt-3 select-none">
@@ -145,6 +178,11 @@ export function SkillsBar({
             {shadowCharges > 0 && (
               <span className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-500/40">
                 🌑 Passos Sombrios ({shadowCharges}x)
+              </span>
+            )}
+            {hasOvercharge && (
+              <span className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-sky-950/70 text-sky-300 border border-sky-500/40">
+                ⚡ Sobrecarga Arcana
               </span>
             )}
             {(buffs?.con ?? 0) > 0 && (
@@ -294,8 +332,16 @@ export function SkillsBar({
                   (skill.partyEffect === 'boss_weaken' && Boolean(bossMods?.weakened));
                 const isBossDebuffActive = isBossDebuffBlocked;
 
+                const preview = previewClassSkill(
+                  previewStats,
+                  skill,
+                  attributes,
+                  bossAttack,
+                  bossMods,
+                  deckBonuses
+                );
                 const canCast =
-                  mp >= skill.mpCost &&
+                  mp >= preview.mpCost &&
                   !limitReached &&
                   !buffMaxed &&
                   !(skill.id === 'curse_weakness' && isBossDebuffBlocked);
@@ -355,9 +401,21 @@ export function SkillsBar({
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-[#a8a1b5] line-clamp-2">
+                      <div className="text-[11px] text-[#a8a1b5] leading-snug mt-0.5">
                         {skill.description}
                       </div>
+                      {preview.badges.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {preview.badges.map((badge, idx) => (
+                            <span
+                              key={idx}
+                              className="text-[10px] font-condensed font-bold px-1.5 py-0.5 rounded bg-[#23202a] text-[#e5dff2] border border-[#3a3447] tabular-nums"
+                            >
+                              {badge}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <button
@@ -372,7 +430,10 @@ export function SkillsBar({
                     >
                       <div className="flex items-center gap-1 text-xs sm:text-sm">
                         <Zap className="w-3.5 h-3.5 fill-current" />
-                        <span>{skill.mpCost}</span>
+                        <span>{preview.mpCost}</span>
+                        {preview.mpCost < skill.mpCost && (
+                          <span className="text-[10px] line-through opacity-60">{skill.mpCost}</span>
+                        )}
                       </div>
                       <span className="text-[10px] uppercase tracking-wider">
                         {limitReached ? 'Limite' : buffMaxed ? 'Máximo' : 'Usar MP'}
@@ -384,9 +445,15 @@ export function SkillsBar({
             </div>
 
             {isLocked && (
-              <p className="text-[10px] text-[#8a8299]">
-                💡 Itens da sua classe concedem <strong className="text-[#24cc8f]">+50% de atributos</strong>. Habilidades de Grupo beneficiam toda a Guilda KTZ em tempo real!
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#a8a1b5] bg-[#1a181d] border border-[#3a3447] rounded px-3 py-1.5">
+                <span>
+                  ✨ <strong className="text-[#d6c7ff]">Passiva — {currentClassDef.passiveName}:</strong>{' '}
+                  {currentClassDef.passiveDescription}
+                </span>
+                <span className="text-[10px] text-[#24cc8f] font-condensed font-bold">
+                  +50% atributos em itens da classe
+                </span>
+              </div>
             )}
           </div>
         )}

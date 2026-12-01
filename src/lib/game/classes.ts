@@ -23,9 +23,12 @@ export interface ClassDefinition {
   unlockLevel: number;
   isSelectable: boolean;
   badgeClass: string;
+  passiveName: string;
+  passiveDescription: string;
 }
 
 export const CLASS_UNLOCK_LEVEL = 5;
+export const REBIRTH_MIN_LEVEL = 50;
 
 export const CLASS_CATALOG: Record<PlayableHeroClass, ClassDefinition> = {
   apprentice: {
@@ -39,6 +42,8 @@ export const CLASS_CATALOG: Record<PlayableHeroClass, ClassDefinition> = {
     unlockLevel: 1,
     isSelectable: false,
     badgeClass: 'bg-slate-500/20 text-slate-200 border-slate-400/40',
+    passiveName: 'Iniciante Versátil',
+    passiveDescription: 'Alcance o Nível 5 para escolher uma das 4 classes base.',
   },
   healer: {
     id: 'healer',
@@ -51,6 +56,8 @@ export const CLASS_CATALOG: Record<PlayableHeroClass, ClassDefinition> = {
     unlockLevel: CLASS_UNLOCK_LEVEL,
     isSelectable: true,
     badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+    passiveName: 'Vontade Inabalável',
+    passiveDescription: '-15% perda de Estamina em todas as ações e +15% eficácia em curas.',
   },
   warrior: {
     id: 'warrior',
@@ -63,6 +70,8 @@ export const CLASS_CATALOG: Record<PlayableHeroClass, ClassDefinition> = {
     unlockLevel: CLASS_UNLOCK_LEVEL,
     isSelectable: true,
     badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+    passiveName: 'Fúria do Combate',
+    passiveDescription: '+5% dano ao Boss em atividades e +15% dano extra em acertos Críticos.',
   },
   rogue: {
     id: 'rogue',
@@ -75,6 +84,8 @@ export const CLASS_CATALOG: Record<PlayableHeroClass, ClassDefinition> = {
     unlockLevel: CLASS_UNLOCK_LEVEL,
     isSelectable: true,
     badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    passiveName: 'Instinto de Caça',
+    passiveDescription: '+10% Ouro em Estudos/Treinos e +5% chance de Crítico em todas as ações.',
   },
   wizard: {
     id: 'wizard',
@@ -87,6 +98,8 @@ export const CLASS_CATALOG: Record<PlayableHeroClass, ClassDefinition> = {
     unlockLevel: CLASS_UNLOCK_LEVEL,
     isSelectable: true,
     badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+    passiveName: 'Mente Disciplinada',
+    passiveDescription: '+12% Poder em todas as Skills e +5 MP bônus ao subir de nível ou derrotar Boss.',
   },
 };
 

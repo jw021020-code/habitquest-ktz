@@ -10,6 +10,7 @@ import {
   HeroMetrics,
 } from '@/lib/game/achievements';
 import { Attributes } from '@/lib/game/items';
+import { REBIRTH_MIN_LEVEL } from '@/lib/game/classes';
 import { StudyEntry } from './StudyLogCard';
 import { WorkoutEntry } from './WorkoutLogCard';
 
@@ -151,28 +152,28 @@ export function StatsModal({
                       {
                         key: 'str',
                         label: 'Força (STR)',
-                        desc: 'Aumenta o dano causado aos Bosses e chance de crítico.',
+                        desc: '+2.0% dano ao Boss em atividades, +0.35% Crítico/pt e escala golpes físicos.',
                         val: attributes.str,
                         color: 'text-rose-300',
                       },
                       {
                         key: 'int',
                         label: 'Inteligência (INT)',
-                        desc: 'Aumenta a Mana máxima, a regeneração de MP e o dano arcano nos Bosses.',
+                        desc: '+1.4% dano em atividades, Poder de Skills (até +60%), Eficiência Arcana (até -15% custo MP) e +0.5 Max MP/pt.',
                         val: attributes.int,
                         color: 'text-sky-300',
                       },
                       {
                         key: 'con',
                         label: 'Constituição (CON)',
-                        desc: 'Mitiga o dano de Estamina sofrido nos contra-ataques do Boss.',
+                        desc: '+2 Max Estamina/pt, +1.2% dano em atividades e mitigação suave de dano (até -75%).',
                         val: attributes.con,
                         color: 'text-emerald-300',
                       },
                       {
                         key: 'per',
                         label: 'Percepção (PER)',
-                        desc: 'Aumenta o Ouro ganho e a chance de drops.',
+                        desc: '+2.0% Ouro/pt, +0.40% Crítico/pt, +1.0% dano e chance suave de Drops (até 50%).',
                         val: attributes.per,
                         color: 'text-amber-300',
                       },
@@ -333,15 +334,15 @@ export function StatsModal({
                     Orbe do Renascimento
                   </p>
                   <p className="text-xs text-[#a8a1b5]">
-                    Reinicia para o Nível 1 (exige Nível 10+) mantendo equipamentos, cartas e mascotes.
+                    Reinicia para o Nível 1 (exige Nível {REBIRTH_MIN_LEVEL}+) mantendo equipamentos, cartas e mascotes.
                     {rebirths === 0
                       ? ' Concede +50 GP apenas no 1º renascimento (Catch-Up não é reativado).'
                       : ' Você já recebeu o bônus único de +50 GP.'}
                   </p>
                 </div>
-                {level < 10 ? (
+                {level < REBIRTH_MIN_LEVEL ? (
                   <span className="px-3 py-2 rounded bg-[#23202a] border border-[#3a3447] text-[#8a8299] text-xs font-condensed font-bold shrink-0">
-                    Nv. 10+ necessário
+                    Nv. {REBIRTH_MIN_LEVEL}+ necessário
                   </span>
                 ) : confirmRebirth ? (
                   <div className="flex items-center gap-1.5 shrink-0">

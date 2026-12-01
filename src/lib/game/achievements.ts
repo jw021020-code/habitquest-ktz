@@ -6,6 +6,7 @@ import {
   RARITY_META,
 } from './items';
 import { CheckInState } from './checkin';
+import { StatusEffect } from './classes';
 import { getCardioEquivalentKm } from './cardio';
 import { getDayKey, QuestsState } from './quests';
 import { DEFAULT_ROULETTE_STATE, RouletteState } from './roulette';
@@ -46,6 +47,7 @@ export interface HeroMetrics {
     critGuarantee: boolean;
     shadowCharges: number;
   };
+  statusEffects?: StatusEffect[];
 }
 
 export const DEFAULT_METRICS: HeroMetrics = {

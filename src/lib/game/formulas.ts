@@ -50,8 +50,60 @@ export const MAX_STUDY_TOTAL_FACTOR = 20;
 export const MAX_DAILY_STUDY_MINUTES = 960;
 export const MAX_DAILY_QUESTIONS = 600;
 
+export function computeExpectedMaxHp(level: number, totalCon: number): number {
+  return 50 + Math.max(0, level - 1) * 5 + Math.max(0, Math.round(totalCon)) * 2;
+}
+
 export function computeExpectedMaxMp(level: number, totalInt: number): number {
-  return 30 + Math.max(0, Math.round(totalInt)) * 2 + Math.max(1, level) * 2;
+  return 50 + Math.max(1, level) + Math.floor(Math.max(0, Math.round(totalInt)) * 0.5);
+}
+
+export function computeSkillLevelScale(level: number): number {
+  return 1 + (getLevelScale(level) - 1) * 0.55;
+}
+
+export function computeIntSkillPowerMult(
+  totalInt: number,
+  heroClass?: PlayableHeroClass
+): number {
+  const safeInt = Math.max(0, totalInt);
+  const intMult = 1 + (safeInt * 0.6) / (safeInt + 100);
+  const wizardMult = heroClass === 'wizard' ? 1.12 : 1.0;
+  return intMult * wizardMult;
+}
+
+export function computeEffectiveSkillMpCost(baseMpCost: number, totalInt: number): number {
+  const safeInt = Math.max(0, totalInt);
+  const discount = Math.min(0.15, (safeInt * 0.22) / (safeInt + 100));
+  return Math.max(8, Math.round(baseMpCost * (1 - discount)));
+}
+
+export function computeConMitigation(totalCon: number): number {
+  const safeCon = Math.max(0, totalCon);
+  return Math.max(0.25, 1 - (safeCon * 0.75) / (safeCon + 45));
+}
+
+export function computeDropChance(totalPer: number, deckDropPct = 0): number {
+  const safePer = Math.max(0, totalPer);
+  const base = 0.14 + (safePer * 0.36) / (safePer + 90);
+  return Math.min(0.5, base + Math.max(0, deckDropPct) / 100);
+}
+
+export function computeArcaneOverchargePct(totalInt: number): number {
+  const safeInt = Math.max(0, totalInt);
+  return Math.min(50, Math.round(35 + (safeInt * 15) / (safeInt + 60)));
+}
+
+export function hasStatusEffect(stats: Pick<PlayerStats, 'statusEffects'>, id: string): boolean {
+  return Boolean(stats.statusEffects?.some((e) => e.id === id));
+}
+
+function consumeStatusEffect(
+  effects: StatusEffect[] | undefined,
+  id: string
+): StatusEffect[] | undefined {
+  if (!effects || effects.length === 0) return effects;
+  return effects.filter((e) => e.id !== id);
 }
 
 /**
@@ -77,7 +129,8 @@ function applyLevelUps(
   maxHp: number,
   mp: number,
   maxMp: number,
-  attrs: Attributes
+  attrs: Attributes,
+  heroClass: PlayableHeroClass = 'apprentice'
 ) {
   let nextLevel = level;
   let nextXp = xp;
@@ -92,10 +145,11 @@ function applyLevelUps(
     nextXp -= nextXpToNext;
     nextLevel += 1;
     nextXpToNext = getXpToNextLevel(nextLevel);
-    nextMaxHp += 5;
+    nextMaxHp = computeExpectedMaxHp(nextLevel, attrs.con);
     nextHp = Math.min(nextMaxHp, nextHp + Math.round(nextMaxHp * 0.4));
-    nextMaxMp = 30 + attrs.int * 2 + nextLevel * 2;
-    nextMp = Math.min(nextMaxMp, nextMp + Math.round(nextMaxMp * 0.25));
+    nextMaxMp = computeExpectedMaxMp(nextLevel, attrs.int);
+    const levelMpRestore = heroClass === 'wizard' ? 25 : 20;
+    nextMp = Math.min(nextMaxMp, nextMp + levelMpRestore);
     leveledUp = true;
   }
 
@@ -136,16 +190,18 @@ export function grantXpAndResources(
       }
     : attrs;
 
+  const baseMaxHp = computeExpectedMaxHp(stats.level, effectiveAttrs.con);
   const baseMaxMp = computeExpectedMaxMp(stats.level, effectiveAttrs.int);
   const startHp = opts.fullRestore
-    ? stats.max_hp
+    ? baseMaxHp
     : opts.bossVictoryRestore
-    ? Math.min(stats.max_hp, stats.hp + Math.round(stats.max_hp * 0.25))
-    : stats.hp;
+    ? Math.min(baseMaxHp, Math.min(baseMaxHp, stats.hp) + Math.round(baseMaxHp * 0.25))
+    : Math.min(baseMaxHp, stats.hp);
+  const bossMpRestore = stats.heroClass === 'wizard' ? 20 : 15;
   const startMp = opts.fullRestore
     ? baseMaxMp
     : opts.bossVictoryRestore
-    ? Math.min(baseMaxMp, Math.min(baseMaxMp, stats.mp) + Math.round(baseMaxMp * 0.15))
+    ? Math.min(baseMaxMp, Math.min(baseMaxMp, stats.mp) + bossMpRestore)
     : Math.min(baseMaxMp, stats.mp);
 
   const progressed = applyLevelUps(
@@ -153,10 +209,11 @@ export function grantXpAndResources(
     stats.xp + (opts.xp ?? 0),
     stats.xp_to_next,
     startHp,
-    stats.max_hp,
+    baseMaxHp,
     startMp,
     baseMaxMp,
-    effectiveAttrs
+    effectiveAttrs,
+    stats.heroClass
   );
 
   return {
@@ -174,6 +231,7 @@ export function grantXpAndResources(
       guardCharges: opts.resetBuffs ? 0 : stats.guardCharges,
       critGuarantee: opts.resetBuffs ? false : stats.critGuarantee,
       shadowCharges: opts.resetBuffs ? 0 : stats.shadowCharges,
+      statusEffects: opts.resetBuffs ? [] : stats.statusEffects,
     },
     leveledUp: progressed.leveledUp,
   };
@@ -187,7 +245,8 @@ function computeStaminaLoss(
   extraMitigationMult = 1.0,
   deckBonuses?: DeckBonusSummary
 ): number {
-  const conMitigation = Math.max(0.35, 1 - attrs.con * 0.02);
+  const conMitigation = computeConMitigation(attrs.con);
+  const healerPassiveMit = stats.heroClass === 'healer' ? 0.85 : 1.0;
   const bossWeakMult = bossMods?.weakened ? 0.75 : 1.0;
   const guardMult = (stats.guardCharges ?? 0) > 0 ? 0.5 : 1.0;
   const shadowMult = (stats.shadowCharges ?? 0) > 0 ? 0.6 : 1.0;
@@ -195,7 +254,15 @@ function computeStaminaLoss(
   return Math.max(
     1,
     Math.round(
-      bossAttack * 0.85 * conMitigation * bossWeakMult * guardMult * shadowMult * extraMitigationMult * deckMit
+      bossAttack *
+        0.85 *
+        conMitigation *
+        healerPassiveMit *
+        bossWeakMult *
+        guardMult *
+        shadowMult *
+        extraMitigationMult *
+        deckMit
     )
   );
 }
@@ -250,24 +317,56 @@ function computeBasePreview(
   bossMods?: BossCombatModifiers,
   effortScale = 1.0,
   catchUpMult = 1.0,
-  deckBonuses?: DeckBonusSummary
+  deckBonuses?: DeckBonusSummary,
+  activityKind: 'study' | 'workout' = 'study'
 ): RewardPreview {
   if (baseXp <= 0) {
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
   }
-  const exhaustMult = stats.hp <= 0 && !stats.critGuarantee ? 0.7 : 1.0;
+  const hasOvercharge = activityKind === 'study' && hasStatusEffect(stats, 'arcane_overcharge');
+  const ignoreExhaust = Boolean(stats.critGuarantee) || hasOvercharge;
+  const exhaustMult = stats.hp <= 0 && !ignoreExhaust ? 0.7 : 1.0;
   const vulnMult = bossMods?.vulnerable ? 1.2 : 1.0;
   const levelScale = getLevelScale(stats.level);
   const deckGoldMult = 1 + (deckBonuses?.goldPct ?? 0) / 100;
   const deckBossMult = 1 + (deckBonuses?.bossDamagePct ?? 0) / 100;
+  const rogueGoldMult = stats.heroClass === 'rogue' ? 1.1 : 1.0;
+  const shadowGoldMult = (stats.shadowCharges ?? 0) > 0 ? 1.15 : 1.0;
+  const warriorDmgMult = stats.heroClass === 'warrior' ? 1.05 : 1.0;
+  const workoutFuryMult =
+    activityKind === 'workout' && stats.critGuarantee && stats.heroClass === 'warrior' ? 1.25 : 1.0;
+  const studyOverchargeMult = hasOvercharge
+    ? 1 + computeArcaneOverchargePct(attrs.int) / 100
+    : 1.0;
+  const critPreviewMult = stats.critGuarantee
+    ? stats.heroClass === 'warrior'
+      ? 1.9
+      : 1.75
+    : 1.0;
+
   // XP é 100% neutro de classe/atributos/cartas (INT, Crítico e Deck não alteram XP)
   const xp = Math.max(1, Math.round(baseXp * levelScale * Math.max(1, catchUpMult)));
-  const gold = Math.max(1, Math.round(baseGold * (1 + attrs.per * 0.02) * exhaustMult * deckGoldMult));
+  const gold = Math.max(
+    1,
+    Math.round(
+      baseGold *
+        (1 + attrs.per * 0.02) *
+        rogueGoldMult *
+        shadowGoldMult *
+        critPreviewMult *
+        exhaustMult *
+        deckGoldMult
+    )
+  );
   const bossDamage = Math.max(
     1,
     Math.round(
       baseBossDamage *
         (1 + attrs.str * 0.02 + attrs.int * 0.014 + attrs.con * 0.012 + attrs.per * 0.01) *
+        warriorDmgMult *
+        workoutFuryMult *
+        studyOverchargeMult *
+        critPreviewMult *
         exhaustMult *
         vulnMult *
         levelScale *
@@ -357,7 +456,23 @@ export function previewWorkoutReward(
     bossMods,
     effortScale,
     catchUpMult,
-    deckBonuses
+    deckBonuses,
+    'workout'
+  );
+}
+
+export function computeCritChance(
+  heroClass: PlayableHeroClass,
+  attrs: Attributes,
+  stats: Pick<PlayerStats, 'shadowCharges'>,
+  deckBonuses?: DeckBonusSummary
+): number {
+  const roguePassiveCrit = heroClass === 'rogue' ? 0.05 : 0;
+  const shadowBonusCrit = (stats.shadowCharges ?? 0) > 0 ? 0.2 : 0;
+  const deckCrit = (deckBonuses?.critChancePct ?? 0) / 100;
+  return Math.min(
+    0.6,
+    0.08 + attrs.str * 0.0035 + attrs.per * 0.004 + roguePassiveCrit + shadowBonusCrit + deckCrit
   );
 }
 
@@ -373,34 +488,61 @@ function applyProgressReward(
   effortScale = 1.0,
   effortFactor = 1.5,
   catchUpMult = 1.0,
-  deckBonuses?: DeckBonusSummary
+  deckBonuses?: DeckBonusSummary,
+  activityKind: 'study' | 'workout' = 'study'
 ) {
   const guaranteedCrit = Boolean(stats.critGuarantee);
-  const isExhausted = stats.hp <= 0 && !guaranteedCrit;
+  const hasOvercharge = activityKind === 'study' && hasStatusEffect(stats, 'arcane_overcharge');
+  const isExhausted = stats.hp <= 0 && !guaranteedCrit && !hasOvercharge;
   const exhaustMult = isExhausted ? 0.7 : 1.0;
   const vulnMult = bossMods?.vulnerable ? 1.2 : 1.0;
   const levelScale = getLevelScale(stats.level);
 
-  const shadowBonusCrit = (stats.shadowCharges ?? 0) > 0 ? 0.2 : 0;
-  const deckCrit = (deckBonuses?.critChancePct ?? 0) / 100;
-  const critChance = Math.min(0.6, 0.08 + (attrs.str + attrs.per) * 0.004 + shadowBonusCrit + deckCrit);
+  const critChance = computeCritChance(stats.heroClass, attrs, stats, deckBonuses);
   const isCritical = guaranteedCrit || Math.random() < critChance;
-  const critMult = guaranteedCrit ? 1.75 : isCritical ? 1.5 : 1.0;
+  const critMult = guaranteedCrit
+    ? stats.heroClass === 'warrior'
+      ? 1.9
+      : 1.75
+    : isCritical
+      ? stats.heroClass === 'warrior'
+        ? 1.65
+        : 1.5
+      : 1.0;
 
   const deckGoldMult = 1 + (deckBonuses?.goldPct ?? 0) / 100;
   const deckBossMult = 1 + (deckBonuses?.bossDamagePct ?? 0) / 100;
+  const rogueGoldMult = stats.heroClass === 'rogue' ? 1.1 : 1.0;
+  const shadowGoldMult = (stats.shadowCharges ?? 0) > 0 ? 1.15 : 1.0;
+  const warriorDmgMult = stats.heroClass === 'warrior' ? 1.05 : 1.0;
+  const workoutFuryMult =
+    activityKind === 'workout' && guaranteedCrit && stats.heroClass === 'warrior' ? 1.25 : 1.0;
+  const studyOverchargeMult = hasOvercharge
+    ? 1 + computeArcaneOverchargePct(attrs.int) / 100
+    : 1.0;
 
-  // XP é 100% neutro de classe/cartas (sem bônus de INT, Crítico nem Deck), com Impulso Catch-Up quando aplicável
+  // XP é 100% neutro de classe/atributos/cartas (sem bônus de INT, Crítico nem Deck), com Impulso Catch-Up quando aplicável
   const gainedXp = Math.max(1, Math.round(baseXp * levelScale * Math.max(1, catchUpMult)));
   const gainedGold = Math.max(
     1,
-    Math.round(baseGold * (1 + attrs.per * 0.02) * critMult * exhaustMult * deckGoldMult)
+    Math.round(
+      baseGold *
+        (1 + attrs.per * 0.02) *
+        rogueGoldMult *
+        shadowGoldMult *
+        critMult *
+        exhaustMult *
+        deckGoldMult
+    )
   );
   const bossDamage = Math.max(
     1,
     Math.round(
       baseBossDamage *
         (1 + attrs.str * 0.02 + attrs.int * 0.014 + attrs.con * 0.012 + attrs.per * 0.01) *
+        warriorDmgMult *
+        workoutFuryMult *
+        studyOverchargeMult *
         levelScale *
         critMult *
         exhaustMult *
@@ -408,12 +550,18 @@ function applyProgressReward(
         deckBossMult
     )
   );
-  const gainedMp =
-    baseMp > 0 ? Math.max(1, Math.floor(baseMp * (1 + attrs.int * 0.025))) : 0;
+  // Ganho de MP em atividades desacoplado de INT: igual para todas as classes, sem teto diário
+  const gainedMp = baseMp > 0 ? Math.max(1, Math.floor(baseMp)) : 0;
 
   const staminaLost = computeStaminaLoss(bossAttack, attrs, stats, bossMods, effortScale, deckBonuses);
   const staminaAfterHit = Math.max(0, stats.hp - staminaLost);
 
+  const guardAssistPoints =
+    (stats.guardCharges ?? 0) > 0 && staminaLost > 0
+      ? Math.round((18 + attrs.con * 0.35) * computeSkillLevelScale(stats.level))
+      : 0;
+
+  const maxHp = computeExpectedMaxHp(stats.level, attrs.con);
   const maxMp = computeExpectedMaxMp(stats.level, attrs.int);
   const regeneratedMp = Math.min(maxMp, Math.min(maxMp, stats.mp) + gainedMp);
 
@@ -422,10 +570,11 @@ function applyProgressReward(
     stats.xp + gainedXp,
     stats.xp_to_next,
     staminaAfterHit,
-    stats.max_hp,
+    maxHp,
     regeneratedMp,
     maxMp,
-    attrs
+    attrs,
+    stats.heroClass
   );
 
   return {
@@ -442,12 +591,16 @@ function applyProgressReward(
       guardCharges: Math.max(0, (stats.guardCharges ?? 0) - 1),
       shadowCharges: Math.max(0, (stats.shadowCharges ?? 0) - 1),
       critGuarantee: false,
+      statusEffects: hasOvercharge
+        ? consumeStatusEffect(stats.statusEffects, 'arcane_overcharge')
+        : stats.statusEffects,
     },
     deltaXp: gainedXp,
     deltaGold: gainedGold,
     deltaMp: progressed.mp - stats.mp,
     staminaLost,
     bossDamage,
+    guardAssistPoints,
     leveledUp: progressed.leveledUp,
     isCritical,
     becameExhausted: stats.hp > 0 && progressed.hp === 0,
@@ -492,14 +645,15 @@ export function calculateStudyReward(
     26 * totalFactor,
     6 * totalFactor,
     10 * totalFactor,
-    4 * Math.min(3, totalFactor),
+    3.5 * Math.min(4, totalFactor),
     attrs,
     bossAttack,
     bossMods,
     effortScale,
     totalFactor,
     catchUpMult,
-    deckBonuses
+    deckBonuses,
+    'study'
   );
 }
 
@@ -534,7 +688,7 @@ export function calculateWorkoutReward(
   const baseDmg = (musculacao ? 17 : 0) + (cardio ? 9 * safeKmEq : 0);
   const baseMp =
     (musculacao ? 5 : 0) +
-    (cardio ? Math.min(10, Math.max(2, safeKmEq * 1.5)) : 0);
+    (cardio ? Math.min(9, Math.max(2, safeKmEq * 1.4)) : 0);
   const effortScale = Math.min(2.0, Math.max(0.2, (musculacao ? 1.0 : 0) + safeKmEq / 3.0));
   const effortFactor = Math.min(2.5, Math.max(0.3, (musculacao ? 1.5 : 0) + safeKmEq * 0.25));
 
@@ -550,7 +704,8 @@ export function calculateWorkoutReward(
     effortScale,
     effortFactor,
     catchUpMult,
-    deckBonuses
+    deckBonuses,
+    'workout'
   );
 }
 
@@ -595,7 +750,8 @@ export function applyClassSkill(
   deckBonuses?: DeckBonusSummary,
   options?: ClassSkillCastOptions
 ): SkillCastResult {
-  if (stats.mp < skill.mpCost) {
+  const effectiveMpCost = computeEffectiveSkillMpCost(skill.mpCost, attrs.int);
+  if (stats.mp < effectiveMpCost) {
     return {
       ok: false,
       reason: 'no_mp',
@@ -656,19 +812,32 @@ export function applyClassSkill(
   }
 
   const guaranteedCrit = Boolean(stats.critGuarantee);
-  const shadowCritRoll = !guaranteedCrit && (stats.shadowCharges ?? 0) > 0 && Math.random() < 0.2;
-  const exhaustMult = stats.hp <= 0 && !guaranteedCrit ? 0.7 : 1.0;
+  const hasArcaneOvercharge =
+    skill.id === 'arcane_bolt' && hasStatusEffect(stats, 'arcane_overcharge');
+  const critChance = computeCritChance(stats.heroClass, attrs, stats, deckBonuses);
+  const naturalCritRoll = !guaranteedCrit && Math.random() < critChance;
+  const exhaustMult = stats.hp <= 0 && !guaranteedCrit && !hasArcaneOvercharge ? 0.7 : 1.0;
   const vulnMult = bossMods?.vulnerable ? 1.2 : 1.0;
-  const critMult = guaranteedCrit ? 1.75 : shadowCritRoll ? 1.5 : 1.0;
+  const critMult = guaranteedCrit
+    ? stats.heroClass === 'warrior'
+      ? 1.9
+      : 1.75
+    : naturalCritRoll
+      ? stats.heroClass === 'warrior'
+        ? 1.65
+        : 1.5
+      : 1.0;
+  const skillLevelScale = computeSkillLevelScale(stats.level);
+  const skillPowerMult = computeIntSkillPowerMult(attrs.int, stats.heroClass);
+  const healerHealPassive = stats.heroClass === 'healer' ? 1.15 : 1.0;
 
   const nextStats: PlayerStats = {
     ...stats,
-    mp: stats.mp - skill.mpCost,
+    mp: stats.mp - effectiveMpCost,
   };
   let bossDamage = 0;
   let assistPoints = 0;
   let healedHp = 0;
-  const levelScale = getLevelScale(stats.level);
   let gainedGold = 0;
   let staminaLost = 0;
   let dodged = false;
@@ -684,7 +853,14 @@ export function applyClassSkill(
     case 'improvised_strike': {
       bossDamage = Math.max(
         1,
-        Math.round((8 + attrs.str * 0.6 + attrs.int * 0.3) * exhaustMult * vulnMult * critMult)
+        Math.round(
+          (8 + attrs.str * 0.6 + attrs.int * 0.3) *
+            skillLevelScale *
+            skillPowerMult *
+            exhaustMult *
+            vulnMult *
+            critMult
+        )
       );
       staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 0.9, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
@@ -692,7 +868,10 @@ export function applyClassSkill(
       break;
     }
     case 'quick_breath': {
-      healedHp = Math.min(nextStats.max_hp - nextStats.hp, Math.round(8 + attrs.con * 0.5));
+      healedHp = Math.min(
+        nextStats.max_hp - nextStats.hp,
+        Math.round((10 + attrs.con * 0.6) * skillPowerMult * healerHealPassive)
+      );
       nextStats.hp += healedHp;
       break;
     }
@@ -701,7 +880,14 @@ export function applyClassSkill(
     case 'shield_bash': {
       bossDamage = Math.max(
         1,
-        Math.round((12 + attrs.con * 1.1 + attrs.str * 0.5) * exhaustMult * vulnMult * critMult)
+        Math.round(
+          (12 + attrs.con * 1.05 + attrs.str * 0.45) *
+            skillLevelScale *
+            skillPowerMult *
+            exhaustMult *
+            vulnMult *
+            critMult
+        )
       );
       staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 0.5, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
@@ -709,12 +895,15 @@ export function applyClassSkill(
       break;
     }
     case 'guild_wall': {
-      const amount = Math.min(150, Math.max(1, Math.round(14 + attrs.con * 0.9)));
+      const amount = Math.min(
+        240,
+        Math.max(1, Math.round((16 + attrs.con * 1.0) * healerHealPassive * skillPowerMult))
+      );
       healedHp = Math.min(nextStats.max_hp - nextStats.hp, amount);
       nextStats.hp += healedHp;
       groupHealAmount = amount;
-      assistPoints = Math.round((55 + attrs.con * 0.9) * levelScale);
-      gainedGold = 10;
+      assistPoints = Math.round((45 + attrs.con * 0.6) * skillLevelScale * skillPowerMult);
+      gainedGold = 12;
       nextStats.gold += gainedGold;
       break;
     }
@@ -739,7 +928,7 @@ export function applyClassSkill(
       }
       nextStats.buffs = { ...nextStats.buffs, con: nextCon };
       groupBuffDelta = { con: appliedCon };
-      assistPoints = Math.round(65 * levelScale);
+      assistPoints = Math.round(50 * skillLevelScale * skillPowerMult);
       gainedGold = 12;
       nextStats.gold += gainedGold;
       break;
@@ -749,7 +938,14 @@ export function applyClassSkill(
     case 'heavy_slash': {
       bossDamage = Math.max(
         1,
-        Math.round((16 + attrs.str * 1.5) * exhaustMult * vulnMult * critMult)
+        Math.round(
+          (15 + attrs.str * 1.35 + attrs.con * 0.25) *
+            skillLevelScale *
+            skillPowerMult *
+            exhaustMult *
+            vulnMult *
+            critMult
+        )
       );
       staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 1.0, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
@@ -763,14 +959,21 @@ export function applyClassSkill(
     case 'guard_break': {
       bossDamage = Math.max(
         1,
-        Math.round((10 + attrs.str * 0.9) * exhaustMult * vulnMult * critMult)
+        Math.round(
+          (10 + attrs.str * 0.85) *
+            skillLevelScale *
+            skillPowerMult *
+            exhaustMult *
+            vulnMult *
+            critMult
+        )
       );
       staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 1.0, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
       nextStats.critGuarantee = false;
       appliedBossVulnerable = true;
       if (!bossMods?.vulnerable) {
-        assistPoints = Math.round(55 * levelScale);
+        assistPoints = Math.round(45 * skillLevelScale * skillPowerMult);
         gainedGold = 12;
         nextStats.gold += gainedGold;
       }
@@ -793,7 +996,7 @@ export function applyClassSkill(
       }
       nextStats.buffs = { ...nextStats.buffs, str: nextStr };
       groupBuffDelta = { str: appliedStr };
-      assistPoints = Math.round(65 * levelScale);
+      assistPoints = Math.round(50 * skillLevelScale * skillPowerMult);
       gainedGold = 12;
       nextStats.gold += gainedGold;
       break;
@@ -803,7 +1006,14 @@ export function applyClassSkill(
     case 'agile_dash': {
       bossDamage = Math.max(
         1,
-        Math.round((12 + attrs.per * 1.3) * exhaustMult * vulnMult * critMult)
+        Math.round(
+          (12 + attrs.per * 1.2 + attrs.str * 0.25) *
+            skillLevelScale *
+            skillPowerMult *
+            exhaustMult *
+            vulnMult *
+            critMult
+        )
       );
       dodged = Math.random() < 0.5;
       staminaLost = dodged
@@ -814,8 +1024,13 @@ export function applyClassSkill(
       break;
     }
     case 'opportunist_loot': {
-      gainedGold = Math.min(45, Math.max(1, Math.round((12 + attrs.per * 0.8) * exhaustMult)));
+      const lootLevelMult = 1 + Math.min(0.6, Math.max(0, stats.level - 1) * 0.015);
+      gainedGold = Math.min(
+        80,
+        Math.max(1, Math.round((14 + attrs.per * 0.75) * lootLevelMult * skillPowerMult * exhaustMult))
+      );
       nextStats.gold += gainedGold;
+      assistPoints = Math.round(25 * skillLevelScale * skillPowerMult);
       bonusDropRoll = true;
       break;
     }
@@ -840,7 +1055,7 @@ export function applyClassSkill(
       }
       nextStats.buffs = { ...nextStats.buffs, per: nextPer };
       groupBuffDelta = { per: appliedPer };
-      assistPoints = Math.round(65 * levelScale);
+      assistPoints = Math.round(50 * skillLevelScale * skillPowerMult);
       gainedGold = 15;
       nextStats.gold += gainedGold;
       break;
@@ -848,20 +1063,44 @@ export function applyClassSkill(
 
     // --- NOVIÇO ARCANO (INT / MAGIA & MANA) ---
     case 'arcane_bolt': {
+      const overchargeMult = hasArcaneOvercharge ? 1.35 : 1.0;
       bossDamage = Math.max(
         1,
-        Math.round((14 + attrs.int * 1.4) * exhaustMult * vulnMult * critMult)
+        Math.round(
+          (14 + attrs.int * 1.25 + attrs.per * 0.2) *
+            skillLevelScale *
+            skillPowerMult *
+            overchargeMult *
+            exhaustMult *
+            vulnMult *
+            critMult
+        )
       );
       staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 0.9, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
       nextStats.critGuarantee = false;
+      if (hasArcaneOvercharge) {
+        nextStats.statusEffects = consumeStatusEffect(nextStats.statusEffects, 'arcane_overcharge');
+      }
+      break;
+    }
+    case 'arcane_overcharge': {
+      const existing = (nextStats.statusEffects ?? []).filter((e) => e.id !== 'arcane_overcharge');
+      nextStats.statusEffects = [
+        ...existing,
+        {
+          id: 'arcane_overcharge',
+          stacks: 1,
+          value: computeArcaneOverchargePct(attrs.int),
+          expiresOn: 'consumed',
+        },
+      ];
       break;
     }
     case 'ethereal_wave': {
-      // Restaura MP apenas para os aliados da KTZ (evita auto-sustento infinito de mana)
-      const amount = Math.min(24, Math.round(12 + Math.floor(attrs.int * 0.25)));
+      const amount = Math.min(18, Math.max(8, Math.round(10 + attrs.int * 0.1)));
       groupManaAmount = amount;
-      assistPoints = Math.round((65 + attrs.int * 0.6) * levelScale);
+      assistPoints = Math.round((50 + attrs.int * 0.4) * skillLevelScale * skillPowerMult);
       gainedGold = 10;
       nextStats.gold += gainedGold;
       break;
@@ -869,20 +1108,10 @@ export function applyClassSkill(
     case 'curse_weakness': {
       appliedBossWeakened = true;
       if (!bossMods?.weakened) {
-        assistPoints = Math.round(70 * levelScale);
+        assistPoints = Math.round(55 * skillLevelScale * skillPowerMult);
         gainedGold = 12;
         nextStats.gold += gainedGold;
       }
-      break;
-    }
-    case 'focused_flame': {
-      bossDamage = Math.max(
-        1,
-        Math.round((26 + attrs.int * 2.0) * exhaustMult * vulnMult * critMult)
-      );
-      staminaLost = computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 1.0, deckBonuses);
-      nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
-      nextStats.critGuarantee = false;
       break;
     }
   }
@@ -915,4 +1144,172 @@ export function applyClassSkill(
     appliedBossVulnerable,
     appliedBossWeakened,
   };
+}
+
+export interface SkillPreview {
+  mpCost: number;
+  badges: string[];
+}
+
+/**
+ * Prévia determinística com números reais calculados para exibir no card de cada Skill antes de conjurar.
+ */
+export function previewClassSkill(
+  stats: PlayerStats,
+  skill: ClassSkill,
+  attrs: Attributes,
+  bossAttack = 12,
+  bossMods?: BossCombatModifiers,
+  deckBonuses?: DeckBonusSummary
+): SkillPreview {
+  const mpCost = computeEffectiveSkillMpCost(skill.mpCost, attrs.int);
+  const skillLevelScale = computeSkillLevelScale(stats.level);
+  const skillPowerMult = computeIntSkillPowerMult(attrs.int, stats.heroClass);
+  const healerHealPassive = stats.heroClass === 'healer' ? 1.15 : 1.0;
+  const vulnMult = bossMods?.vulnerable ? 1.2 : 1.0;
+  const hasArcaneOvercharge =
+    skill.id === 'arcane_bolt' && hasStatusEffect(stats, 'arcane_overcharge');
+  const exhaustMult = stats.hp <= 0 && !stats.critGuarantee && !hasArcaneOvercharge ? 0.7 : 1.0;
+  const deckSkillMult = 1 + ((deckBonuses?.skillDamagePct ?? 0) + (deckBonuses?.bossDamagePct ?? 0)) / 100;
+  const deckAssistMult = 1 + (deckBonuses?.assistPct ?? 0) / 100;
+  const critChancePct = Math.round(computeCritChance(stats.heroClass, attrs, stats, deckBonuses) * 100);
+  const critMult = stats.critGuarantee
+    ? stats.heroClass === 'warrior'
+      ? 1.9
+      : 1.75
+    : stats.heroClass === 'warrior'
+      ? 1.65
+      : 1.5;
+
+  const calcDmg = (base: number) => {
+    const normal = Math.max(
+      1,
+      Math.round(Math.max(1, Math.round(base * skillLevelScale * skillPowerMult * exhaustMult * vulnMult)) * deckSkillMult)
+    );
+    const crit = Math.max(
+      1,
+      Math.round(
+        Math.max(1, Math.round(base * skillLevelScale * skillPowerMult * exhaustMult * vulnMult * critMult)) *
+          deckSkillMult
+      )
+    );
+    return { normal, crit };
+  };
+
+  switch (skill.id) {
+    case 'improvised_strike': {
+      const d = calcDmg(8 + attrs.str * 0.6 + attrs.int * 0.3);
+      const loss = computeStaminaLoss(bossAttack, attrs, stats, bossMods, 0.9, deckBonuses);
+      return {
+        mpCost,
+        badges: [`⚔️ ${d.normal} dano (Crít ${critChancePct}%: ${d.crit})`, `🩸 -${loss} STA`],
+      };
+    }
+    case 'quick_breath': {
+      const heal = Math.round((10 + attrs.con * 0.6) * skillPowerMult * healerHealPassive);
+      return { mpCost, badges: [`💚 +${heal} STA`] };
+    }
+    case 'shield_bash': {
+      const d = calcDmg(12 + attrs.con * 1.05 + attrs.str * 0.45);
+      const loss = computeStaminaLoss(bossAttack, attrs, stats, bossMods, 0.5, deckBonuses);
+      return {
+        mpCost,
+        badges: [`⚔️ ${d.normal} dano (Crít ${critChancePct}%: ${d.crit})`, `🛡️ -${loss} STA (-50%)`],
+      };
+    }
+    case 'guild_wall': {
+      const heal = Math.min(240, Math.max(1, Math.round((16 + attrs.con * 1.0) * healerHealPassive * skillPowerMult)));
+      const assist = Math.round((45 + attrs.con * 0.6) * skillLevelScale * skillPowerMult * deckAssistMult);
+      return { mpCost, badges: [`💚 +${heal} STA KTZ`, `🤝 +${assist} Assist`, `🪙 +12 GP`] };
+    }
+    case 'defensive_stance': {
+      const assistPerHit = Math.round((18 + attrs.con * 0.35) * skillLevelScale);
+      return { mpCost, badges: [`🛡️ 3x -50% STA`, `🤝 +${assistPerHit} Assist/ação`] };
+    }
+    case 'guild_bastion': {
+      const bonus = Math.max(8, Math.round(attrs.con * 0.15));
+      const assist = Math.round(50 * skillLevelScale * skillPowerMult * deckAssistMult);
+      return { mpCost, badges: [`🛡️ +${bonus} CON KTZ (cap +25)`, `🤝 +${assist} Assist`, `🪙 +12 GP`] };
+    }
+    case 'heavy_slash': {
+      const d = calcDmg(15 + attrs.str * 1.35 + attrs.con * 0.25);
+      const loss = computeStaminaLoss(bossAttack, attrs, stats, bossMods, 1.0, deckBonuses);
+      return {
+        mpCost,
+        badges: [`⚔️ ${d.normal} dano (Crít ${critChancePct}%: ${d.crit})`, `🩸 -${loss} STA`],
+      };
+    }
+    case 'sure_strike': {
+      return {
+        mpCost,
+        badges: [`🎯 Crítico 1.90x`, `💪 +25% dano no próximo Treino`],
+      };
+    }
+    case 'guard_break': {
+      const d = calcDmg(10 + attrs.str * 0.85);
+      const loss = computeStaminaLoss(bossAttack, attrs, stats, bossMods, 1.0, deckBonuses);
+      const assist = Math.round(45 * skillLevelScale * skillPowerMult * deckAssistMult);
+      return {
+        mpCost,
+        badges: [
+          `⚔️ ${d.normal} dano (Crít: ${d.crit})`,
+          `💥 Boss +20% dano`,
+          `🤝 +${assist} Assist · 🪙 +12 GP`,
+          `🩸 -${loss} STA`,
+        ],
+      };
+    }
+    case 'war_cry': {
+      const bonus = Math.max(8, Math.round(attrs.str * 0.15));
+      const assist = Math.round(50 * skillLevelScale * skillPowerMult * deckAssistMult);
+      return { mpCost, badges: [`🔥 +${bonus} STR KTZ (cap +25)`, `🤝 +${assist} Assist`, `🪙 +12 GP`] };
+    }
+    case 'agile_dash': {
+      const d = calcDmg(12 + attrs.per * 1.2 + attrs.str * 0.25);
+      const loss = computeStaminaLoss(bossAttack, attrs, stats, bossMods, 1.0, deckBonuses);
+      return {
+        mpCost,
+        badges: [`⚔️ ${d.normal} dano (Crít ${critChancePct}%: ${d.crit})`, `💨 50% Esquiva (ou -${loss} STA)`],
+      };
+    }
+    case 'opportunist_loot': {
+      const lootLevelMult = 1 + Math.min(0.6, Math.max(0, stats.level - 1) * 0.015);
+      const gold = Math.min(80, Math.max(1, Math.round((14 + attrs.per * 0.75) * lootLevelMult * skillPowerMult * exhaustMult)));
+      const dropPct = Math.round(computeDropChance(attrs.per, deckBonuses?.dropChancePct ?? 0) * 100);
+      const assist = Math.round(25 * skillLevelScale * skillPowerMult * deckAssistMult);
+      return { mpCost, badges: [`🪙 +${gold} GP`, `🎁 ${dropPct}% Drop`, `🤝 +${assist} Assist`] };
+    }
+    case 'shadow_steps': {
+      return { mpCost, badges: [`🌑 3x +20% Crít`, `🛡️ -40% STA`, `🪙 +15% Ouro`] };
+    }
+    case 'mark_prey': {
+      const bonus = Math.max(8, Math.round(attrs.per * 0.15));
+      const assist = Math.round(50 * skillLevelScale * skillPowerMult * deckAssistMult);
+      return { mpCost, badges: [`🎯 +${bonus} PER KTZ (cap +25)`, `🤝 +${assist} Assist`, `🪙 +15 GP`] };
+    }
+    case 'arcane_bolt': {
+      const overMult = hasArcaneOvercharge ? 1.35 : 1.0;
+      const d = calcDmg((14 + attrs.int * 1.25 + attrs.per * 0.2) * overMult);
+      const loss = computeStaminaLoss(bossAttack, attrs, stats, bossMods, 0.9, deckBonuses);
+      return {
+        mpCost,
+        badges: [`⚡ ${d.normal} dano (Crít ${critChancePct}%: ${d.crit})`, `🩸 -${loss} STA (-10%)`],
+      };
+    }
+    case 'arcane_overcharge': {
+      const pct = computeArcaneOverchargePct(attrs.int);
+      return { mpCost, badges: [`📚 +${pct}% dano no próximo Estudo`, `⚡ +35% no Raio Arcano`, `✨ Ignora Exaustão`] };
+    }
+    case 'ethereal_wave': {
+      const mana = Math.min(18, Math.max(8, Math.round(10 + attrs.int * 0.1)));
+      const assist = Math.round((50 + attrs.int * 0.4) * skillLevelScale * skillPowerMult * deckAssistMult);
+      return { mpCost, badges: [`💙 +${mana} MP Aliados`, `🤝 +${assist} Assist`, `🪙 +10 GP`] };
+    }
+    case 'curse_weakness': {
+      const assist = Math.round(55 * skillLevelScale * skillPowerMult * deckAssistMult);
+      return { mpCost, badges: [`🌀 Boss -25% Ataque`, `🤝 +${assist} Assist`, `🪙 +12 GP`] };
+    }
+    default:
+      return { mpCost, badges: [] };
+  }
 }

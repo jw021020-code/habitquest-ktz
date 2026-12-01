@@ -3,11 +3,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Compass, Disc3, Dumbbell, ScrollText, ShoppingBag, Store, Users } from 'lucide-react';
 import { APP_VERSION } from '@/lib/version';
+import { REBIRTH_MIN_LEVEL } from '@/lib/game/classes';
 import {
   applyClassSkill,
   BossCombatModifiers,
   calculateStudyReward,
   calculateWorkoutReward,
+  computeExpectedMaxHp,
   computeExpectedMaxMp,
   getCatchUpInfo,
   getGuildReferenceLevel,
@@ -245,6 +247,9 @@ function formatRpcErrorMessage(code?: string): string {
   if (code.includes('INSUFFICIENT_MP') || code.includes('NO_MP')) {
     return '⚡ Mana insuficiente!';
   }
+  if (code.includes('REBIRTH_REQUIRES_LEVEL_50')) {
+    return `🌟 O Renascimento exige Nível ${REBIRTH_MIN_LEVEL} ou superior.`;
+  }
   if (code.includes('INVALID_COUNT')) {
     return '⚠️ Quantidade inválida para compra em lote (máx. 50).';
   }
@@ -365,24 +370,50 @@ export default function HomePage() {
     [stats.level, stats.allocatedStats]
   );
 
-  // Atualiza max_mp imediatamente no modo local ao equipar/desequipar ou equipar cartas de INT
+  // Atualiza max_hp e max_mp imediatamente no modo local ao equipar/desequipar ou equipar cartas
   useEffect(() => {
     if (!hydrated || userId) return;
+    const expectedMaxHp = computeExpectedMaxHp(stats.level, totalAttributes.con);
     const expectedMaxMp = computeExpectedMaxMp(stats.level, totalAttributes.int);
-    if (stats.max_mp !== expectedMaxMp || stats.mp > expectedMaxMp) {
+    if (
+      stats.max_hp !== expectedMaxHp ||
+      stats.hp > expectedMaxHp ||
+      stats.max_mp !== expectedMaxMp ||
+      stats.mp > expectedMaxMp
+    ) {
       const id = setTimeout(() => {
         setStats((s) => {
-          if (s.max_mp === expectedMaxMp && s.mp <= expectedMaxMp) return s;
+          if (
+            s.max_hp === expectedMaxHp &&
+            s.hp <= expectedMaxHp &&
+            s.max_mp === expectedMaxMp &&
+            s.mp <= expectedMaxMp
+          ) {
+            return s;
+          }
+          const hpBonus = Math.max(0, expectedMaxHp - s.max_hp);
           return {
             ...s,
+            max_hp: expectedMaxHp,
+            hp: Math.min(expectedMaxHp, s.hp + hpBonus),
             max_mp: expectedMaxMp,
-            mp: Math.min(s.mp, expectedMaxMp),
+            mp: Math.min(expectedMaxMp, s.mp),
           };
         });
       }, 0);
       return () => clearTimeout(id);
     }
-  }, [hydrated, userId, stats.level, stats.max_mp, stats.mp, totalAttributes.int]);
+  }, [
+    hydrated,
+    userId,
+    stats.level,
+    stats.max_hp,
+    stats.hp,
+    stats.max_mp,
+    stats.mp,
+    totalAttributes.con,
+    totalAttributes.int,
+  ]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -510,6 +541,7 @@ export default function HomePage() {
       guardCharges: loadedMetrics.postureState?.guardCharges ?? 0,
       critGuarantee: Boolean(loadedMetrics.postureState?.critGuarantee),
       shadowCharges: loadedMetrics.postureState?.shadowCharges ?? 0,
+      statusEffects: Array.isArray(loadedMetrics.statusEffects) ? loadedMetrics.statusEffects : [],
     };
     setHeroName(p.username);
     setStats(loadedStats);
@@ -1774,8 +1806,8 @@ export default function HomePage() {
   };
 
   const handleRebirth = async () => {
-    if (stats.level < 10) {
-      showToast('⚠️ O Renascimento exige Nível 10 ou superior.');
+    if (stats.level < REBIRTH_MIN_LEVEL) {
+      showToast(`⚠️ O Renascimento exige Nível ${REBIRTH_MIN_LEVEL} ou superior.`);
       return;
     }
     if (userId) {
@@ -1803,7 +1835,7 @@ export default function HomePage() {
       hp: 50,
       max_hp: 50,
       mp: 30,
-      max_mp: 32,
+      max_mp: 51,
       xp: 0,
       xp_to_next: 350,
       gold: s.gold + goldBonus,
@@ -1813,6 +1845,7 @@ export default function HomePage() {
       guardCharges: 0,
       critGuarantee: false,
       shadowCharges: 0,
+      statusEffects: [],
       rebirths: (s.rebirths ?? 0) + 1,
     }));
     setMetrics((m) => ({
@@ -3429,6 +3462,10 @@ export default function HomePage() {
           heroClass={stats.heroClass}
           level={stats.level}
           mp={stats.mp}
+          stats={stats}
+          attributes={totalAttributes}
+          bossAttack={activeBossAttack}
+          deckBonuses={deckBonuses}
           guardCharges={stats.guardCharges}
           critGuarantee={stats.critGuarantee}
           shadowCharges={stats.shadowCharges}
