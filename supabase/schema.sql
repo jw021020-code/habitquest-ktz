@@ -4100,16 +4100,6 @@ $$;
 
 revoke all on function public.internal_deck_bonuses(jsonb) from public, anon, authenticated;
 
-create or replace function public.internal_item_effective_sum(
-  p_str integer,
-  p_int integer,
-  p_con integer,
-  p_per integer,
-  p_item_class text,
-  p_hero_class text,
-  p_enh integer
-)
-returns integer
 create or replace function public.internal_class_family(p_hero_class text)
 returns text
 language sql
