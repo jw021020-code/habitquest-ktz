@@ -1,6 +1,7 @@
 import gearCatalogRaw from './gear-catalog.json';
 import appearancesCatalogRaw from './appearances-catalog.json';
 import localSpritesRaw from '../../../scripts/sprites-manifest.json';
+import { getClassFamily } from './classes';
 
 export type EquipmentSlot =
   | 'weapon'
@@ -263,9 +264,9 @@ export function hasClassAffinity(
   item: EquipmentItem,
   heroClass?: PlayableHeroClass
 ): boolean {
-  return Boolean(
-    heroClass && heroClass !== 'apprentice' && item.heroClass === heroClass
-  );
+  if (!heroClass) return false;
+  const family = getClassFamily(heroClass);
+  return family !== 'apprentice' && item.heroClass === family;
 }
 
 export const MAX_ENHANCEMENT_LEVEL = 5;

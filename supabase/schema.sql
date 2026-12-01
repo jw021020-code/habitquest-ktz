@@ -19,6 +19,7 @@ create table if not exists public.parties (
   reward_xp integer not null default 143,
   boss_vulnerable boolean not null default false,
   boss_weakened boolean not null default false,
+  status_effects jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now()
 );
 
@@ -3758,6 +3759,83 @@ grant select on public.game_universe_cards to authenticated;
 drop policy if exists "Read catalog game_universe_cards" on public.game_universe_cards;
 create policy "Read catalog game_universe_cards" on public.game_universe_cards for select to authenticated using (true);
 
+create table if not exists public.game_classes (
+  id text primary key,
+  label text not null,
+  subtitle text not null,
+  primary_attr text not null,
+  tier integer not null default 1,
+  family text not null,
+  parent_class_id text,
+  unlock_level integer not null default 5,
+  is_selectable boolean not null default true
+);
+
+insert into public.game_classes (id, label, subtitle, primary_attr, tier, family, parent_class_id, unlock_level, is_selectable) values
+  ('apprentice', 'Aprendiz', 'Classe Inicial', 'Geral', 0, 'apprentice', null, 1, false),
+  ('healer', 'Escudeiro', 'Tank & Suporte', 'CON', 1, 'healer', 'apprentice', 5, true),
+  ('warrior', 'Espadachim', 'Lutador / Dano Bruto', 'STR', 1, 'warrior', 'apprentice', 5, true),
+  ('rogue', 'Batedor', 'Agilidade & Saque', 'PER', 1, 'rogue', 'apprentice', 5, true),
+  ('wizard', 'Noviço Arcano', 'Magia & Mana', 'INT', 1, 'wizard', 'apprentice', 5, true)
+on conflict (id) do update set
+  label = excluded.label,
+  subtitle = excluded.subtitle,
+  primary_attr = excluded.primary_attr,
+  tier = excluded.tier,
+  family = excluded.family,
+  parent_class_id = excluded.parent_class_id,
+  unlock_level = excluded.unlock_level,
+  is_selectable = excluded.is_selectable;
+
+alter table public.game_classes enable row level security;
+revoke all on public.game_classes from anon, authenticated;
+grant select on public.game_classes to authenticated;
+drop policy if exists "Read catalog game_classes" on public.game_classes;
+create policy "Read catalog game_classes" on public.game_classes for select to authenticated using (true);
+
+create table if not exists public.game_skills (
+  id text primary key,
+  class_id text not null references public.game_classes(id) on delete cascade,
+  name text not null,
+  mp_cost integer not null,
+  daily_limit integer,
+  is_group boolean not null default false,
+  kind text not null
+);
+
+insert into public.game_skills (id, class_id, name, mp_cost, daily_limit, is_group, kind) values
+  ('improvised_strike', 'apprentice', 'Golpe Improvisado', 14, null, false, 'damage'),
+  ('quick_breath', 'apprentice', 'Fôlego Rápido', 14, null, false, 'heal'),
+  ('shield_bash', 'healer', 'Golpe de Escudo', 16, null, false, 'damage'),
+  ('guild_wall', 'healer', 'Muralha da Guilda', 20, 2, true, 'heal'),
+  ('defensive_stance', 'healer', 'Postura Defensiva', 16, null, false, 'stance'),
+  ('guild_bastion', 'healer', 'Bastião da Guilda', 24, null, true, 'buff'),
+  ('heavy_slash', 'warrior', 'Corte Pesado', 20, null, false, 'damage'),
+  ('sure_strike', 'warrior', 'Golpe Certeiro', 18, null, false, 'stance'),
+  ('guard_break', 'warrior', 'Quebra-Guarda', 22, null, true, 'damage'),
+  ('war_cry', 'warrior', 'Grito de Guerra', 24, null, true, 'buff'),
+  ('agile_dash', 'rogue', 'Investida Ágil', 16, null, false, 'damage'),
+  ('opportunist_loot', 'rogue', 'Saque Oportunista', 18, 2, false, 'gold'),
+  ('shadow_steps', 'rogue', 'Passos Sombrios', 16, null, false, 'stance'),
+  ('mark_prey', 'rogue', 'Marcar Presa', 24, null, true, 'buff'),
+  ('arcane_bolt', 'wizard', 'Raio Arcano', 18, null, false, 'damage'),
+  ('ethereal_wave', 'wizard', 'Onda Etérea', 24, 2, true, 'heal'),
+  ('curse_weakness', 'wizard', 'Maldição da Fraqueza', 20, null, true, 'buff'),
+  ('focused_flame', 'wizard', 'Chama Concentrada', 34, null, false, 'damage')
+on conflict (id) do update set
+  class_id = excluded.class_id,
+  name = excluded.name,
+  mp_cost = excluded.mp_cost,
+  daily_limit = excluded.daily_limit,
+  is_group = excluded.is_group,
+  kind = excluded.kind;
+
+alter table public.game_skills enable row level security;
+revoke all on public.game_skills from anon, authenticated;
+grant select on public.game_skills to authenticated;
+drop policy if exists "Read catalog game_skills" on public.game_skills;
+create policy "Read catalog game_skills" on public.game_skills for select to authenticated using (true);
+
 
 -- ============================================================================
 -- HELPERS INTERNOS DE SEGURANÇA, RELÓGIO, ATRIBUTOS, BOSS E REGRAS DO JOGO
@@ -4032,8 +4110,32 @@ create or replace function public.internal_item_effective_sum(
   p_enh integer
 )
 returns integer
+create or replace function public.internal_class_family(p_hero_class text)
+returns text
+language sql
+stable
+set search_path = public, pg_temp
+as $$
+  select coalesce(
+    (select family from public.game_classes where id = p_hero_class),
+    coalesce(p_hero_class, 'apprentice')
+  );
+$$;
+
+revoke all on function public.internal_class_family(text) from public, anon, authenticated;
+
+create or replace function public.internal_item_effective_sum(
+  p_str integer,
+  p_int integer,
+  p_con integer,
+  p_per integer,
+  p_item_class text,
+  p_hero_class text,
+  p_enh integer
+)
+returns integer
 language plpgsql
-immutable
+stable
 set search_path = public, pg_temp
 as $$
 declare
@@ -4044,6 +4146,7 @@ declare
   v_max_stat integer;
   v_es integer; v_ei integer; v_ec integer; v_ep integer;
   v_aff numeric;
+  v_family text := public.internal_class_family(p_hero_class);
 begin
   if v_enh > 0 and v_power >= 1 then
     v_pct := v_pct_table[v_enh + 1];
@@ -4058,7 +4161,7 @@ begin
     v_ec := p_con;
     v_ep := p_per;
   end if;
-  v_aff := case when p_hero_class <> 'apprentice' and p_item_class = p_hero_class then 1.5::numeric else 1.0::numeric end;
+  v_aff := case when v_family <> 'apprentice' and p_item_class = v_family then 1.5::numeric else 1.0::numeric end;
   return (
     round((v_es * v_aff)::numeric)::integer
     + round((v_ei * v_aff)::numeric)::integer
@@ -4102,6 +4205,7 @@ declare
   v_buf jsonb := coalesce(p_buffs, '{"str":0,"int":0,"con":0,"per":0}'::jsonb);
   v_enh_map jsonb := coalesce(p_metrics->'itemEnhancements', '{}'::jsonb);
   v_deck jsonb;
+  v_family text := public.internal_class_family(p_hero_class);
 begin
   foreach v_slot in array v_slots
   loop
@@ -4126,7 +4230,7 @@ begin
         v_ec := v_item.con;
         v_ep := v_item.per;
       end if;
-      v_aff := case when p_hero_class <> 'apprentice' and v_item.hero_class = p_hero_class then 1.5::numeric else 1.0::numeric end;
+      v_aff := case when v_family <> 'apprentice' and v_item.hero_class = v_family then 1.5::numeric else 1.0::numeric end;
       v_gear_str := v_gear_str + round((v_es * v_aff)::numeric)::integer;
       v_gear_int := v_gear_int + round((v_ei * v_aff)::numeric)::integer;
       v_gear_con := v_gear_con + round((v_ec * v_aff)::numeric)::integer;
@@ -4971,7 +5075,8 @@ begin
         reward_gold = v_next_boss.reward_gold,
         reward_xp = v_next_boss.reward_xp,
         boss_vulnerable = false,
-        boss_weakened = false
+        boss_weakened = false,
+        status_effects = '[]'::jsonb
       where id = p_party_id
       returning * into v_party;
 
@@ -5560,11 +5665,12 @@ begin
     reward_gold = v_chosen.reward_gold,
     reward_xp = v_chosen.reward_xp,
     boss_vulnerable = false,
-    boss_weakened = false
+    boss_weakened = false,
+    status_effects = '[]'::jsonb
   where id = v_party.id
   returning * into v_party;
 
-  -- Limpa buffs temporarios e dano do Boss em todos os membros da KTZ para esta nova instancia
+  -- Limpa buffs temporarios, posturas, statusEffects e dano do Boss em todos os membros da KTZ para esta nova instancia
   update public.profiles
   set
     buffs = '{"str":0,"int":0,"con":0,"per":0}'::jsonb,
@@ -5573,18 +5679,24 @@ begin
         jsonb_set(
           jsonb_set(
             jsonb_set(
-              coalesce(metrics, '{}'::jsonb),
-              '{currentBossStage}', to_jsonb(v_chosen.target_stage), true
+              jsonb_set(
+                jsonb_set(
+                  coalesce(metrics, '{}'::jsonb),
+                  '{currentBossStage}', to_jsonb(v_chosen.target_stage), true
+                ),
+                '{currentBossInstanceId}', to_jsonb(v_new_inst::text), true
+              ),
+              '{currentBossDamage}', '0'::jsonb, true
             ),
-            '{currentBossInstanceId}', to_jsonb(v_new_inst::text), true
+            '{currentBossAssist}', '0'::jsonb, true
           ),
-          '{currentBossDamage}', '0'::jsonb, true
+          '{bossStageHistory}',
+          coalesce(metrics->'bossStageHistory', '{}'::jsonb) - (v_chosen.target_stage::text),
+          true
         ),
-        '{currentBossAssist}', '0'::jsonb, true
+        '{postureState}', '{"guardCharges":0,"critGuarantee":false,"shadowCharges":0}'::jsonb, true
       ),
-      '{bossStageHistory}',
-      coalesce(metrics->'bossStageHistory', '{}'::jsonb) - (v_chosen.target_stage::text),
-      true
+      '{statusEffects}', '[]'::jsonb, true
     )
   where party_id = v_party.id;
 
@@ -6293,10 +6405,12 @@ declare
   v_party public.parties%rowtype;
   v_now timestamptz := now();
   v_today_key text := public.internal_br_day_key(v_now);
+  v_skill record;
   v_skill_name text;
   v_mp_cost integer;
   v_daily_limit integer := null;
   v_is_group boolean := false;
+  v_any_can_buff boolean := false;
   v_metrics jsonb;
   v_daily_casts jsonb;
   v_counts jsonb;
@@ -6366,65 +6480,18 @@ begin
     end if;
   end if;
 
-  -- Verifica classe + metadados da skill
-  case p_skill_id
-    when 'improvised_strike' then
-      if v_profile.hero_class <> 'apprentice' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Golpe Improvisado'; v_mp_cost := 14;
-    when 'quick_breath' then
-      if v_profile.hero_class <> 'apprentice' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Fôlego Rápido'; v_mp_cost := 14;
-    when 'shield_bash' then
-      if v_profile.hero_class <> 'healer' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Golpe de Escudo'; v_mp_cost := 16;
-    when 'guild_wall' then
-      if v_profile.hero_class <> 'healer' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Muralha da Guilda'; v_mp_cost := 20; v_daily_limit := 2; v_is_group := true;
-    when 'defensive_stance' then
-      if v_profile.hero_class <> 'healer' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Postura Defensiva'; v_mp_cost := 16;
-    when 'guild_bastion' then
-      if v_profile.hero_class <> 'healer' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Bastião da Guilda'; v_mp_cost := 24; v_is_group := true;
-    when 'heavy_slash' then
-      if v_profile.hero_class <> 'warrior' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Corte Pesado'; v_mp_cost := 20;
-    when 'sure_strike' then
-      if v_profile.hero_class <> 'warrior' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Golpe Certeiro'; v_mp_cost := 18;
-    when 'guard_break' then
-      if v_profile.hero_class <> 'warrior' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Quebra-Guarda'; v_mp_cost := 22; v_is_group := true;
-    when 'war_cry' then
-      if v_profile.hero_class <> 'warrior' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Grito de Guerra'; v_mp_cost := 24; v_is_group := true;
-    when 'agile_dash' then
-      if v_profile.hero_class <> 'rogue' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Investida Ágil'; v_mp_cost := 16;
-    when 'opportunist_loot' then
-      if v_profile.hero_class <> 'rogue' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Saque Oportunista'; v_mp_cost := 18; v_daily_limit := 2;
-    when 'shadow_steps' then
-      if v_profile.hero_class <> 'rogue' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Passos Sombrios'; v_mp_cost := 16;
-    when 'mark_prey' then
-      if v_profile.hero_class <> 'rogue' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Marcar Presa'; v_mp_cost := 24; v_is_group := true;
-    when 'arcane_bolt' then
-      if v_profile.hero_class <> 'wizard' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Raio Arcano'; v_mp_cost := 18;
-    when 'ethereal_wave' then
-      if v_profile.hero_class <> 'wizard' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Onda Etérea'; v_mp_cost := 24; v_daily_limit := 2; v_is_group := true;
-    when 'curse_weakness' then
-      if v_profile.hero_class <> 'wizard' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Maldição da Fraqueza'; v_mp_cost := 20; v_is_group := true;
-    when 'focused_flame' then
-      if v_profile.hero_class <> 'wizard' then raise exception 'SKILL_WRONG_CLASS'; end if;
-      v_skill_name := 'Chama Concentrada'; v_mp_cost := 34;
-    else
-      raise exception 'UNKNOWN_SKILL';
-  end case;
+  -- Verifica classe + metadados da skill via catálogo game_skills
+  select * into v_skill from public.game_skills where id = p_skill_id;
+  if not found then
+    raise exception 'UNKNOWN_SKILL';
+  end if;
+  if v_skill.class_id <> v_profile.hero_class then
+    raise exception 'SKILL_WRONG_CLASS';
+  end if;
+  v_skill_name := v_skill.name;
+  v_mp_cost := v_skill.mp_cost;
+  v_daily_limit := v_skill.daily_limit;
+  v_is_group := v_skill.is_group;
 
   if v_profile.mp < v_mp_cost then
     raise exception 'NO_MP: Mana insuficiente!';
@@ -6528,9 +6595,17 @@ begin
       v_buff_bonus := greatest(8, round((v_con * 0.15)::numeric)::integer);
       v_next_buff_val := least(25, coalesce((v_buffs->>'con')::integer, 0) + v_buff_bonus);
       v_applied_buff_amt := v_next_buff_val - coalesce((v_buffs->>'con')::integer, 0);
-      if v_applied_buff_amt <= 0 then raise exception 'BUFF_MAXED'; end if;
+      v_any_can_buff := v_applied_buff_amt > 0;
+      if not v_any_can_buff and v_party.id is not null then
+        select exists (
+          select 1 from public.profiles
+          where party_id = v_party.id and id <> v_uid and coalesce((buffs->>'con')::integer, 0) < 25
+        ) into v_any_can_buff;
+      end if;
+      if not v_any_can_buff then raise exception 'BUFF_MAXED'; end if;
       v_buffs := jsonb_set(v_buffs, '{con}', to_jsonb(v_next_buff_val), true);
       v_applied_buff_key := 'con';
+      if v_applied_buff_amt <= 0 then v_applied_buff_amt := v_buff_bonus; end if;
       v_assist := round((65 * v_level_scale)::numeric)::integer;
       v_gold_gain := 12; v_gold := v_gold + v_gold_gain;
     when 'heavy_slash' then
@@ -6555,9 +6630,17 @@ begin
       v_buff_bonus := greatest(8, round((v_str * 0.15)::numeric)::integer);
       v_next_buff_val := least(25, coalesce((v_buffs->>'str')::integer, 0) + v_buff_bonus);
       v_applied_buff_amt := v_next_buff_val - coalesce((v_buffs->>'str')::integer, 0);
-      if v_applied_buff_amt <= 0 then raise exception 'BUFF_MAXED'; end if;
+      v_any_can_buff := v_applied_buff_amt > 0;
+      if not v_any_can_buff and v_party.id is not null then
+        select exists (
+          select 1 from public.profiles
+          where party_id = v_party.id and id <> v_uid and coalesce((buffs->>'str')::integer, 0) < 25
+        ) into v_any_can_buff;
+      end if;
+      if not v_any_can_buff then raise exception 'BUFF_MAXED'; end if;
       v_buffs := jsonb_set(v_buffs, '{str}', to_jsonb(v_next_buff_val), true);
       v_applied_buff_key := 'str';
+      if v_applied_buff_amt <= 0 then v_applied_buff_amt := v_buff_bonus; end if;
       v_assist := round((65 * v_level_scale)::numeric)::integer;
       v_gold_gain := 12; v_gold := v_gold + v_gold_gain;
     when 'agile_dash' then
@@ -6587,9 +6670,17 @@ begin
       v_buff_bonus := greatest(8, round((v_per * 0.15)::numeric)::integer);
       v_next_buff_val := least(25, coalesce((v_buffs->>'per')::integer, 0) + v_buff_bonus);
       v_applied_buff_amt := v_next_buff_val - coalesce((v_buffs->>'per')::integer, 0);
-      if v_applied_buff_amt <= 0 then raise exception 'BUFF_MAXED'; end if;
+      v_any_can_buff := v_applied_buff_amt > 0;
+      if not v_any_can_buff and v_party.id is not null then
+        select exists (
+          select 1 from public.profiles
+          where party_id = v_party.id and id <> v_uid and coalesce((buffs->>'per')::integer, 0) < 25
+        ) into v_any_can_buff;
+      end if;
+      if not v_any_can_buff then raise exception 'BUFF_MAXED'; end if;
       v_buffs := jsonb_set(v_buffs, '{per}', to_jsonb(v_next_buff_val), true);
       v_applied_buff_key := 'per';
+      if v_applied_buff_amt <= 0 then v_applied_buff_amt := v_buff_bonus; end if;
       v_assist := round((65 * v_level_scale)::numeric)::integer;
       v_gold_gain := 15; v_gold := v_gold + v_gold_gain;
     when 'arcane_bolt' then
@@ -8018,7 +8109,7 @@ begin
   if v_uid is null then raise exception 'UNAUTHENTICATED'; end if;
   perform set_config('habitquest.trusted_rpc', 'on', true);
 
-  if v_cnt < 1 or v_cnt > 10 then raise exception 'INVALID_COUNT'; end if;
+  if v_cnt < 1 or v_cnt > 50 then raise exception 'INVALID_COUNT'; end if;
 
   select * into v_profile from public.profiles where id = v_uid for update;
   if not found then raise exception 'PROFILE_NOT_FOUND'; end if;
@@ -8312,7 +8403,7 @@ begin
       v_equipped := jsonb_set(v_equipped, ARRAY[v_gear.slot], to_jsonb(p_item_id), true);
     end if;
 
-  elsif p_action = 'unequip' then
+  elsif p_action in ('unequip', 'unequip_slot') then
     v_equipped := v_equipped - coalesce(p_slot, '');
 
   elsif p_action = 'clear' then
@@ -8636,6 +8727,7 @@ as $$
 declare
   v_uid uuid := auth.uid();
   v_profile public.profiles%rowtype;
+  v_class record;
   v_attrs jsonb;
   v_max_mp integer;
   v_label text;
@@ -8643,13 +8735,22 @@ begin
   if v_uid is null then raise exception 'UNAUTHENTICATED'; end if;
   perform set_config('habitquest.trusted_rpc', 'on', true);
 
-  if p_class not in ('healer', 'warrior', 'rogue', 'wizard') then raise exception 'INVALID_CLASS'; end if;
+  select * into v_class from public.game_classes where id = p_class and is_selectable = true;
+  if not found then raise exception 'INVALID_CLASS'; end if;
 
   select * into v_profile from public.profiles where id = v_uid for update;
   if not found then raise exception 'PROFILE_NOT_FOUND'; end if;
 
-  if v_profile.level < 5 then raise exception 'CLASS_REQUIRES_LEVEL_5'; end if;
-  if v_profile.hero_class <> 'apprentice' then raise exception 'CLASS_ALREADY_LOCKED'; end if;
+  if v_profile.level < v_class.unlock_level then
+    if v_class.unlock_level = 5 then
+      raise exception 'CLASS_REQUIRES_LEVEL_5';
+    end if;
+    raise exception 'CLASS_REQUIRES_LEVEL';
+  end if;
+
+  if v_class.parent_class_id is not null and v_profile.hero_class <> v_class.parent_class_id then
+    raise exception 'CLASS_ALREADY_LOCKED';
+  end if;
 
   v_attrs := public.internal_total_attributes(p_class, v_profile.equipped, v_profile.allocated_stats, v_profile.buffs, coalesce(v_profile.metrics, '{}'::jsonb));
   v_max_mp := public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer);
@@ -8658,10 +8759,10 @@ begin
   set hero_class = p_class, max_mp = v_max_mp, mp = least(mp, v_max_mp)
   where id = v_uid returning * into v_profile;
 
-  v_label := case p_class when 'healer' then 'Escudeiro' when 'warrior' then 'Espadachim' when 'rogue' then 'Batedor' else 'Noviço Arcano' end;
+  v_label := v_class.label;
   if v_profile.party_id is not null then
     insert into public.party_messages (party_id, user_id, username, kind, content)
-    values (v_profile.party_id, v_uid, 'Sistema', 'system', '🎭 ' || v_profile.username || ' escolheu a classe inicial ' || v_label || '!');
+    values (v_profile.party_id, v_uid, 'Sistema', 'system', '🎭 ' || v_profile.username || ' escolheu a classe ' || v_label || '!');
   end if;
 
   return jsonb_build_object('profile', to_jsonb(v_profile), 'result', jsonb_build_object('classLabel', v_label));

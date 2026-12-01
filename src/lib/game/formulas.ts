@@ -1,4 +1,5 @@
 import { Attributes, PlayableHeroClass } from './items';
+import { StatusEffect } from './classes';
 import { PARTY_BUFF_CAP } from './party-effects';
 import { ClassSkill } from './skills';
 import { DeckBonusSummary } from './universes';
@@ -24,11 +25,14 @@ export interface PlayerStats {
   critGuarantee?: boolean;
   /** Cargas de +20% crítico e -40% perda de Estamina de Passos Sombrios (Batedor) */
   shadowCharges?: number;
+  /** Efeitos genéricos de status (base para futuras classes e evoluções) */
+  statusEffects?: StatusEffect[];
 }
 
 export interface BossCombatModifiers {
   vulnerable?: boolean; // +20% dano recebido pelo Boss
   weakened?: boolean; // -25% ataque do Boss
+  statusEffects?: StatusEffect[];
 }
 
 export interface RewardPreview {
@@ -705,7 +709,7 @@ export function applyClassSkill(
       break;
     }
     case 'guild_wall': {
-      const amount = Math.round(14 + attrs.con * 0.9);
+      const amount = Math.min(150, Math.max(1, Math.round(14 + attrs.con * 0.9)));
       healedHp = Math.min(nextStats.max_hp - nextStats.hp, amount);
       nextStats.hp += healedHp;
       groupHealAmount = amount;
@@ -802,7 +806,9 @@ export function applyClassSkill(
         Math.round((12 + attrs.per * 1.3) * exhaustMult * vulnMult * critMult)
       );
       dodged = Math.random() < 0.5;
-      staminaLost = dodged ? 0 : computeStaminaLoss(bossAttack, attrs, nextStats, bossMods);
+      staminaLost = dodged
+        ? 0
+        : computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, 1.0, deckBonuses);
       nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
       nextStats.critGuarantee = false;
       break;

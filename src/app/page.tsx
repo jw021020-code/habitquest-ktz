@@ -220,14 +220,34 @@ function formatRpcErrorMessage(code?: string): string {
   ) {
     return `⚠️ ${clean}`;
   }
-  if (code.includes('SKILL_DAILY_LIMIT')) return '⏳ Limite diário desta habilidade atingido!';
-  if (code.includes('SKILL_USELESS_HEAL') || code.includes('FULL_STAMINA')) {
+  if (code.includes('SKILL_DAILY_LIMIT') || code.includes('DAILY_SKILL_LIMIT')) {
+    return '⏳ Limite diário desta habilidade atingido!';
+  }
+  if (
+    code.includes('SKILL_USELESS_HEAL') ||
+    code.includes('FULL_STAMINA') ||
+    code.includes('PARTY_FULL_STAMINA')
+  ) {
     return '💚 Toda a equipe (ou seu herói) já está com Estamina cheia!';
   }
-  if (code.includes('SKILL_USELESS_MANA')) return '💙 Os aliados já estão com Mana cheia!';
-  if (code.includes('SKILL_BUFF_MAXED')) return '🛡️ Buff já está no limite máximo (+25)!';
-  if (code.includes('SKILL_ALREADY_WEAKENED')) return '🛡️ O Boss já está Enfraquecido!';
-  if (code.includes('INSUFFICIENT_MP')) return '⚡ Mana insuficiente!';
+  if (code.includes('SKILL_USELESS_MANA') || code.includes('ALLIES_FULL_MANA')) {
+    return '💙 Os aliados já estão com Mana cheia!';
+  }
+  if (code.includes('SKILL_BUFF_MAXED') || code.includes('BUFF_MAXED')) {
+    return '🛡️ Buff já está no limite máximo (+25)!';
+  }
+  if (code.includes('SKILL_ALREADY_WEAKENED') || code.includes('BOSS_ALREADY_WEAKENED')) {
+    return '🛡️ O Boss já está Enfraquecido!';
+  }
+  if (code.includes('SKILL_WRONG_CLASS')) {
+    return '🎭 Esta habilidade pertence a outra classe!';
+  }
+  if (code.includes('INSUFFICIENT_MP') || code.includes('NO_MP')) {
+    return '⚡ Mana insuficiente!';
+  }
+  if (code.includes('INVALID_COUNT')) {
+    return '⚠️ Quantidade inválida para compra em lote (máx. 50).';
+  }
   if (code.includes('INSUFFICIENT_GOLD')) return '🪙 Ouro insuficiente!';
   if (code.includes('NOT_PARTY_LEADER')) return '🔒 Apenas o líder da guilda pode trocar ou reiniciar o Boss!';
   if (code.includes('DROP_ONLY_ITEM')) return '🔒 Item exclusivo de Drop/Roleta não pode ser comprado na loja.';
@@ -1533,7 +1553,7 @@ export default function HomePage() {
     if (userId) {
       await withActionLock(async () => {
         const res = await callGameRpc('manage_equipment', {
-          p_action: 'unequip_slot',
+          p_action: 'unequip',
           p_slot: slot,
         });
         if (res.ok && res.profile) applyServerProfile(res.profile);

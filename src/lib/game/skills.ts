@@ -1,5 +1,8 @@
 import type { PlayableHeroClass } from './items';
+import { CLASS_CATALOG, CLASS_UNLOCK_LEVEL } from './classes';
 import bossesCatalogRaw from './bosses-catalog.json';
+
+export { CLASS_UNLOCK_LEVEL };
 
 export type BossCategory =
   | 'unlockable'
@@ -45,43 +48,23 @@ export interface BossDefinition {
   dropCount: number;
 }
 
-export const CLASS_UNLOCK_LEVEL = 5;
-
 export const CLASS_INFO: Record<
   PlayableHeroClass,
   { label: string; subtitle: string; primaryAttr: string; badgeClass: string }
-> = {
-  apprentice: {
-    label: 'Aprendiz',
-    subtitle: 'Classe Inicial',
-    primaryAttr: 'Geral',
-    badgeClass: 'bg-slate-500/20 text-slate-200 border-slate-400/40',
-  },
-  healer: {
-    label: 'Escudeiro',
-    subtitle: 'Tank & Suporte',
-    primaryAttr: 'CON',
-    badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  },
-  warrior: {
-    label: 'Espadachim',
-    subtitle: 'Lutador / Dano Bruto',
-    primaryAttr: 'STR',
-    badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-  },
-  rogue: {
-    label: 'Batedor',
-    subtitle: 'Agilidade & Saque',
-    primaryAttr: 'PER',
-    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  },
-  wizard: {
-    label: 'Noviço Arcano',
-    subtitle: 'Magia & Mana',
-    primaryAttr: 'INT',
-    badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-  },
-};
+> = Object.fromEntries(
+  Object.entries(CLASS_CATALOG).map(([key, def]) => [
+    key,
+    {
+      label: def.label,
+      subtitle: def.subtitle,
+      primaryAttr: def.primaryAttr,
+      badgeClass: def.badgeClass,
+    },
+  ])
+) as Record<
+  PlayableHeroClass,
+  { label: string; subtitle: string; primaryAttr: string; badgeClass: string }
+>;
 
 export const CLASS_SKILLS: Record<PlayableHeroClass, ClassSkill[]> = {
   apprentice: [
@@ -238,6 +221,19 @@ export const CLASS_SKILLS: Record<PlayableHeroClass, ClassSkill[]> = {
     },
   ],
 };
+
+const SKILL_BY_ID = new Map<string, { classId: PlayableHeroClass; skill: ClassSkill }>(
+  (Object.entries(CLASS_SKILLS) as [PlayableHeroClass, ClassSkill[]][]).flatMap(
+    ([classId, skills]) => skills.map((skill) => [skill.id, { classId, skill }])
+  )
+);
+
+export function getSkillById(
+  skillId?: string
+): { classId: PlayableHeroClass; skill: ClassSkill } | undefined {
+  if (!skillId) return undefined;
+  return SKILL_BY_ID.get(skillId);
+}
 
 export const BOSS_CATALOG: BossDefinition[] = bossesCatalogRaw as BossDefinition[];
 
