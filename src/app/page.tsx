@@ -1017,7 +1017,7 @@ export default function HomePage() {
           p_cardio: entry.cardio,
           p_musculacao: entry.musculacao,
           p_cardio_type: entry.cardioType ?? 'running',
-          p_km: entry.km,
+          p_km: entry.km ?? null,
           p_duration_minutes: entry.durationMinutes ?? null,
           p_muscle_group: entry.muscleGroup ?? null,
           p_notes: entry.notes ?? null,
