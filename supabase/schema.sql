@@ -7661,6 +7661,8 @@ declare
   v_eggs_gain integer := 0;
   v_pots_gain integer := 0;
   v_gear record;
+  v_gear_id text := null;
+  v_gear_name text := null;
   v_prize_summary text;
   v_is_jackpot boolean;
   v_fallback_frags integer := 0;
@@ -7746,24 +7748,30 @@ begin
     when 'gear_rare' then
       select id, name into v_gear from public.game_gear_catalog where rarity = 'rare' and not (v_inv ? id) order by random() limit 1;
       if found then
-        v_inv := v_inv || jsonb_build_array(v_gear.id);
-        v_prize_summary := '🔵 ' || v_gear.name || ' (Raro)';
+        v_gear_id := v_gear.id;
+        v_gear_name := v_gear.name;
+        v_inv := v_inv || jsonb_build_array(v_gear_id);
+        v_prize_summary := '🔵 ' || v_gear_name || ' (Raro)';
       else
         v_fallback_frags := 60; v_frag_gain := 60; v_prize_summary := '🔵 Coleção Rara completa → +60 Fragmentos';
       end if;
     when 'gear_epic' then
       select id, name into v_gear from public.game_gear_catalog where rarity = 'epic' and not (v_inv ? id) order by random() limit 1;
       if found then
-        v_inv := v_inv || jsonb_build_array(v_gear.id);
-        v_prize_summary := '🟣 ' || v_gear.name || ' (Épico)';
+        v_gear_id := v_gear.id;
+        v_gear_name := v_gear.name;
+        v_inv := v_inv || jsonb_build_array(v_gear_id);
+        v_prize_summary := '🟣 ' || v_gear_name || ' (Épico)';
       else
         v_fallback_frags := 110; v_frag_gain := 110; v_prize_summary := '🟣 Coleção Épica completa → +110 Fragmentos';
       end if;
     when 'gear_legendary' then
       select id, name into v_gear from public.game_gear_catalog where rarity = 'legendary' and not (v_inv ? id) order by random() limit 1;
       if found then
-        v_inv := v_inv || jsonb_build_array(v_gear.id);
-        v_prize_summary := '🌟 ' || v_gear.name || ' (Lendário)';
+        v_gear_id := v_gear.id;
+        v_gear_name := v_gear.name;
+        v_inv := v_inv || jsonb_build_array(v_gear_id);
+        v_prize_summary := '🌟 ' || v_gear_name || ' (Lendário)';
       else
         v_fallback_frags := 200; v_frag_gain := 200; v_prize_summary := '🌟 Coleção Lendária completa → +200 Fragmentos';
       end if;
@@ -7816,8 +7824,8 @@ begin
         'fragments', v_frag_gain,
         'eggs', v_eggs_gain,
         'potions', v_pots_gain,
-        'itemId', case when v_gear.id is not null and v_fallback_frags = 0 then v_gear.id else null end,
-        'itemName', case when v_gear.id is not null and v_fallback_frags = 0 then v_gear.name else null end,
+        'itemId', case when v_gear_id is not null and v_fallback_frags = 0 then v_gear_id else null end,
+        'itemName', case when v_gear_id is not null and v_fallback_frags = 0 then v_gear_name else null end,
         'fallbackFragments', v_fallback_frags
       )
     )
