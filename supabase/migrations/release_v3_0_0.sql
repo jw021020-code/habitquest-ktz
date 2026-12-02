@@ -5,12 +5,18 @@
 
 -- 1. Novas colunas estruturais
 alter table public.game_classes
+  add column if not exists badge_class text,
+  add column if not exists passive_name text,
+  add column if not exists passive_description text,
   add column if not exists gear_families text[] not null default array[]::text[],
   add column if not exists is_hybrid boolean not null default false,
   add column if not exists spec_passive_name text,
   add column if not exists spec_passive_description text;
 
 alter table public.game_skills
+  add column if not exists description text,
+  add column if not exists party_effect text,
+  add column if not exists sort_order integer not null default 0,
   add column if not exists damage_profile jsonb,
   add column if not exists gold_cost_scale boolean not null default false,
   add column if not exists uses_effort_charges integer not null default 0;
@@ -19,6 +25,7 @@ alter table public.game_boss_catalog
   add column if not exists defense_archetype text not null default 'balanced';
 
 alter table public.parties
+  add column if not exists status_effects jsonb not null default '[]'::jsonb,
   add column if not exists physical_armor integer not null default 0,
   add column if not exists magic_resist integer not null default 0;
 
@@ -1292,36 +1299,20 @@ begin
   if not found then raise exception 'PROFILE_NOT_FOUND'; end if;
 
   if jsonb_typeof(v_profile.workout_entries) = 'array' then
-    for v_item in select * from jsonb_array_elements(v_profile.workout_entries)
+    for v_item in select jsonb_array_elements(v_profile.workout_entries)
     loop
-      v_ts := coalesce((v_item->>'loggedAt')::timestamptz, null);
+      v_ts := public.internal_safe_timestamptz(v_item->>'loggedAt');
       if v_ts is not null and public.internal_br_day_key(v_ts) = v_today_key then
         if coalesce((v_item->>'musculacao')::boolean, false) then
           v_today_musc := v_today_musc + 1;
         end if;
-        if coalesce((v_item->>'cardio')::boolean, false) then
-          v_today_km_eq := v_today_km_eq + public.internal_cardio_eq_km(
-            v_item->>'cardioType',
-            coalesce((v_item->>'km')::numeric, 0),
-            coalesce((v_item->>'durationMinutes')::integer, 0)
-          );
-        end if;
+        v_today_km_eq := v_today_km_eq + public.internal_cardio_km_eq(v_item);
       end if;
     end loop;
   end if;
 
   if v_musc and v_today_musc >= 1 then
     raise exception 'DAILY_MUSC_CAP: Limite diário de 1 treino de musculação por dia atingido.';
-  end if;
-
-  if v_cardio then
-    v_km_eq := public.internal_cardio_eq_km(v_ctype, v_km, v_dur);
-    if v_km_eq <= 0 then
-      raise exception 'INVALID_CARDIO_EQ';
-    end if;
-    if v_today_km_eq + v_km_eq > 22.5 then
-      raise exception 'DAILY_CARDIO_CAP: Limite diário de 22.5 km eq. de cárdio atingido.';
-    end if;
   end if;
 
   v_entry := jsonb_strip_nulls(jsonb_build_object(
@@ -1338,6 +1329,14 @@ begin
     'rewardApplied', true
   ));
 
+  v_km_eq := case when v_cardio then least(22.5::numeric, greatest(0::numeric, public.internal_cardio_km_eq(v_entry))) else 0::numeric end;
+  if v_cardio and not v_musc and v_km_eq <= 0 then
+    raise exception 'INVALID_CARDIO_KM_EQ';
+  end if;
+  if v_cardio and (v_today_km_eq + v_km_eq) > 30 then
+    raise exception 'DAILY_CARDIO_CAP: Limite diário de 30 km eq. de cárdio atingido.';
+  end if;
+
   v_metrics := coalesce(v_profile.metrics, '{}'::jsonb);
   v_attrs := public.internal_total_attributes(v_profile.hero_class, v_profile.equipped, v_profile.allocated_stats, v_profile.buffs, v_metrics);
   v_deck := v_attrs->'deck';
@@ -1351,7 +1350,7 @@ begin
       v_boss_vuln := v_party.boss_vulnerable;
       v_boss_weak := v_party.boss_weakened;
       v_party_effects := case when jsonb_typeof(v_party.status_effects) = 'array' then v_party.status_effects else '[]'::jsonb end;
-      v_catchup := public.internal_catchup_mult(v_profile.party_id, v_profile.level, coalesce((v_metrics->>'peakLevel')::integer, v_profile.level));
+      v_catchup := public.internal_catch_up_mult(v_profile.party_id, v_profile.level, coalesce((v_metrics->>'peakLevel')::integer, v_profile.level));
     end if;
   end if;
 
