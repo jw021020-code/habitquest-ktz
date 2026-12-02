@@ -10,7 +10,8 @@
     "attack": 13,
     "rewardGold": 36,
     "rewardXp": 95,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "basilist",
@@ -23,7 +24,8 @@
     "attack": 13,
     "rewardGold": 36,
     "rewardXp": 95,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "atom2",
@@ -36,7 +38,8 @@
     "attack": 16,
     "rewardGold": 42,
     "rewardXp": 115,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "evilsanta",
@@ -49,7 +52,8 @@
     "attack": 16,
     "rewardGold": 42,
     "rewardXp": 115,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "amber",
@@ -62,7 +66,8 @@
     "attack": 18,
     "rewardGold": 45,
     "rewardXp": 125,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "dolphin",
@@ -75,7 +80,8 @@
     "attack": 18,
     "rewardGold": 45,
     "rewardXp": 125,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "sheep",
@@ -88,7 +94,8 @@
     "attack": 19,
     "rewardGold": 48,
     "rewardXp": 135,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "bunny",
@@ -101,7 +108,8 @@
     "attack": 19,
     "rewardGold": 48,
     "rewardXp": 135,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "turtle",
@@ -114,7 +122,8 @@
     "attack": 19,
     "rewardGold": 48,
     "rewardXp": 135,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "rooster",
@@ -127,7 +136,8 @@
     "attack": 19,
     "rewardGold": 48,
     "rewardXp": 135,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "dilatory_derby",
@@ -140,7 +150,8 @@
     "attack": 19,
     "rewardGold": 48,
     "rewardXp": 135,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "gryphon",
@@ -153,7 +164,8 @@
     "attack": 19,
     "rewardGold": 48,
     "rewardXp": 135,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "peacock",
@@ -166,7 +178,8 @@
     "attack": 19,
     "rewardGold": 48,
     "rewardXp": 135,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "frog",
@@ -179,7 +192,8 @@
     "attack": 19,
     "rewardGold": 48,
     "rewardXp": 135,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "moon2",
@@ -192,7 +206,8 @@
     "attack": 19,
     "rewardGold": 48,
     "rewardXp": 135,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "jade",
@@ -205,7 +220,8 @@
     "attack": 18,
     "rewardGold": 55,
     "rewardXp": 150,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "hedgehog",
@@ -218,7 +234,8 @@
     "attack": 18,
     "rewardGold": 55,
     "rewardXp": 150,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "spider",
@@ -231,7 +248,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "butterfly",
@@ -244,7 +262,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "chameleon",
@@ -257,7 +276,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "rock",
@@ -270,7 +290,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "ferret",
@@ -283,7 +304,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "guineapig",
@@ -296,7 +318,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "monkey",
@@ -309,7 +332,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "nudibranch",
@@ -322,7 +346,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "penguin",
@@ -335,7 +360,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "sloth",
@@ -348,7 +374,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "slime",
@@ -361,7 +388,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "cow",
@@ -374,7 +402,8 @@
     "attack": 19,
     "rewardGold": 58,
     "rewardXp": 160,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "dilatoryDistress2",
@@ -387,7 +416,8 @@
     "attack": 16,
     "rewardGold": 62,
     "rewardXp": 165,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "stoikalmCalamity1",
@@ -400,7 +430,8 @@
     "attack": 16,
     "rewardGold": 62,
     "rewardXp": 165,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "taskwoodsTerror1",
@@ -413,7 +444,8 @@
     "attack": 16,
     "rewardGold": 62,
     "rewardXp": 165,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "mayhemMistiflying1",
@@ -426,7 +458,8 @@
     "attack": 16,
     "rewardGold": 62,
     "rewardXp": 165,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "owl",
@@ -439,7 +472,8 @@
     "attack": 19,
     "rewardGold": 68,
     "rewardXp": 185,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "axolotl",
@@ -452,7 +486,8 @@
     "attack": 19,
     "rewardGold": 68,
     "rewardXp": 185,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "beetle",
@@ -465,7 +500,8 @@
     "attack": 19,
     "rewardGold": 68,
     "rewardXp": 185,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "whale",
@@ -478,7 +514,8 @@
     "attack": 19,
     "rewardGold": 68,
     "rewardXp": 185,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "snail",
@@ -491,7 +528,8 @@
     "attack": 19,
     "rewardGold": 68,
     "rewardXp": 185,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "yarn",
@@ -504,7 +542,8 @@
     "attack": 19,
     "rewardGold": 68,
     "rewardXp": 185,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "horse",
@@ -517,7 +556,8 @@
     "attack": 19,
     "rewardGold": 68,
     "rewardXp": 185,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "fungi",
@@ -530,7 +570,8 @@
     "attack": 22,
     "rewardGold": 74,
     "rewardXp": 205,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "trex_undead",
@@ -543,7 +584,8 @@
     "attack": 22,
     "rewardGold": 74,
     "rewardXp": 205,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "alien",
@@ -556,7 +598,8 @@
     "attack": 22,
     "rewardGold": 74,
     "rewardXp": 205,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "waffle",
@@ -569,7 +612,8 @@
     "attack": 22,
     "rewardGold": 74,
     "rewardXp": 205,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "virtualpet",
@@ -582,7 +626,8 @@
     "attack": 22,
     "rewardGold": 74,
     "rewardXp": 205,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "cat",
@@ -595,7 +640,8 @@
     "attack": 19,
     "rewardGold": 78,
     "rewardXp": 210,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "unicorn",
@@ -608,7 +654,8 @@
     "attack": 19,
     "rewardGold": 78,
     "rewardXp": 210,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "cheetah",
@@ -621,7 +668,8 @@
     "attack": 19,
     "rewardGold": 78,
     "rewardXp": 210,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "harpy",
@@ -634,7 +682,8 @@
     "attack": 19,
     "rewardGold": 78,
     "rewardXp": 210,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "badger",
@@ -647,7 +696,8 @@
     "attack": 19,
     "rewardGold": 78,
     "rewardXp": 210,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "dog",
@@ -660,7 +710,8 @@
     "attack": 19,
     "rewardGold": 78,
     "rewardXp": 210,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "armadillo",
@@ -673,7 +724,8 @@
     "attack": 19,
     "rewardGold": 78,
     "rewardXp": 210,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "treeling",
@@ -686,7 +738,8 @@
     "attack": 19,
     "rewardGold": 78,
     "rewardXp": 210,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "falcon",
@@ -699,7 +752,8 @@
     "attack": 22,
     "rewardGold": 94,
     "rewardXp": 255,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "kangaroo",
@@ -712,7 +766,8 @@
     "attack": 22,
     "rewardGold": 94,
     "rewardXp": 255,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "squirrel",
@@ -725,7 +780,8 @@
     "attack": 22,
     "rewardGold": 94,
     "rewardXp": 255,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "giraffe",
@@ -738,7 +794,8 @@
     "attack": 22,
     "rewardGold": 94,
     "rewardXp": 255,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "blackPearl",
@@ -751,7 +808,8 @@
     "attack": 20,
     "rewardGold": 94,
     "rewardXp": 251,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "vice1",
@@ -764,7 +822,8 @@
     "attack": 19,
     "rewardGold": 93,
     "rewardXp": 248,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "atom3",
@@ -777,7 +836,8 @@
     "attack": 19,
     "rewardGold": 98,
     "rewardXp": 260,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "alpaca",
@@ -790,7 +850,8 @@
     "attack": 22,
     "rewardGold": 104,
     "rewardXp": 280,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "bronze",
@@ -803,7 +864,8 @@
     "attack": 22,
     "rewardGold": 104,
     "rewardXp": 280,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "raccoon",
@@ -816,7 +878,8 @@
     "attack": 22,
     "rewardGold": 104,
     "rewardXp": 280,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "hippo",
@@ -829,7 +892,8 @@
     "attack": 22,
     "rewardGold": 104,
     "rewardXp": 280,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "kraken",
@@ -842,7 +906,8 @@
     "attack": 22,
     "rewardGold": 104,
     "rewardXp": 280,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "trex",
@@ -855,7 +920,8 @@
     "attack": 22,
     "rewardGold": 104,
     "rewardXp": 280,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "velociraptor",
@@ -868,7 +934,8 @@
     "attack": 22,
     "rewardGold": 114,
     "rewardXp": 305,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "windup",
@@ -881,7 +948,8 @@
     "attack": 16,
     "rewardGold": 112,
     "rewardXp": 290,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "dilatoryDistress3",
@@ -894,7 +962,8 @@
     "attack": 22,
     "rewardGold": 124,
     "rewardXp": 330,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "taskwoodsTerror3",
@@ -907,7 +976,8 @@
     "attack": 22,
     "rewardGold": 124,
     "rewardXp": 330,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "moon3",
@@ -920,7 +990,8 @@
     "attack": 22,
     "rewardGold": 124,
     "rewardXp": 330,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "mayhemMistiflying3",
@@ -933,7 +1004,8 @@
     "attack": 22,
     "rewardGold": 124,
     "rewardXp": 330,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "platypus",
@@ -946,7 +1018,8 @@
     "attack": 22,
     "rewardGold": 124,
     "rewardXp": 330,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "pterodactyl",
@@ -959,7 +1032,8 @@
     "attack": 22,
     "rewardGold": 124,
     "rewardXp": 330,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "stoikalmCalamity3",
@@ -972,7 +1046,8 @@
     "attack": 22,
     "rewardGold": 124,
     "rewardXp": 330,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "sabretooth",
@@ -985,7 +1060,8 @@
     "attack": 22,
     "rewardGold": 124,
     "rewardXp": 330,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "goldenknight2",
@@ -998,7 +1074,8 @@
     "attack": 28,
     "rewardGold": 136,
     "rewardXp": 370,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "alligator",
@@ -1011,7 +1088,8 @@
     "attack": 25,
     "rewardGold": 140,
     "rewardXp": 375,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "snake",
@@ -1024,7 +1102,8 @@
     "attack": 25,
     "rewardGold": 140,
     "rewardXp": 375,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "pinkMarble",
@@ -1037,7 +1116,8 @@
     "attack": 22,
     "rewardGold": 144,
     "rewardXp": 380,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "fluorite",
@@ -1050,7 +1130,8 @@
     "attack": 22,
     "rewardGold": 144,
     "rewardXp": 380,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "seaserpent",
@@ -1063,7 +1144,8 @@
     "attack": 25,
     "rewardGold": 150,
     "rewardXp": 400,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "crab",
@@ -1076,7 +1158,8 @@
     "attack": 25,
     "rewardGold": 150,
     "rewardXp": 400,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "otter",
@@ -1089,7 +1172,8 @@
     "attack": 25,
     "rewardGold": 150,
     "rewardXp": 400,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "octopus",
@@ -1102,7 +1186,8 @@
     "attack": 25,
     "rewardGold": 150,
     "rewardXp": 400,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "armored"
   },
   {
     "id": "rat",
@@ -1115,7 +1200,8 @@
     "attack": 25,
     "rewardGold": 150,
     "rewardXp": 400,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "triceratops",
@@ -1128,7 +1214,8 @@
     "attack": 25,
     "rewardGold": 150,
     "rewardXp": 400,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "arcane"
   },
   {
     "id": "ghost_stag",
@@ -1141,7 +1228,8 @@
     "attack": 25,
     "rewardGold": 150,
     "rewardXp": 400,
-    "dropCount": 1
+    "dropCount": 1,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "solarSystem",
@@ -1154,7 +1242,8 @@
     "attack": 25,
     "rewardGold": 180,
     "rewardXp": 475,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "lostMasterclasser2",
@@ -1167,7 +1256,8 @@
     "attack": 25,
     "rewardGold": 180,
     "rewardXp": 475,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "moonstone2",
@@ -1180,7 +1270,8 @@
     "attack": 28,
     "rewardGold": 186,
     "rewardXp": 495,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "vice3",
@@ -1193,7 +1284,8 @@
     "attack": 28,
     "rewardGold": 186,
     "rewardXp": 495,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "armored"
   },
   {
     "id": "goldenknight3",
@@ -1206,7 +1298,8 @@
     "attack": 31,
     "rewardGold": 212,
     "rewardXp": 565,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "lostMasterclasser3",
@@ -1219,7 +1312,8 @@
     "attack": 28,
     "rewardGold": 236,
     "rewardXp": 620,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "moonstone3",
@@ -1232,7 +1326,8 @@
     "attack": 31,
     "rewardGold": 242,
     "rewardXp": 640,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "balanced"
   },
   {
     "id": "lostMasterclasser4",
@@ -1245,7 +1340,8 @@
     "attack": 34,
     "rewardGold": 348,
     "rewardXp": 910,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "stressbeast",
@@ -1258,7 +1354,8 @@
     "attack": 16,
     "rewardGold": 512,
     "rewardXp": 1290,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "dilatory",
@@ -1271,7 +1368,8 @@
     "attack": 16,
     "rewardGold": 762,
     "rewardXp": 1915,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "burnout",
@@ -1284,7 +1382,8 @@
     "attack": 25,
     "rewardGold": 1030,
     "rewardXp": 2600,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "dysheartener",
@@ -1297,7 +1396,8 @@
     "attack": 18,
     "rewardGold": 1265,
     "rewardXp": 3175,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "colossus"
   },
   {
     "id": "bewilder",
@@ -1310,6 +1410,7 @@
     "attack": 16,
     "rewardGold": 1512,
     "rewardXp": 3790,
-    "dropCount": 2
+    "dropCount": 2,
+    "defenseArchetype": "colossus"
   }
 ]

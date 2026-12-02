@@ -122,7 +122,7 @@ const SLOT_LABEL: Record<EquipmentSlot, string> = {
   back: 'Capa / Costas',
 };
 
-const CLASS_LABEL: Record<HeroClass | 'all', string> = {
+const CLASS_LABEL: Partial<Record<HeroClass | 'all', string>> = {
   all: 'Todas',
   apprentice: 'Aprendiz',
   warrior: 'Espadachim',

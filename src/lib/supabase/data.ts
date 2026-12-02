@@ -1,5 +1,6 @@
 import { createClient } from './client';
 import { Attributes, CharacterAppearance, EquippedGear, PlayableHeroClass } from '@/lib/game/items';
+import { StatusEffect } from '@/lib/game/classes';
 import { StableState } from '@/lib/game/pets';
 import { HeroMetrics } from '@/lib/game/achievements';
 import { StudyEntry } from '@/components/StudyLogCard';
@@ -52,6 +53,9 @@ export interface RemoteParty {
   reward_xp: number;
   boss_vulnerable?: boolean;
   boss_weakened?: boolean;
+  physical_armor?: number;
+  magic_resist?: number;
+  status_effects?: StatusEffect[];
 }
 
 export interface RemotePartyMessage {
@@ -68,6 +72,7 @@ export interface RemotePlayerGrant {
   user_id: string;
   nov2026_workout_grant: boolean;
   pending_compensation: CompensationPackage | null;
+  redestiny_scroll_available?: boolean;
 }
 
 export interface RpcActionResponse<T = Record<string, unknown>> {
@@ -126,7 +131,7 @@ export async function fetchUserBundle(userId: string) {
 
   const { data: grantRow } = await supabase
     .from('player_grants')
-    .select('user_id, nov2026_workout_grant, pending_compensation')
+    .select('user_id, nov2026_workout_grant, pending_compensation, redestiny_scroll_available')
     .eq('user_id', userId)
     .maybeSingle<RemotePlayerGrant>();
   grant = grantRow ?? null;

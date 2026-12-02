@@ -5,6 +5,7 @@ import {
   ItemRarity,
   RARITY_META,
 } from './items';
+import { PlayableHeroClass } from './items';
 import { CheckInState } from './checkin';
 import { StatusEffect } from './classes';
 import { getCardioEquivalentKm } from './cardio';
@@ -48,6 +49,17 @@ export interface HeroMetrics {
     shadowCharges: number;
   };
   statusEffects?: StatusEffect[];
+  effortCharges?: number;
+  effortChargesDayKey?: string;
+  dailyAllyMpReceived?: number;
+  dailyAllyMpDayKey?: string;
+  dailyPassiveTriggers?: { dayKey: string; counts: Record<string, number> };
+  furyStacks?: number;
+  activeClassTrial?: {
+    targetClassId: PlayableHeroClass;
+    startedAt: string;
+    progress: Record<string, number>;
+  } | null;
 }
 
 export const DEFAULT_METRICS: HeroMetrics = {

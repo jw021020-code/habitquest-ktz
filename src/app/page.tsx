@@ -33,6 +33,7 @@ import {
   DEFAULT_EQUIPPED,
   DEFAULT_INVENTORY,
   EquipmentItem,
+  PlayableHeroClass,
   EquipmentSlot,
   EquippedGear,
   getEquipmentById,
@@ -159,6 +160,7 @@ import { MemberProfileModal } from '@/components/MemberProfileModal';
 import { PartyChatMessage, PartyPanel } from '@/components/PartyPanel';
 import { QuestsPanel, QuestsSummaryStrip } from '@/components/QuestsPanel';
 import { SkillsBar } from '@/components/SkillsBar';
+import { ClassEvolutionModal } from '@/components/ClassEvolutionModal';
 import { StatsModal } from '@/components/StatsModal';
 import { getStudyDisplayTitle, StudyEntry, StudyLogCard } from '@/components/StudyLogCard';
 import { WelcomeSeasonModal } from '@/components/WelcomeSeasonModal';
@@ -249,6 +251,15 @@ function formatRpcErrorMessage(code?: string): string {
   if (code.includes('INSUFFICIENT_MP') || code.includes('NO_MP')) {
     return '⚡ Mana insuficiente!';
   }
+  if (code.includes('INSUFFICIENT_GOLD')) {
+    return '🪙 Ouro insuficiente para esta habilidade!';
+  }
+  if (code.includes('PARALYZE_IMMUNITY')) {
+    return '⚡ O Boss ainda está imune à Paralisia!';
+  }
+  if (code.includes('TRIAL_') || code.includes('NO_REDESTINY_SCROLL')) {
+    return `⚠️ ${clean}`;
+  }
   if (code.includes('REBIRTH_REQUIRES_LEVEL_50')) {
     return `🌟 O Renascimento exige Nível ${REBIRTH_MIN_LEVEL} ou superior.`;
   }
@@ -304,6 +315,7 @@ export default function HomePage() {
   const [shopFilter, setShopFilter] = useState<ShopSubTab>('all');
 
   const [statsOpen, setStatsOpen] = useState(false);
+  const [evolutionOpen, setEvolutionOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
@@ -572,6 +584,10 @@ export default function HomePage() {
     setBossMods({
       vulnerable: Boolean(rp.boss_vulnerable),
       weakened: Boolean(rp.boss_weakened),
+      physicalArmor: rp.physical_armor ?? 0,
+      magicResist: rp.magic_resist ?? 0,
+      bossStage: rp.boss_stage ?? 1,
+      statusEffects: Array.isArray(rp.status_effects) ? rp.status_effects : [],
     });
   };
 
@@ -1875,6 +1891,65 @@ export default function HomePage() {
         ? `🌟 Renascimento concluído (+${goldBonus} GP)! Você voltou a ser Aprendiz.`
         : '🌟 Renascimento concluído! Você voltou a ser Aprendiz.'
     );
+  };
+
+  const handleStartClassTrial = async (targetClassId: PlayableHeroClass) => {
+    if (!userId) {
+      showToast('⚠️ A Provação da Classe Tier 2 requer login no clã.');
+      return;
+    }
+    await withActionLock(async () => {
+      const res = await callGameRpc('start_class_trial', { p_class_id: targetClassId });
+      if (!res.ok || !res.profile) {
+        showToast(formatRpcErrorMessage(res.error));
+        return;
+      }
+      applyServerProfile(res.profile);
+      showToast('🔥 Provação da Classe iniciada! Cumpra os objetivos no seu dia a dia.');
+    });
+  };
+
+  const handleCancelClassTrial = async () => {
+    if (!userId) return;
+    await withActionLock(async () => {
+      const res = await callGameRpc('cancel_class_trial');
+      if (!res.ok || !res.profile) {
+        showToast(formatRpcErrorMessage(res.error));
+        return;
+      }
+      applyServerProfile(res.profile);
+      showToast('Provação cancelada. Você pode escolher outro ramo de evolução.');
+    });
+  };
+
+  const handleCompleteClassTrial = async () => {
+    if (!userId) return;
+    await withActionLock(async () => {
+      const res = await callGameRpc<{ evolvedTo?: string }>('complete_class_trial');
+      if (!res.ok || !res.profile) {
+        showToast(formatRpcErrorMessage(res.error));
+        return;
+      }
+      applyServerProfile(res.profile);
+      if (res.party) applyServerParty(res.party);
+      setEvolutionOpen(false);
+      showToast('🌟 Evolução Tier 2 selada! Novas habilidades e passiva desbloqueadas.');
+    });
+  };
+
+  const handleUseRedestinyScroll = async () => {
+    if (!userId) return;
+    await withActionLock(async () => {
+      const res = await callGameRpc('use_redestiny_scroll');
+      if (!res.ok || !res.profile) {
+        showToast(formatRpcErrorMessage(res.error));
+        return;
+      }
+      applyServerProfile(res.profile);
+      setPlayerGrant((g) => (g ? { ...g, redestiny_scroll_available: false } : g));
+      setStatsOpen(false);
+      showToast('📜 Pergaminho de Redestino usado! Reatribua seus pontos e escolha sua nova classe.');
+    });
   };
 
   const handleResetLocal = () => {
@@ -3519,6 +3594,13 @@ export default function HomePage() {
               ? metrics.dailySkillCasts.counts
               : {}
           }
+          effortCharges={
+            nowTs !== null && metrics.effortChargesDayKey === getDayKey(new Date(nowTs))
+              ? (metrics.effortCharges ?? 0)
+              : 0
+          }
+          activeClassTrial={metrics.activeClassTrial}
+          onOpenEvolution={() => setEvolutionOpen(true)}
           onChangeClass={handleChangeClass}
           onCastSkill={handleCastSkill}
         />
@@ -3759,9 +3841,22 @@ export default function HomePage() {
         isAuthenticated={Boolean(userId)}
         onAllocateStat={handleAllocateStat}
         onRebirth={handleRebirth}
+        redestinyScrollAvailable={Boolean(userId && playerGrant?.redestiny_scroll_available)}
+        onUseRedestinyScroll={handleUseRedestinyScroll}
         onResetLocal={handleResetLocal}
         onExportSave={handleExportSave}
         onImportSave={handleImportSave}
+      />
+
+      <ClassEvolutionModal
+        open={evolutionOpen}
+        onClose={() => setEvolutionOpen(false)}
+        heroClass={stats.heroClass}
+        level={stats.level}
+        activeTrial={metrics.activeClassTrial}
+        onStartTrial={handleStartClassTrial}
+        onCancelTrial={handleCancelClassTrial}
+        onCompleteTrial={handleCompleteClassTrial}
       />
 
       <AuthModal

@@ -20,7 +20,8 @@ import {
   previewClassSkill,
   ZERO_ATTRS,
 } from '@/lib/game/formulas';
-import { getClassDefinition } from '@/lib/game/classes';
+import { getClassDefinition, TIER2_UNLOCK_LEVEL } from '@/lib/game/classes';
+import { HeroMetrics } from '@/lib/game/achievements';
 import { Attributes, CombatHeroClass, PlayableHeroClass } from '@/lib/game/items';
 import { PARTY_BUFF_CAP } from '@/lib/game/party-effects';
 import { CLASS_INFO, CLASS_SKILLS, CLASS_UNLOCK_LEVEL, ClassSkill } from '@/lib/game/skills';
@@ -40,6 +41,9 @@ interface SkillsBarProps {
   buffs?: Attributes;
   bossMods?: BossCombatModifiers;
   dailySkillCounts?: Record<string, number>;
+  effortCharges?: number;
+  activeClassTrial?: HeroMetrics['activeClassTrial'];
+  onOpenEvolution?: () => void;
   onChangeClass: (next: CombatHeroClass) => void;
   onCastSkill: (skill: ClassSkill) => void;
 }
@@ -75,6 +79,9 @@ export function SkillsBar({
   buffs,
   bossMods,
   dailySkillCounts = {},
+  effortCharges = 0,
+  activeClassTrial,
+  onOpenEvolution,
   onChangeClass,
   onCastSkill,
 }: SkillsBarProps) {
@@ -159,8 +166,37 @@ export function SkillsBar({
                   title="Após escolher sua classe inicial, só é possível trocar usando o Orbe do Renascimento."
                 >
                   <Lock className="w-3 h-3 text-[#ffbe5d]" />
-                  Travada até o Renascimento
+                  {currentClassDef.tier === 1 ? 'Tier 1' : 'Tier 2'}
                 </span>
+                {currentClassDef.tier === 1 && onOpenEvolution && (
+                  <button
+                    type="button"
+                    onClick={onOpenEvolution}
+                    className={`px-2.5 py-1 rounded text-[11px] font-condensed font-bold border flex items-center gap-1 transition cursor-pointer ${
+                      activeClassTrial
+                        ? 'bg-[#6133b4] border-[#925cf3] text-white hover:bg-[#7241cc]'
+                        : level >= TIER2_UNLOCK_LEVEL
+                          ? 'bg-[#24cc8f]/20 border-[#24cc8f]/60 text-[#24cc8f] hover:bg-[#24cc8f]/30'
+                          : 'bg-[#1a181d] border-[#3a3447] text-[#a8a1b5] hover:text-white'
+                    }`}
+                    title={`Evolução para Tier 2 (Nível ${TIER2_UNLOCK_LEVEL}+)`}
+                  >
+                    <Sparkles className="w-3 h-3 text-[#ffbe5d]" />
+                    {activeClassTrial
+                      ? 'Provação em Andamento'
+                      : level >= TIER2_UNLOCK_LEVEL
+                        ? 'Evoluir Classe (Tier 2)'
+                        : `Tier 2 (Nv. ${TIER2_UNLOCK_LEVEL})`}
+                  </button>
+                )}
+                {effortCharges > 0 && (
+                  <span
+                    className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-amber-950/70 text-[#ffbe5d] border border-[#ffbe5d]/50"
+                    title="Cargas de Esforço Real (máx. 2/dia, resetam à meia-noite): habilitam Dano Verdadeiro em skills de execução Tier 2."
+                  >
+                    ⚡ Esforço {effortCharges}/2
+                  </span>
+                )}
               </div>
             )}
 
@@ -338,7 +374,8 @@ export function SkillsBar({
                   attributes,
                   bossAttack,
                   bossMods,
-                  deckBonuses
+                  deckBonuses,
+                  effortCharges
                 );
                 const canCast =
                   mp >= preview.mpCost &&

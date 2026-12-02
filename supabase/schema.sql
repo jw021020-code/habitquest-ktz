@@ -5966,7 +5966,7 @@ begin
   v_catchup := public.internal_catch_up_mult(v_profile.party_id, v_profile.level, coalesce((v_metrics->>'peakLevel')::integer, v_profile.level));
 
   v_total_factor := least(20.0::numeric, (v_mins::numeric / 30.0) + (v_qs::numeric * 0.08));
-  v_effort_scale := least(2.0::numeric, greatest(0.15::numeric, v_total_factor / 2.0));
+  v_effort_scale := least(1.5::numeric, greatest(0.15::numeric, v_total_factor / 2.0));
 
   v_status_effects := case when jsonb_typeof(v_metrics->'statusEffects') = 'array' then v_metrics->'statusEffects' else '[]'::jsonb end;
   select exists (
@@ -6271,12 +6271,6 @@ begin
     raise exception 'INVALID_WORKOUT: Selecione musculação ou cárdio.';
   end if;
 
-  if v_musc then
-    if v_dur < 20 or v_dur > 240 then
-      raise exception 'INVALID_MUSC_DURATION: Treino muscular requer duração entre 20 e 240 minutos.';
-    end if;
-  end if;
-
   if v_cardio then
     if v_ctype not in ('running', 'walking', 'cycling', 'hiit') then
       raise exception 'INVALID_CARDIO_TYPE';
@@ -6485,7 +6479,7 @@ begin
 
   v_label := array_to_string(array_remove(ARRAY[
     case when v_cardio then 'Cárdio ' || v_km_eq || ' km eq.' else null end,
-    case when v_musc then 'Musculação (' || v_dur || ' min)' else null end
+    case when v_musc then (case when v_dur > 0 then 'Musculação (' || v_dur || ' min)' else 'Musculação' end) else null end
   ], null), ' + ');
 
   if v_party.id is not null then

@@ -1,7 +1,7 @@
 import gearCatalogRaw from './gear-catalog.json';
 import appearancesCatalogRaw from './appearances-catalog.json';
 import localSpritesRaw from '../../../scripts/sprites-manifest.json';
-import { getClassFamily } from './classes';
+import { getClassGearFamilies } from './classes';
 
 export type EquipmentSlot =
   | 'weapon'
@@ -15,7 +15,21 @@ export type EquipmentSlot =
 
 export type BodySize = 'broad' | 'slim';
 export type CombatHeroClass = 'warrior' | 'wizard' | 'rogue' | 'healer';
-export type PlayableHeroClass = 'apprentice' | CombatHeroClass;
+export type Tier2HeroClass =
+  | 'berserker'
+  | 'knight'
+  | 'arcane_blade'
+  | 'guardian'
+  | 'oracle'
+  | 'templar'
+  | 'herald'
+  | 'assassin'
+  | 'ranger'
+  | 'treasure_hunter'
+  | 'arcane_conjuror'
+  | 'elementalist'
+  | 'war_mage';
+export type PlayableHeroClass = 'apprentice' | CombatHeroClass | Tier2HeroClass;
 export type HeroClass = PlayableHeroClass | 'cosmetic';
 export type GearCategory = 'class' | 'seasonal' | 'armoire' | 'mystery' | 'special';
 export type GearSeason = 'winter' | 'spring' | 'summer' | 'fall';
@@ -265,8 +279,8 @@ export function hasClassAffinity(
   heroClass?: PlayableHeroClass
 ): boolean {
   if (!heroClass) return false;
-  const family = getClassFamily(heroClass);
-  return family !== 'apprentice' && item.heroClass === family;
+  const families = getClassGearFamilies(heroClass);
+  return families.includes(item.heroClass as ReturnType<typeof getClassGearFamilies>[number]);
 }
 
 export const MAX_ENHANCEMENT_LEVEL = 5;

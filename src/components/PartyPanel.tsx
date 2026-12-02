@@ -23,7 +23,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { BossCombatModifiers, PlayerStats } from '@/lib/game/formulas';
+import { BossCombatModifiers, getBossStatusValue, getEffectiveBossDefenses, PlayerStats } from '@/lib/game/formulas';
 import { HeroMetrics } from '@/lib/game/achievements';
 import { CharacterAppearance, EquippedGear } from '@/lib/game/items';
 import {
@@ -324,27 +324,90 @@ export function PartyPanel({
                   </div>
                 </div>
 
-                {/* Debuffs Ativos no Boss */}
-                {(bossMods?.vulnerable || bossMods?.weakened) && (
-                  <div className="w-full mt-3 pt-2.5 border-t border-[#342e40] flex flex-wrap items-center justify-center gap-1.5">
-                    {bossMods.vulnerable && (
-                      <span
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/70 border border-rose-500/50 text-rose-200 text-[10px] font-condensed font-bold"
-                        title="Quebra-Guarda ativo: toda a KTZ causa +20% de dano neste Boss."
-                      >
-                        🎯 Quebra-Guarda: Boss Vulnerável (+20% Dano)
-                      </span>
-                    )}
-                    {bossMods.weakened && (
-                      <span
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-950/70 border border-sky-500/50 text-sky-200 text-[10px] font-condensed font-bold"
-                        title="Maldição da Fraqueza ativa: contra-ataque do Boss reduzido em 25% para toda a KTZ."
-                      >
-                        🌀 Maldição da Fraqueza: Boss Enfraquecido (-25% Atq)
-                      </span>
-                    )}
-                  </div>
-                )}
+                {/* Defesas (ARM / RM) & Arquétipo do Boss */}
+                {(() => {
+                  const defs = getEffectiveBossDefenses(bossMods);
+                  const archLabel =
+                    bossMeta?.defenseArchetype === 'armored'
+                      ? '🛡️ Blindado Físico'
+                      : bossMeta?.defenseArchetype === 'arcane'
+                        ? '🔮 Etéreo / Arcano'
+                        : bossMeta?.defenseArchetype === 'colossus'
+                          ? '🏔️ Colosso'
+                          : '⚖️ Equilibrado';
+                  const paralyzedStacks =
+                    bossMods?.statusEffects?.find((e) => e.id === 'boss_paralyzed')?.stacks ?? 0;
+                  const blindedVal = getBossStatusValue(bossMods?.statusEffects, 'boss_blinded');
+                  const hasAnyDebuff =
+                    bossMods?.vulnerable ||
+                    bossMods?.weakened ||
+                    defs.armShredPct > 0 ||
+                    defs.mrShredPct > 0 ||
+                    paralyzedStacks > 0 ||
+                    blindedVal > 0;
+                  return (
+                    <>
+                      <div className="w-full mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-condensed font-bold">
+                        <span className="px-2 py-0.5 rounded bg-[#271b3d] border border-[#432874] text-[#d6c7ff]">
+                          {archLabel}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded border ${
+                            defs.armShredPct > 0
+                              ? 'bg-amber-950/70 border-amber-500/50 text-amber-200'
+                              : 'bg-[#23202a] border-[#3a3447] text-[#cfc8dc]'
+                          }`}
+                          title="Armadura Física: reduz dano físico de skills (Estudos e Treinos sempre ignoram ARM/RM)."
+                        >
+                          🛡️ ARM: {defs.effectiveArm} (-{defs.armReductionPct}%
+                          {defs.armShredPct > 0 ? ` · -${defs.armShredPct}% Quebrada!` : ''})
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded border ${
+                            defs.mrShredPct > 0
+                              ? 'bg-cyan-950/70 border-cyan-500/50 text-cyan-200'
+                              : 'bg-[#23202a] border-[#3a3447] text-[#cfc8dc]'
+                          }`}
+                          title="Resistência Mágica: reduz dano mágico de skills (Estudos e Treinos sempre ignoram ARM/RM)."
+                        >
+                          🔮 RM: {defs.effectiveRm} (-{defs.rmReductionPct}%
+                          {defs.mrShredPct > 0 ? ` · -${defs.mrShredPct}% Quebrada!` : ''})
+                        </span>
+                      </div>
+
+                      {hasAnyDebuff && (
+                        <div className="w-full mt-2.5 pt-2.5 border-t border-[#342e40] flex flex-wrap items-center justify-center gap-1.5">
+                          {bossMods?.vulnerable && (
+                            <span
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-950/70 border border-rose-500/50 text-rose-200 text-[10px] font-condensed font-bold"
+                              title="Vulnerável ativo: toda a KTZ causa +20% de dano neste Boss."
+                            >
+                              🎯 Boss Vulnerável (+20% Dano)
+                            </span>
+                          )}
+                          {bossMods?.weakened && (
+                            <span
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-950/70 border border-sky-500/50 text-sky-200 text-[10px] font-condensed font-bold"
+                              title="Boss Enfraquecido: contra-ataque reduzido em 25% para toda a KTZ."
+                            >
+                              🌀 Boss Enfraquecido (-25% Atq)
+                            </span>
+                          )}
+                          {paralyzedStacks > 0 && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-950/70 border border-cyan-400/50 text-cyan-200 text-[10px] font-condensed font-bold">
+                              ⚡ Paralisado ({paralyzedStacks} ações)
+                            </span>
+                          )}
+                          {blindedVal > 0 && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-950/70 border border-purple-400/50 text-purple-200 text-[10px] font-condensed font-bold">
+                              👁️ Precisão Reduzida ({blindedVal}% erro)
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
 
               {/* Buffs Coletivos Ativos na KTZ */}

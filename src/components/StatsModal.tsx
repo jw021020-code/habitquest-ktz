@@ -28,6 +28,8 @@ interface StatsModalProps {
   workoutEntries?: WorkoutEntry[];
   onAllocateStat: (stat: keyof Attributes) => void;
   onRebirth: () => void;
+  redestinyScrollAvailable?: boolean;
+  onUseRedestinyScroll?: () => void;
   onResetLocal?: () => void;
   onExportSave: () => void;
   onImportSave: (jsonText: string) => void;
@@ -49,6 +51,8 @@ export function StatsModal({
   workoutEntries = [],
   onAllocateStat,
   onRebirth,
+  redestinyScrollAvailable = false,
+  onUseRedestinyScroll,
   onResetLocal,
   onExportSave,
   onImportSave,
@@ -57,6 +61,7 @@ export function StatsModal({
   const [tab, setTab] = useState<ProfileTab>('stats');
   const [achFilter, setAchFilter] = useState<'all' | AchievementCategory>('all');
   const [confirmRebirth, setConfirmRebirth] = useState(false);
+  const [confirmRedestiny, setConfirmRedestiny] = useState(false);
   const [confirmResetLocal, setConfirmResetLocal] = useState(false);
 
   if (!open) return null;
@@ -328,6 +333,46 @@ export function StatsModal({
 
           {tab === 'backup' && (
             <div className="space-y-3">
+              {redestinyScrollAvailable && onUseRedestinyScroll && (
+                <div className="bg-[#1a181d] border border-[#ffbe5d]/60 rounded-md p-3.5 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs sm:text-sm font-condensed font-bold text-[#ffbe5d]">
+                      📜 Pergaminho de Redestino (1x Gratuito — v3.0.0)
+                    </p>
+                    <p className="text-xs text-[#cfc8dc]">
+                      Reembolsa todos os pontos de atributos, limpa a classe atual (volta para Aprendiz) e cancela qualquer Provação ativa —{' '}
+                      <strong className="text-white">preservando Nível, XP, Ouro, Inventário, Cartas e Mascotes</strong>.
+                    </p>
+                  </div>
+                  {confirmRedestiny ? (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => {
+                          onUseRedestinyScroll();
+                          setConfirmRedestiny(false);
+                        }}
+                        className="px-3 py-2 rounded bg-[#ffbe5d] hover:brightness-110 text-[#1a181d] text-xs font-condensed font-bold uppercase"
+                      >
+                        Confirmar Redestino
+                      </button>
+                      <button
+                        onClick={() => setConfirmRedestiny(false)}
+                        className="px-2.5 py-2 rounded bg-[#23202a] border border-[#3a3447] text-[#a8a1b5] text-xs font-condensed font-bold"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmRedestiny(true)}
+                      className="px-3 py-2 rounded bg-[#ffbe5d]/20 hover:bg-[#ffbe5d]/30 border border-[#ffbe5d]/50 text-[#ffbe5d] text-xs font-condensed font-bold uppercase shrink-0"
+                    >
+                      Usar Pergaminho
+                    </button>
+                  )}
+                </div>
+              )}
+
               <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3.5 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-xs sm:text-sm font-condensed font-bold text-white">

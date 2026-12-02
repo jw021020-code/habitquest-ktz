@@ -1,4 +1,4 @@
-# HabitQuest: KTZ - Know The Zero (`v2.1.0`)
+# HabitQuest: KTZ - Know The Zero (`v3.0.0`)
 
 Plataforma gamificada de acompanhamento de estudos, treinos e combate cooperativo contra Bosses com **Next.js 16**, **React 19**, **TypeScript** e **Supabase/Postgres**.
 
@@ -16,7 +16,7 @@ Configure `.env.local` com base em `.env.local.example`:
 ## Banco de Dados (Supabase)
 
 - Novo projeto: execute [supabase/schema.sql](supabase/schema.sql) e [supabase/enforce_app_version.sql](supabase/enforce_app_version.sql) no SQL Editor do Supabase.
-- Projeto existente: execute [supabase/migrations/rework_classes_v2_1_0.sql](supabase/migrations/rework_classes_v2_1_0.sql) (idempotente — já atualiza o cadeado de versão para `habitquest-ktz/2.1.0`).
+- Projeto existente: execute [supabase/migrations/release_v3_0_0.sql](supabase/migrations/release_v3_0_0.sql) (idempotente — já atualiza o cadeado de versão para `habitquest-ktz/3.0.0` e concede 1x Pergaminho de Redestino às contas existentes).
 
 ## Verificações
 
