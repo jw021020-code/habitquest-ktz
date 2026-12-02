@@ -71,8 +71,6 @@ import {
   getCardioEquivalentKm,
   MAX_DAILY_CARDIO_KM_EQ,
   MAX_DAILY_MUSC_WORKOUTS,
-  MAX_MUSC_DURATION_MINUTES,
-  MIN_MUSC_DURATION_MINUTES,
   validateCardioInput,
 } from '@/lib/game/cardio';
 import {
@@ -1009,15 +1007,6 @@ export default function HomePage() {
       const check = validateCardioInput(cType, val, entry.durationMinutes ?? 0);
       if (!check.valid) {
         showToast(`⚠️ ${check.error}`);
-        return;
-      }
-    }
-    if (entry.musculacao) {
-      const muscDur = entry.durationMinutes ?? 0;
-      if (muscDur < MIN_MUSC_DURATION_MINUTES || muscDur > MAX_MUSC_DURATION_MINUTES) {
-        showToast(
-          `⚠️ Musculação exige duração entre ${MIN_MUSC_DURATION_MINUTES} e ${MAX_MUSC_DURATION_MINUTES} min.`
-        );
         return;
       }
     }
