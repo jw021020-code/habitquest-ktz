@@ -25,6 +25,7 @@ export interface HeroMetrics {
   currentBossInstanceId?: string;
   currentBossDamage?: number;
   currentBossAssist?: number;
+  currentBossRealHabits?: number;
   bossStageHistory?: Record<string, { damage: number; assist: number }>;
   bossInstanceHistory?: Record<string, { damage: number; assist: number }>;
   totalBossDamage?: number;

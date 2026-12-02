@@ -156,12 +156,16 @@ export function PartyPanel({
 
   const localBossDmg = matchesCurrentBoss(heroMetrics) ? (heroMetrics.currentBossDamage ?? 0) : 0;
   const localBossAssist = matchesCurrentBoss(heroMetrics) ? (heroMetrics.currentBossAssist ?? 0) : 0;
+  const localBossRealHabits = matchesCurrentBoss(heroMetrics)
+    ? (heroMetrics.currentBossRealHabits ?? 0)
+    : 0;
+  const isLootEligible = localBossRealHabits > 0 || (bossStage <= 26 && localBossDmg > 0);
   const myContribution = getBossContributionReward(
-    localBossDmg,
+    isLootEligible ? localBossDmg : 0,
     bossMaxHp,
     rewardXp,
     rewardGold,
-    localBossAssist
+    isLootEligible ? localBossAssist : 0
   );
   const contributionTiers = getBossContributionTiers(bossMaxHp, rewardXp, rewardGold, bossStage);
   const nextTierInfo = getNextBossContributionTier(
@@ -308,7 +312,7 @@ export function PartyPanel({
                   </div>
                 )}
 
-                {/* Barra Grossa de HP do Boss */}
+                {/* Barra Grossa de HP do Boss com Marcos de Fase (75% / 50% / 25%) */}
                 <div className="w-full mt-2.5">
                   <div className="flex items-center justify-between text-xs font-condensed font-bold mb-1">
                     <span className="text-[#ff8b8e]">HP do Boss</span>
@@ -316,11 +320,37 @@ export function PartyPanel({
                       {bossHp} / {bossMaxHp} ({bossPct}%)
                     </span>
                   </div>
-                  <div className="w-full h-4 bg-[#271b3d] rounded-full overflow-hidden border border-[#432874] p-[1px]">
+                  <div
+                    className="relative w-full h-4 bg-[#271b3d] rounded-full overflow-hidden border border-[#432874] p-[1px]"
+                    title="Marcos de Fase em 75%, 50% e 25% HP: concedem +15 GP e +10% STA aos participantes elegíveis."
+                  >
                     <div
                       className="h-full rounded-full bg-[#ff6165] transition-all duration-300"
                       style={{ width: `${bossPct}%` }}
                     />
+                    <span className="pointer-events-none absolute top-0 bottom-0 left-[25%] w-[1.5px] bg-amber-300/75" />
+                    <span className="pointer-events-none absolute top-0 bottom-0 left-[50%] w-[1.5px] bg-amber-300/75" />
+                    <span className="pointer-events-none absolute top-0 bottom-0 left-[75%] w-[1.5px] bg-amber-300/75" />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] font-condensed font-bold">
+                    <span className="text-[#a8a1b5]">
+                      Fases: 75% · 50% · 25% (+15 GP &amp; +10% STA)
+                    </span>
+                    {isLootEligible ? (
+                      <span
+                        className="px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/50 text-emerald-300"
+                        title="Você registrou pelo menos 1 hábito real neste Boss e está elegível às recompensas do abate."
+                      >
+                        Elegível ao Loot ✓
+                      </span>
+                    ) : (
+                      <span
+                        className="px-2 py-0.5 rounded bg-amber-950/70 border border-amber-500/50 text-amber-300"
+                        title="Registre ao menos 1 Estudo ou Treino Físico neste Boss para habilitar XP, GP e drops no abate."
+                      >
+                        Registre 1 hábito para loot
+                      </span>
+                    )}
                   </div>
                 </div>
 

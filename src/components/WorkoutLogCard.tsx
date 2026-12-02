@@ -147,7 +147,8 @@ export function WorkoutLogCard({
     bossMods,
     cardioKmEq,
     catchUpMult,
-    deckBonuses
+    deckBonuses,
+    todayStats.cardioKmEq
   );
   const catchUpBonusPct = Math.round((Math.max(1, catchUpMult) - 1) * 100);
 

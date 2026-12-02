@@ -764,46 +764,48 @@ export function computeBossDefenses(
   bossStage = 1
 ): { physicalArmor: number; magicResist: number } {
   const safeStage = Math.max(1, bossStage);
-  const idx = (safeStage - 1) % 101;
+  const stageInCycle = ((safeStage - 1) % 101) + 1;
   const cycle = Math.floor((safeStage - 1) / 101);
-  const progress = idx / 100; // 0.00 -> 1.00 within cycle
   const cycleMult = 1 + cycle * 0.1;
 
-  let baseArm = 10;
-  let baseRm = 10;
+  let baseArm = 35;
+  let baseRm = 35;
   switch (archetype) {
     case 'armored':
-      baseArm = Math.round(15 + progress * 65); // 15 -> 80
-      baseRm = Math.round(5 + progress * 10); // 5 -> 15
+      baseArm = Math.round(40 + stageInCycle * 1.5);
+      baseRm = Math.round(15 + stageInCycle * 0.5);
       break;
     case 'arcane':
-      baseArm = Math.round(5 + progress * 10); // 5 -> 15
-      baseRm = Math.round(15 + progress * 65); // 15 -> 80
+      baseArm = Math.round(15 + stageInCycle * 0.5);
+      baseRm = Math.round(40 + stageInCycle * 1.5);
       break;
     case 'colossus':
-      baseArm = Math.round(15 + progress * 40); // 15 -> 55
-      baseRm = Math.round(15 + progress * 40); // 15 -> 55
+      baseArm = Math.round(40 + stageInCycle * 1.4);
+      baseRm = Math.round(40 + stageInCycle * 1.4);
       break;
     case 'balanced':
     default:
-      baseArm = Math.round(10 + progress * 30); // 10 -> 40
-      baseRm = Math.round(10 + progress * 30); // 10 -> 40
+      baseArm = Math.round(35 + stageInCycle * 1.3);
+      baseRm = Math.round(35 + stageInCycle * 1.3);
       break;
   }
 
   return {
-    physicalArmor: Math.min(120, Math.max(0, Math.round(baseArm * cycleMult))),
-    magicResist: Math.min(120, Math.max(0, Math.round(baseRm * cycleMult))),
+    physicalArmor: Math.min(180, Math.max(0, Math.round(baseArm * cycleMult))),
+    magicResist: Math.min(180, Math.max(0, Math.round(baseRm * cycleMult))),
   };
 }
 
-export function getBossAtIndexAndCycle(idx: number, cycle: number): BossDefinition {
+export function getBossAtIndexAndCycle(
+  idx: number,
+  cycle: number,
+  activeMembers = 5
+): BossDefinition {
   const safeIdx = ((idx % BOSS_CATALOG.length) + BOSS_CATALOG.length) % BOSS_CATALOG.length;
   const safeCycle = Math.max(0, cycle);
   const base = BOSS_CATALOG[safeIdx];
-  const guildHpMult = base.maxHp >= 10000 ? 3.0 : 5.5 + safeIdx * 0.18;
-  const cycleHpMult = 1 + safeCycle * 0.6;
   const stage = safeCycle * BOSS_CATALOG.length + safeIdx + 1;
+  const activeMult = Math.max(1.0, Math.max(1, activeMembers) / 5.0);
   const archetype: BossDefenseArchetype = base.defenseArchetype ?? 'balanced';
   const defenses = computeBossDefenses(archetype, stage);
 
@@ -813,7 +815,7 @@ export function getBossAtIndexAndCycle(idx: number, cycle: number): BossDefiniti
     physicalArmor: defenses.physicalArmor,
     magicResist: defenses.magicResist,
     name: safeCycle > 0 ? `${base.name} (Ciclo ${safeCycle + 1})` : base.name,
-    maxHp: Math.round((base.maxHp * guildHpMult * cycleHpMult) / 50) * 50,
+    maxHp: Math.round(((5000 + stage * 320) * (1 + 0.55 * safeCycle) * activeMult) / 100) * 100,
     attack: Math.round((base.attack + Math.floor(safeIdx * 0.18)) * (1 + safeCycle * 0.25)),
     rewardGold: Math.round(base.rewardGold * 2.5 * (1 + safeCycle * 0.4)),
     rewardXp: Math.round(base.rewardXp * 1.5 * (1 + safeCycle * 0.35)),
@@ -879,9 +881,9 @@ const BOSS_CONTRIBUTION_TIERS: TierSpec[] = [
     label: 'Ausente',
     shortLabel: 'Ausente',
     badge: '😴 Ausente',
-    requirementLabel: '0%',
+    requirementLabel: 'Sem hábito no ciclo',
     minPct: 0,
-    xpMult: 0.5,
+    xpMult: 0,
     goldMult: 0,
     drops: 0,
     equipMode: 'none',
@@ -987,7 +989,7 @@ export function getBossContributionTiers(
       requirementLabel: spec.requirementLabel,
       minPct: spec.minPct,
       minPoints,
-      xp: Math.max(1, Math.round(baseXp * spec.xpMult)),
+      xp: spec.xpMult <= 0 ? 0 : Math.max(1, Math.round(baseXp * spec.xpMult)),
       gold: spec.goldMult <= 0 ? 0 : Math.max(1, Math.round(baseGold * spec.goldMult)),
       drops: spec.drops,
       equipDropChancePct: equip.chancePct,
@@ -1052,7 +1054,7 @@ export function getBossContributionReward(
     label: spec.label,
     badge: spec.badge,
     damagePct: totalContribution <= 0 ? 0 : damagePct,
-    xp: Math.max(1, Math.round(baseXp * spec.xpMult)),
+    xp: spec.xpMult <= 0 ? 0 : Math.max(1, Math.round(baseXp * spec.xpMult)),
     gold: spec.goldMult <= 0 ? 0 : Math.max(1, Math.round(baseGold * spec.goldMult)),
     drops: spec.drops,
     equipMode: spec.equipMode,

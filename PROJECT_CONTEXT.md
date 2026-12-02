@@ -1,9 +1,15 @@
-# HabitQuest KTZ — Project Context (`v3.0.0`)
+# HabitQuest KTZ — Project Context (`v3.1.0`)
 
 ## Visão Geral
 Aplicação gamificada de estudos e treinamento físico para a guilda **KTZ - Know The Zero**, inspirada no Habitica e construída com **Next.js 16**, **React 19**, **TypeScript**, **Tailwind CSS** e **Supabase/Postgres** (auth + Realtime + RPCs `SECURITY DEFINER`).
 
-## Arquitetura Server-Authoritative (`v2.0.2` → `v2.1.0`)
+## Arquitetura Server-Authoritative (`v2.0.2` → `v3.1.0`)
+- **Rebalanceamento Econômico, Bosses Dinâmicos & Hotfixes (`v3.1.0`):**
+  - **Bosses Dinâmicos (#27+) & Marcos de Fase:** `internal_progressive_boss` escala o HP pelo estágio e nº de membros ativos nos últimos 7 dias (`(5000 + stage*320) * (1 + 0.55*cycle) * max(1, ativos7d/5)`, alvo 2,5–3 dias por Boss; `#26 Pinguim Gelado` mantido intocado). ARM/RM elevados (`35 + stage*1.3` em `balanced`; `40 + stage*1.5` em `armored`/`arcane`) mantendo hábitos reais 100% Neutros (`0%` mitigação). Marcos de fase em **75% / 50% / 25% HP** concedem `+15 GP` e `+10% STA` aos participantes elegíveis.
+  - **Anti-Freeloading Gentil:** `boss_contributions.real_habits` exige ≥1 hábito real no ciclo do Boss para elegibilidade ao loot (`Ausente` recebe `0 XP / 0 GP / 0 MP / 0 Drops`), exibido via selo **"Elegível ao Loot ✓"** em [PartyPanel.tsx](file:///c:/Users/BioBryy/Desktop/REA%20Project/app/src/components/PartyPanel.tsx).
+  - **MP Linear Sem Teto Diário & Anti-Fatiamento:** Estudos (`round(2.2 * totalFactor)`), Musculação (`5 MP`) e Cárdio (`round(kmEq * 1.4)`) geram MP linearmente sem teto diário nem por lançamento. Recalibração de fontes passivas: Check-in (`+10 MP`), Level Up (`+14/+18 MP`), Vitória de Boss (`+8/+12 MP`). Drop de Ovo/Poção proporcional ao esforço (`internal_effort_drop_chance`). `skillLevelScale` suavizado para `0.35`.
+  - **Paridade de Hábitos & Armoire Intacto:** Estudo Teórico (`34 Base XP/30m`), Questões (`0.06/q`), Musculação (`92 Base XP`, 1×/dia), Cárdio (`21 Base XP/km eq.` com curva suave `0–4 km: 100%`, `4–8 km: 60%`, `>8 km: 30%`; HIIT `0.095`), Check-in Gold suavizado (`(12 + lv*2) * streak(1..1.4)`). **Armoire mantido intacto em `40 GP` fixo sem trava de raridade.**
+  - **Hotfixes P0 (`release_v3_1_0.sql`):** Restaurados energia cumulativa `0..100` da Roleta (+2 fichas de compensação para ativos), aceleração `progressByUniverse` de Expedição de Universos, unificação de MP de treino SQL↔Frontend e arredondamento de `%` nos logs de vitória. `enforce_min_app_version()` atualizado para `'habitquest-ktz/3.1.0'`.
 - **RLS & Privilégios em [supabase/schema.sql](file:///c:/Users/BioBryy/Desktop/REA%20Project/app/supabase/schema.sql) e [supabase/migrations/harden_security.sql](file:///c:/Users/BioBryy/Desktop/REA%20Project/app/supabase/migrations/harden_security.sql):**
   - `profiles`: usuários autenticados possuem `UPDATE` apenas em cosméticos (`appearance`, `costume`, `use_costume`); toda progressão (`level`, `xp`, `gold`, `hp`, `mp`, `metrics`, `inventory`, `stable`, `study_entries`, `workout_entries`, `username`) é protegida por trigger `protect_profile_progression()`.
   - `parties`: somente RPCs `SECURITY DEFINER` alteram estado do Boss, estágio (`boss_instance_id`), debuffs persistidos (`boss_vulnerable`, `boss_weakened`) e `status_effects`.

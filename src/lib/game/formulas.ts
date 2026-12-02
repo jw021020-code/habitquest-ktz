@@ -1,4 +1,5 @@
 import { Attributes, PlayableHeroClass } from './items';
+import { computeEffectiveCardioKm } from './cardio';
 import { getClassDefinition, getClassFamily, StatusEffect } from './classes';
 import { PARTY_BUFF_CAP } from './party-effects';
 import { ClassSkill, SkillDamageProfile } from './skills';
@@ -151,7 +152,7 @@ export function computeExpectedMaxMp(level: number, totalInt: number): number {
 }
 
 export function computeSkillLevelScale(level: number): number {
-  return 1 + (getLevelScale(level) - 1) * 0.55;
+  return 1 + (getLevelScale(level) - 1) * 0.35;
 }
 
 export function computeIntSkillPowerMult(
@@ -179,6 +180,20 @@ export function computeDropChance(totalPer: number, deckDropPct = 0): number {
   const safePer = Math.max(0, totalPer);
   const base = 0.14 + (safePer * 0.36) / (safePer + 90);
   return Math.min(0.5, base + Math.max(0, deckDropPct) / 100);
+}
+
+/**
+ * Drop proporcional ao esforço (v3.1.0): elimina vantagem artificial de micro-lançamentos
+ * sem impor teto de produção (sessões maiores ganham até 1.5x chance, teto 50%).
+ */
+export function computeEffortScaledDropChance(
+  totalPer: number,
+  effortFactor: number,
+  deckDropPct = 0
+): number {
+  const base = computeDropChance(totalPer, deckDropPct);
+  const scale = Math.min(1.5, Math.max(0.05, Math.max(0, effortFactor) / 1.5));
+  return Math.min(0.5, base * scale);
 }
 
 export function computeArcaneOverchargePct(totalInt: number): number {
@@ -240,7 +255,7 @@ function applyLevelUps(
     nextMaxHp = computeExpectedMaxHp(nextLevel, attrs.con);
     nextHp = Math.min(nextMaxHp, nextHp + Math.round(nextMaxHp * 0.4));
     nextMaxMp = computeExpectedMaxMp(nextLevel, attrs.int);
-    const levelMpRestore = getClassFamily(heroClass) === 'wizard' ? 25 : 20;
+    const levelMpRestore = getClassFamily(heroClass) === 'wizard' ? 18 : 14;
     nextMp = Math.min(nextMaxMp, nextMp + levelMpRestore);
     leveledUp = true;
   }
@@ -289,7 +304,7 @@ export function grantXpAndResources(
     : opts.bossVictoryRestore
     ? Math.min(baseMaxHp, Math.min(baseMaxHp, stats.hp) + Math.round(baseMaxHp * 0.25))
     : Math.min(baseMaxHp, stats.hp);
-  const bossMpRestore = getClassFamily(stats.heroClass) === 'wizard' ? 20 : 15;
+  const bossMpRestore = getClassFamily(stats.heroClass) === 'wizard' ? 12 : 8;
   const startMp = opts.fullRestore
     ? baseMaxMp
     : opts.bossVictoryRestore
@@ -520,7 +535,7 @@ export function previewStudyReward(
   const safeQuestions = didQuestions
     ? Math.min(MAX_STUDY_QUESTIONS_PER_ENTRY, Math.max(0, questionsDone || 0))
     : 0;
-  const totalFactor = Math.min(MAX_STUDY_TOTAL_FACTOR, safeMinutes / 30 + safeQuestions * 0.08);
+  const totalFactor = Math.min(MAX_STUDY_TOTAL_FACTOR, safeMinutes / 30 + safeQuestions * 0.06);
 
   if (totalFactor <= 0) {
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
@@ -530,9 +545,9 @@ export function previewStudyReward(
 
   return computeBasePreview(
     stats,
-    26 * totalFactor,
+    34 * totalFactor,
     6 * totalFactor,
-    10 * totalFactor,
+    11 * totalFactor,
     attrs,
     bossAttack,
     bossMods,
@@ -555,7 +570,8 @@ export function previewWorkoutReward(
   bossMods?: BossCombatModifiers,
   kmEq = 0,
   catchUpMult = 1.0,
-  deckBonuses?: DeckBonusSummary
+  deckBonuses?: DeckBonusSummary,
+  todayKmEqBefore = 0
 ): RewardPreview {
   if (!cardio && !musculacao) {
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
@@ -565,9 +581,10 @@ export function previewWorkoutReward(
     return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
   }
 
-  const baseXp = (musculacao ? 68 : 0) + (cardio ? 32 * safeKmEq : 0);
-  const baseGold = (musculacao ? 10 : 0) + (cardio ? 5 * safeKmEq : 0);
-  const baseDmg = (musculacao ? 17 : 0) + (cardio ? 9 * safeKmEq : 0);
+  const effKm = cardio ? computeEffectiveCardioKm(safeKmEq, todayKmEqBefore) : 0;
+  const baseXp = (musculacao ? 92 : 0) + (cardio ? 21 * effKm : 0);
+  const baseGold = (musculacao ? 14 : 0) + (cardio ? 4 * effKm : 0);
+  const baseDmg = (musculacao ? 22 : 0) + (cardio ? 8 * effKm : 0);
   const effortScale = Math.min(1.5, Math.max(0.2, (musculacao ? 1.0 : 0) + safeKmEq / 3.0));
 
   return computeBasePreview(
@@ -747,7 +764,7 @@ export function calculateStudyReward(
   const safeQuestions = didQuestions
     ? Math.min(MAX_STUDY_QUESTIONS_PER_ENTRY, Math.max(0, questionsDone || 0))
     : 0;
-  const totalFactor = Math.min(MAX_STUDY_TOTAL_FACTOR, safeMinutes / 30 + safeQuestions * 0.08);
+  const totalFactor = Math.min(MAX_STUDY_TOTAL_FACTOR, safeMinutes / 30 + safeQuestions * 0.06);
   if (totalFactor <= 0) {
     return {
       nextStats: stats,
@@ -766,10 +783,10 @@ export function calculateStudyReward(
 
   return applyProgressReward(
     stats,
-    26 * totalFactor,
+    34 * totalFactor,
     6 * totalFactor,
-    10 * totalFactor,
-    3.5 * Math.min(4, totalFactor),
+    11 * totalFactor,
+    Math.max(1, Math.round(2.2 * totalFactor)),
     attrs,
     bossAttack,
     bossMods,
@@ -790,7 +807,8 @@ export function calculateWorkoutReward(
   bossMods?: BossCombatModifiers,
   kmEq = 0,
   catchUpMult = 1.0,
-  deckBonuses?: DeckBonusSummary
+  deckBonuses?: DeckBonusSummary,
+  todayKmEqBefore = 0
 ) {
   const safeKmEq = cardio ? Math.min(22.5, Math.max(0, Number(kmEq) || 0)) : 0;
   if ((!cardio && !musculacao) || (cardio && !musculacao && safeKmEq <= 0)) {
@@ -807,12 +825,13 @@ export function calculateWorkoutReward(
       effortFactor: 0,
     };
   }
-  const baseXp = (musculacao ? 68 : 0) + (cardio ? 32 * safeKmEq : 0);
-  const baseGold = (musculacao ? 10 : 0) + (cardio ? 5 * safeKmEq : 0);
-  const baseDmg = (musculacao ? 17 : 0) + (cardio ? 9 * safeKmEq : 0);
+  const effKm = cardio ? computeEffectiveCardioKm(safeKmEq, todayKmEqBefore) : 0;
+  const baseXp = (musculacao ? 92 : 0) + (cardio ? 21 * effKm : 0);
+  const baseGold = (musculacao ? 14 : 0) + (cardio ? 4 * effKm : 0);
+  const baseDmg = (musculacao ? 22 : 0) + (cardio ? 8 * effKm : 0);
   const baseMp =
     (musculacao ? 5 : 0) +
-    (cardio ? Math.min(9, Math.max(2, safeKmEq * 1.4)) : 0);
+    (cardio ? Math.max(1, Math.round(safeKmEq * 1.4)) : 0);
   const effortScale = Math.min(1.5, Math.max(0.2, (musculacao ? 1.0 : 0) + safeKmEq / 3.0));
   const effortFactor = Math.min(2.5, Math.max(0.3, (musculacao ? 1.5 : 0) + safeKmEq * 0.25));
 

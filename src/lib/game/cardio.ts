@@ -44,10 +44,10 @@ export const CARDIO_OPTIONS: CardioOptionMeta[] = [
     icon: '🔥',
     unit: 'min',
     needsDuration: false,
-    factor: 0.12,
+    factor: 0.095,
     maxRaw: 60,
     placeholder: 'Ex.: 25',
-    hint: 'Intensidade alta fixa: 25 min = 3,0 km eq. (máx. 60 min)',
+    hint: 'Intensidade alta fixa: 25 min ≈ 2,4 km eq. · 60 min = 5,7 km eq. (máx. 60 min)',
   },
 ];
 
@@ -232,9 +232,9 @@ export function getCardioIntensityInfo(entry: CardioLikeEntry): CardioIntensityI
 
   if (type === 'hiit') {
     const mins = Math.min(60, Math.max(0, Number(entry.durationMinutes) || 0));
-    const kmEq = Math.round(mins * 0.12 * 100) / 100;
+    const kmEq = Math.round(mins * 0.095 * 100) / 100;
     return {
-      multiplier: 0.12,
+      multiplier: 0.095,
       kmEq,
       metricLabel: `${mins} min`,
       intensityLabel: '🔥 Alta Intensidade',
@@ -292,6 +292,23 @@ export function getCardioIntensityInfo(entry: CardioLikeEntry): CardioIntensityI
  */
 export function getCardioEquivalentKm(entry: CardioLikeEntry): number {
   return getCardioIntensityInfo(entry).kmEq;
+}
+
+/**
+ * Curva suave de retorno para XP/Gold/Dano de Cárdio (v3.1.0), sem teto duro de produção:
+ * - 0 a 4 km eq. acumulados no dia: 100%
+ * - 4 a 8 km eq. acumulados no dia: 60%
+ * - Acima de 8 km eq. no dia: 30%
+ */
+export function computeEffectiveCardioKm(entryKmEq: number, todayKmEqBefore = 0): number {
+  const start = Math.max(0, Number(todayKmEqBefore) || 0);
+  const delta = Math.max(0, Number(entryKmEq) || 0);
+  if (delta <= 0) return 0;
+  const end = start + delta;
+  const seg1 = Math.max(0, Math.min(end, 4) - Math.min(start, 4));
+  const seg2 = Math.max(0, Math.min(end, 8) - Math.min(Math.max(start, 4), 8));
+  const seg3 = Math.max(0, end - Math.max(start, 8));
+  return Math.round((seg1 * 1.0 + seg2 * 0.6 + seg3 * 0.3) * 1000) / 1000;
 }
 
 export function formatCardioEntryBadge(entry: CardioLikeEntry): string {

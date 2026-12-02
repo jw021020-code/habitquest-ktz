@@ -134,7 +134,7 @@ export function DailyCheckInModal({
                       ) : bonusTag ? (
                         bonusTag
                       ) : (
-                        `${(1 + Math.min(6, (projectedStreak >= 7 ? 7 : dayNum) - 1) * 0.1).toFixed(1)}x`
+                        `${(1 + Math.min(4, (projectedStreak >= 5 ? 5 : dayNum) - 1) * 0.1).toFixed(1)}x`
                       )}
                     </span>
                     <span className="text-[9px] text-[#a8a1b5]">
@@ -160,7 +160,7 @@ export function DailyCheckInModal({
                 <Heart className="w-3.5 h-3.5" />+{reward.staRestore} STA (20%)
               </span>
               <span className="px-2.5 py-1 rounded bg-[#50b5e9]/15 border border-[#50b5e9]/40 text-[#50b5e9] flex items-center gap-1">
-                <Zap className="w-3.5 h-3.5" />+{reward.mpRestore} MP (20%)
+                <Zap className="w-3.5 h-3.5" />+{reward.mpRestore} MP
               </span>
             </div>
 

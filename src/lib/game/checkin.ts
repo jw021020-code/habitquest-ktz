@@ -61,9 +61,9 @@ export function getProjectedStreak(
 }
 
 /**
- * Calcula a recompensa de Check-in Diário (ZERO XP) escalável por Nível + Sequência (1.0x até 1.6x).
- * - Ouro: round((15 + level * 3) * streakMult)
- * - Restauração: +20% Max STA e +15 MP fixos (equilibrado entre todas as classes)
+ * Calcula a recompensa de Check-in Diário (ZERO XP) escalável por Nível + Sequência (1.0x até 1.4x).
+ * - Ouro: round((12 + level * 2) * streakMult)
+ * - Restauração: +20% Max STA e +10 MP fixos (equilibrado entre todas as classes)
  * - Marcos de sequência: Dia 3 (Ovo/Poção), Dia 5 (Ovo + Poção), Dia 7, 14, 21... (Baú do Armoire Grátis)
  */
 export function computeCheckInReward(
@@ -74,11 +74,11 @@ export function computeCheckInReward(
 ): CheckInRewardPreview {
   const safeLevel = Math.max(1, level);
   const safeStreak = Math.max(1, streak);
-  const streakMult = 1 + Math.min(6, safeStreak - 1) * 0.1;
+  const streakMult = 1 + Math.min(4, safeStreak - 1) * 0.1;
 
-  const gold = Math.round((15 + safeLevel * 3) * streakMult);
+  const gold = Math.round((12 + safeLevel * 2) * streakMult);
   const staRestore = Math.max(6, Math.round(maxHp * 0.2));
-  const mpRestore = 15;
+  const mpRestore = 10;
 
   const cycleDay = ((safeStreak - 1) % 7) + 1;
   let milestoneBonus: CheckInRewardPreview['milestoneBonus'] = 'none';
