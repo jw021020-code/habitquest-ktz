@@ -2959,9 +2959,14 @@ on conflict (user_id) do update
 -- 8. Sincronizar ARM e RM das Guildas (parties) ativas com o estágio atual
 update public.parties p
 set
-  physical_armor = b.physical_armor,
-  magic_resist = b.magic_resist
-from public.internal_progressive_boss(coalesce(p.boss_stage, 1)) b;
+  physical_armor = sub.physical_armor,
+  magic_resist = sub.magic_resist
+from (
+  select pt.id, b.physical_armor, b.magic_resist
+  from public.parties pt
+  cross join lateral public.internal_progressive_boss(coalesce(pt.boss_stage, 1)) b
+) sub
+where p.id = sub.id;
 
 -- 9. Atualizar trava de versão mínima para v3.0.0
 insert into public.app_config (id, min_client_info)
