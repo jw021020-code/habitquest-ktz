@@ -1411,13 +1411,15 @@ begin
     least(public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer), least(public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer), v_profile.mp) + v_mp_gain),
     public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer),
     v_profile.gold,
+    v_profile.buffs,
+    (v_attrs->>'int')::integer,
     v_xp_gain,
     v_gold_gain,
-    (v_attrs->>'con')::integer,
-    (v_attrs->>'int')::integer,
-    v_profile.hero_class,
     false,
-    false
+    false,
+    false,
+    (v_attrs->>'con')::integer,
+    v_profile.hero_class
   );
 
   v_stable := coalesce(v_profile.stable, '{"eggs":0,"potions":0,"pets":{}}'::jsonb);
@@ -1794,13 +1796,15 @@ begin
     least(public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer), least(public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer), v_profile.mp) + v_mp_gain),
     public.internal_expected_max_mp(v_profile.level, (v_attrs->>'int')::integer),
     v_profile.gold,
+    v_profile.buffs,
+    (v_attrs->>'int')::integer,
     v_xp_gain,
     v_gold_gain,
-    (v_attrs->>'con')::integer,
-    (v_attrs->>'int')::integer,
-    v_profile.hero_class,
     false,
-    false
+    false,
+    false,
+    (v_attrs->>'con')::integer,
+    v_profile.hero_class
   );
 
   v_stable := coalesce(v_profile.stable, '{"eggs":0,"potions":0,"pets":{}}'::jsonb);
