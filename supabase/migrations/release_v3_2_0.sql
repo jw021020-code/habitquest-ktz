@@ -1726,6 +1726,7 @@ begin
   v_vuln_mult := case when v_boss_vuln then 1.2 else 1.0 end;
   v_crit_chance := public.internal_crit_chance(v_profile.hero_class, (v_attrs->>'str')::integer, (v_attrs->>'per')::integer, v_shadow, (v_deck->>'critChancePct')::numeric);
   v_crit_overcap := public.internal_crit_overcap_bonus(v_profile.hero_class, (v_attrs->>'str')::integer, (v_attrs->>'per')::integer, v_shadow, (v_deck->>'critChancePct')::numeric);
+  v_crit_overcap := coalesce(public.internal_crit_overcap_bonus(v_profile.hero_class, (v_attrs->>'str')::integer, (v_attrs->>'per')::integer, v_shadow, (v_deck->>'critChancePct')::numeric), 0);
   v_is_crit := v_crit_guar or (random()::numeric < v_crit_chance);
   v_crit_mult := case
     when v_crit_guar then (case when v_family = 'warrior' then 1.9 else 1.75 end)
@@ -1744,7 +1745,7 @@ begin
   end if;
 
   v_xp_gain := greatest(1, round((v_base_xp * v_level_scale * greatest(1.0, v_catchup))::numeric)::integer);
-  v_gold_crit_mult := case when v_guaranteed then 1.75 when v_is_crit then 1.5 else 1.0 end;
+  v_gold_crit_mult := case when v_crit_guar then 1.75 when v_is_crit then 1.5 else 1.0 end;
   v_boss_crit_mult := case when v_is_crit then v_crit_mult + v_crit_overcap else 1.0 end;
   v_gold_gain := greatest(1, round((v_base_gold * (1.0 + (v_attrs->>'per')::numeric * 0.02) * (case when v_profile.hero_class = 'treasure_hunter' then 1.2 when v_family = 'rogue' or v_profile.hero_class = 'herald' then 1.1 else 1.0 end) * (case when v_shadow > 0 then (case when v_profile.hero_class = 'treasure_hunter' then 1.3 else 1.15 end) else 1.0 end) * v_gold_crit_mult * v_exhaust_mult * (1.0 + (v_deck->>'goldPct')::numeric / 100.0))::numeric)::integer);
   v_boss_dmg := greatest(1, round((v_base_dmg * (1.0 + (v_attrs->>'str')::numeric * 0.02 + (v_attrs->>'int')::numeric * 0.014 + (v_attrs->>'con')::numeric * 0.012 + (v_attrs->>'per')::numeric * 0.01) * (case when v_family = 'warrior' then 1.05 else 1.0 end) * v_workout_fury_mult * v_fury_mult * v_level_scale * v_boss_crit_mult * v_exhaust_mult * v_vuln_mult * (1.0 + (v_deck->>'bossDamagePct')::numeric / 100.0))::numeric)::integer);
@@ -2131,6 +2132,7 @@ begin
     v_shadow,
     (v_deck->>'critChancePct')::numeric
   );
+  v_crit_overcap := coalesce(public.internal_crit_overcap_bonus(v_profile.hero_class, (v_attrs->>'str')::integer, (v_attrs->>'per')::integer, v_shadow, (v_deck->>'critChancePct')::numeric), 0);
   v_is_crit := v_crit_guar or (random()::numeric < v_crit_chance);
   v_crit_mult := case
     when v_crit_guar then (case when v_family = 'warrior' then 1.9 else 1.75 end)
@@ -2139,7 +2141,7 @@ begin
   end;
 
   v_xp_gain := greatest(1, round(((34.0 * v_total_factor) * v_level_scale * greatest(1.0, v_catchup))::numeric)::integer);
-  v_gold_crit_mult := case when v_guaranteed then 1.75 when v_is_crit then 1.5 else 1.0 end;
+  v_gold_crit_mult := case when v_crit_guar then 1.75 when v_is_crit then 1.5 else 1.0 end;
   v_boss_crit_mult := case when v_is_crit then v_crit_mult + v_crit_overcap else 1.0 end;
   v_gold_gain := greatest(1, round(((6.0 * v_total_factor) * (1.0 + (v_attrs->>'per')::numeric * 0.02) * (case when v_profile.hero_class = 'treasure_hunter' then 1.2 when v_family = 'rogue' or v_profile.hero_class = 'herald' then 1.1 else 1.0 end) * (case when v_shadow > 0 then (case when v_profile.hero_class = 'treasure_hunter' then 1.3 else 1.15 end) else 1.0 end) * v_gold_crit_mult * v_exhaust_mult * (1.0 + (v_deck->>'goldPct')::numeric / 100.0))::numeric)::integer);
   v_boss_dmg := greatest(1, round(((11.0 * v_total_factor) * (1.0 + (v_attrs->>'str')::numeric * 0.02 + (v_attrs->>'int')::numeric * 0.014 + (v_attrs->>'con')::numeric * 0.012 + (v_attrs->>'per')::numeric * 0.01) * (case when v_family = 'warrior' then 1.05 else 1.0 end) * v_overcharge_mult * v_level_scale * v_boss_crit_mult * v_exhaust_mult * v_vuln_mult * (1.0 + (v_deck->>'bossDamagePct')::numeric / 100.0))::numeric)::integer);
@@ -2621,7 +2623,7 @@ begin
     when v_shadow_crit then (case when v_family = 'warrior' then 1.65 else 1.5 end)
     else 1.0
   end;
-  if v_guaranteed or v_natural_crit then
+  if v_crit_guar or v_shadow_crit then
     v_crit_mult := v_crit_mult + v_crit_overcap;
   end if;
 
