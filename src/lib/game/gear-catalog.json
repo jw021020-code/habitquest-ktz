@@ -207,7 +207,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "class",
-    "price": 616,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 22,
@@ -418,7 +418,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "class",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 15,
       "int": 2,
@@ -433,7 +433,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 150,
+    "price": 0,
     "stats": {
       "str": 22,
       "int": 0,
@@ -448,7 +448,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 170,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 6,
@@ -463,7 +463,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 200,
+    "price": 0,
     "stats": {
       "str": 13,
       "int": 0,
@@ -478,7 +478,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 200,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 8,
@@ -493,7 +493,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 200,
+    "price": 0,
     "stats": {
       "str": 13,
       "int": 0,
@@ -508,7 +508,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 120,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 6,
@@ -538,7 +538,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 130,
+    "price": 140,
     "stats": {
       "str": 0,
       "int": 13,
@@ -616,7 +616,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 16,
       "int": 0,
@@ -631,7 +631,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -646,7 +646,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 16,
@@ -661,7 +661,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 16,
       "int": 0,
@@ -676,7 +676,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 102,
+    "price": 108,
     "stats": {
       "str": 17,
       "int": 0,
@@ -691,7 +691,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 175,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 11,
@@ -1113,7 +1113,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 266,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 1,
@@ -1178,7 +1178,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 266,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 1,
@@ -1243,7 +1243,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 266,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 1,
@@ -1308,7 +1308,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 10,
       "int": 1,
@@ -1373,7 +1373,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 10,
       "int": 1,
@@ -1438,7 +1438,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 10,
       "int": 1,
@@ -1503,7 +1503,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 10,
       "int": 1,
@@ -1568,7 +1568,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 10,
       "int": 1,
@@ -1633,7 +1633,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 10,
       "int": 1,
@@ -1698,7 +1698,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 10,
       "int": 1,
@@ -1763,7 +1763,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -1779,7 +1779,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 1,
       "int": 14,
@@ -1828,7 +1828,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -1844,7 +1844,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 1,
       "int": 14,
@@ -1893,7 +1893,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -1909,7 +1909,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 1,
       "int": 14,
@@ -1958,7 +1958,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -1974,7 +1974,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 1,
       "int": 15,
@@ -2023,7 +2023,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -2039,7 +2039,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 1,
       "int": 15,
@@ -2088,7 +2088,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -2104,7 +2104,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 1,
       "int": 15,
@@ -2153,7 +2153,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -2217,7 +2217,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -2233,7 +2233,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 1,
       "int": 15,
@@ -2266,7 +2266,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 120,
+    "price": 0,
     "stats": {
       "str": 22,
       "int": 0,
@@ -2297,7 +2297,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -2313,7 +2313,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 1,
       "int": 15,
@@ -2362,7 +2362,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -2378,7 +2378,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 15,
@@ -2427,7 +2427,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -2443,7 +2443,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 15,
@@ -2492,7 +2492,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -2508,7 +2508,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 15,
@@ -2557,7 +2557,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 1,
@@ -2573,7 +2573,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 15,
@@ -2622,7 +2622,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 12,
       "int": 1,
@@ -2638,7 +2638,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 15,
@@ -2687,7 +2687,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 12,
       "int": 1,
@@ -2703,7 +2703,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 448,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 16,
@@ -2752,7 +2752,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 12,
       "int": 1,
@@ -2768,7 +2768,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 448,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 16,
@@ -2817,7 +2817,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 12,
       "int": 1,
@@ -2833,7 +2833,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 448,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 16,
@@ -2882,7 +2882,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 12,
       "int": 1,
@@ -2898,7 +2898,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 448,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 16,
@@ -2947,7 +2947,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 12,
       "int": 1,
@@ -2963,7 +2963,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 448,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 16,
@@ -3012,7 +3012,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 12,
       "int": 1,
@@ -3028,7 +3028,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 462,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 16,
@@ -3077,7 +3077,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 336,
+    "price": 0,
     "stats": {
       "str": 12,
       "int": 1,
@@ -3093,7 +3093,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 462,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 16,
@@ -3142,7 +3142,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 336,
+    "price": 0,
     "stats": {
       "str": 12,
       "int": 1,
@@ -3158,7 +3158,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 462,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 16,
@@ -3207,7 +3207,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 336,
+    "price": 0,
     "stats": {
       "str": 12,
       "int": 1,
@@ -3223,7 +3223,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 462,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 16,
@@ -3288,7 +3288,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 350,
+    "price": 0,
     "stats": {
       "str": 13,
       "int": 1,
@@ -3304,7 +3304,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 462,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 16,
@@ -3353,7 +3353,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 350,
+    "price": 0,
     "stats": {
       "str": 13,
       "int": 1,
@@ -3369,7 +3369,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 490,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 18,
@@ -3386,7 +3386,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 364,
+    "price": 0,
     "stats": {
       "str": 13,
       "int": 1,
@@ -3402,7 +3402,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 490,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 18,
@@ -3451,7 +3451,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 364,
+    "price": 0,
     "stats": {
       "str": 13,
       "int": 1,
@@ -3467,7 +3467,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 490,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 18,
@@ -3516,7 +3516,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 378,
+    "price": 0,
     "stats": {
       "str": 14,
       "int": 1,
@@ -3532,7 +3532,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 504,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 18,
@@ -3581,7 +3581,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 378,
+    "price": 0,
     "stats": {
       "str": 14,
       "int": 1,
@@ -3597,7 +3597,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 532,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 19,
@@ -3646,7 +3646,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 378,
+    "price": 0,
     "stats": {
       "str": 14,
       "int": 1,
@@ -3694,7 +3694,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 532,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 19,
@@ -3711,7 +3711,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 14,
       "int": 1,
@@ -3759,7 +3759,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 546,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 19,
@@ -3776,7 +3776,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 14,
       "int": 1,
@@ -3792,7 +3792,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 546,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 19,
@@ -3841,7 +3841,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 14,
       "int": 1,
@@ -3857,7 +3857,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 574,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 21,
@@ -3906,7 +3906,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 15,
       "int": 1,
@@ -3954,7 +3954,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 574,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 21,
@@ -3971,7 +3971,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 15,
       "int": 1,
@@ -4019,7 +4019,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 588,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 21,
@@ -4036,7 +4036,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 15,
       "int": 1,
@@ -4084,7 +4084,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 588,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 21,
@@ -4101,7 +4101,7 @@
     "slot": "weapon",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 15,
       "int": 2,
@@ -4149,7 +4149,7 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 616,
+    "price": 0,
     "stats": {
       "str": 2,
       "int": 22,
@@ -4650,7 +4650,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 5,
       "int": 0,
@@ -4726,7 +4726,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 4,
       "int": 4,
@@ -4786,7 +4786,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 131,
     "stats": {
       "str": 7,
       "int": 0,
@@ -4802,7 +4802,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 15,
       "int": 0,
@@ -4832,7 +4832,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 8,
@@ -4847,7 +4847,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -4908,7 +4908,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 15,
       "int": 0,
@@ -4939,7 +4939,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 15,
       "int": 0,
@@ -4984,7 +4984,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 8,
@@ -5044,7 +5044,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 6,
       "int": 6,
@@ -5059,7 +5059,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 9,
       "int": 0,
@@ -5119,7 +5119,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 5,
       "int": 5,
@@ -5316,7 +5316,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 0,
       "int": 6,
@@ -5436,7 +5436,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 15,
       "int": 0,
@@ -6218,7 +6218,7 @@
     "slot": "weapon",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 13,
       "int": 0,
@@ -6473,7 +6473,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "class",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 5,
       "int": 9,
@@ -6623,7 +6623,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "class",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 2,
@@ -6713,7 +6713,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 150,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 0,
@@ -6728,7 +6728,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 170,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 6,
@@ -6743,7 +6743,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 200,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 13,
@@ -6758,7 +6758,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 120,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 6,
@@ -6773,7 +6773,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 175,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 6,
@@ -6878,7 +6878,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -6893,7 +6893,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 16,
@@ -6908,7 +6908,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 102,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -6923,7 +6923,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 102,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -6938,7 +6938,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 102,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -6953,7 +6953,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 102,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -7333,7 +7333,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 266,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -7381,7 +7381,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 266,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -7397,7 +7397,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 266,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -7445,7 +7445,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 266,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -7461,7 +7461,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 266,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -7509,7 +7509,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 266,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -7540,7 +7540,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -7588,7 +7588,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 266,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -7619,7 +7619,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -7667,7 +7667,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -7683,7 +7683,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -7731,7 +7731,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -7747,7 +7747,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -7795,7 +7795,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -7811,7 +7811,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -7859,7 +7859,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -7890,7 +7890,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -7938,7 +7938,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -7954,7 +7954,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -8002,7 +8002,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -8018,7 +8018,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -8066,7 +8066,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 280,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -8082,7 +8082,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -8130,7 +8130,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -8161,7 +8161,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -8209,7 +8209,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -8225,7 +8225,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -8273,7 +8273,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -8289,7 +8289,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -8337,7 +8337,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -8368,7 +8368,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -8416,7 +8416,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -8447,7 +8447,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 1,
@@ -8495,7 +8495,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 294,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 6,
@@ -8511,7 +8511,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -8559,7 +8559,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -8575,7 +8575,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -8623,7 +8623,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -8639,7 +8639,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 120,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 0,
@@ -8654,7 +8654,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -8702,7 +8702,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -8733,7 +8733,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -8781,7 +8781,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -8797,7 +8797,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -8845,7 +8845,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -8861,7 +8861,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -8909,7 +8909,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -8925,7 +8925,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -8973,7 +8973,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 308,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -9004,7 +9004,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -9052,7 +9052,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -9068,7 +9068,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -9116,7 +9116,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -9132,7 +9132,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -9180,7 +9180,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -9196,7 +9196,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -9244,7 +9244,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -9260,7 +9260,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -9308,7 +9308,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -9339,7 +9339,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -9387,7 +9387,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -9403,7 +9403,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -9451,7 +9451,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 322,
+    "price": 0,
     "stats": {
       "str": 3,
       "int": 7,
@@ -9467,7 +9467,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 336,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -9515,7 +9515,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 336,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 7,
@@ -9546,7 +9546,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 336,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -9594,7 +9594,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 336,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 7,
@@ -9610,7 +9610,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 336,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 1,
@@ -9658,7 +9658,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 336,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 7,
@@ -9690,7 +9690,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 350,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 8,
@@ -9722,7 +9722,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 350,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 1,
@@ -9770,7 +9770,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 350,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 8,
@@ -9786,7 +9786,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 364,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 1,
@@ -9849,7 +9849,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 364,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 8,
@@ -9865,7 +9865,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 364,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 1,
@@ -9913,7 +9913,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 364,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 8,
@@ -9929,7 +9929,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 364,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 1,
@@ -9977,7 +9977,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 378,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 8,
@@ -9993,7 +9993,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 378,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 1,
@@ -10041,7 +10041,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 378,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 8,
@@ -10057,7 +10057,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 378,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 1,
@@ -10089,7 +10089,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 378,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 1,
@@ -10105,7 +10105,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 378,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 8,
@@ -10153,7 +10153,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 1,
@@ -10169,7 +10169,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 9,
@@ -10233,7 +10233,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 9,
@@ -10249,7 +10249,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 1,
@@ -10297,7 +10297,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 9,
@@ -10313,7 +10313,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 392,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 1,
@@ -10345,7 +10345,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 1,
@@ -10361,7 +10361,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 9,
@@ -10409,7 +10409,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 1,
@@ -10425,7 +10425,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 9,
@@ -10473,7 +10473,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 1,
@@ -10489,7 +10489,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 406,
+    "price": 0,
     "stats": {
       "str": 4,
       "int": 9,
@@ -10537,7 +10537,7 @@
     "slot": "armor",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 9,
       "int": 2,
@@ -10553,7 +10553,7 @@
     "slot": "armor",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 420,
+    "price": 0,
     "stats": {
       "str": 5,
       "int": 9,
@@ -11740,7 +11740,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 5,
       "int": 5,
@@ -11755,7 +11755,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 8,
       "int": 0,
@@ -11770,7 +11770,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -11785,7 +11785,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 5,
       "int": 6,
@@ -11800,7 +11800,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 9,
       "int": 0,
@@ -11815,7 +11815,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 5,
@@ -11845,7 +11845,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -11875,7 +11875,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 15,
@@ -11950,7 +11950,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -11980,7 +11980,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -11995,7 +11995,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -12025,7 +12025,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 7,
@@ -12055,7 +12055,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 7,
       "int": 0,
@@ -12085,7 +12085,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -12100,7 +12100,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -12145,7 +12145,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 8,
       "int": 8,
@@ -12160,7 +12160,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 7,
@@ -12175,7 +12175,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 15,
       "int": 0,
@@ -12190,7 +12190,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 0,
       "int": 6,
@@ -12220,7 +12220,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 9,
@@ -12280,7 +12280,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 5,
       "int": 0,
@@ -12325,7 +12325,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 0,
@@ -12355,7 +12355,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -12370,7 +12370,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -12400,7 +12400,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 10,
@@ -12505,7 +12505,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 6,
       "int": 6,
@@ -12520,7 +12520,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -12610,7 +12610,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 7,
@@ -12625,7 +12625,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 0,
@@ -13135,7 +13135,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 8,
       "int": 8,
@@ -13180,7 +13180,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -13300,7 +13300,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 15,
       "int": 0,
@@ -13360,7 +13360,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 8,
       "int": 0,
@@ -13450,7 +13450,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 8,
       "int": 0,
@@ -13465,7 +13465,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 8,
       "int": 0,
@@ -13480,7 +13480,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 7,
@@ -13525,7 +13525,7 @@
     "slot": "armor",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 9,
       "int": 0,
@@ -13885,7 +13885,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 150,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 22,
@@ -13900,7 +13900,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 170,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 6,
@@ -13915,7 +13915,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 200,
+    "price": 0,
     "stats": {
       "str": 13,
       "int": 12,
@@ -13930,7 +13930,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 120,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 6,
@@ -14035,7 +14035,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -14050,7 +14050,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -14065,7 +14065,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -14080,7 +14080,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 16,
       "int": 0,
@@ -14095,7 +14095,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 102,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -14110,7 +14110,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 102,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 17,
@@ -15826,7 +15826,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 120,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 22,
@@ -19317,7 +19317,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 5,
       "int": 5,
@@ -19332,7 +19332,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 5,
@@ -19362,7 +19362,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 5,
       "int": 5,
@@ -19392,7 +19392,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 5,
@@ -19407,7 +19407,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -19422,7 +19422,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 7,
       "int": 0,
@@ -19437,7 +19437,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 5,
       "int": 5,
@@ -19452,7 +19452,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 0,
       "int": 6,
@@ -19467,7 +19467,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 6,
       "int": 5,
@@ -19482,7 +19482,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 0,
       "int": 9,
@@ -19497,7 +19497,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 9,
       "int": 0,
@@ -19512,7 +19512,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 8,
@@ -19557,7 +19557,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 15,
@@ -19587,7 +19587,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -19647,7 +19647,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 8,
@@ -19662,7 +19662,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 13,
@@ -19752,7 +19752,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -19842,7 +19842,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -19917,7 +19917,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 5,
       "int": 5,
@@ -19992,7 +19992,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 8,
@@ -20007,7 +20007,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 15,
@@ -20097,7 +20097,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 6,
       "int": 0,
@@ -20202,7 +20202,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -20217,7 +20217,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 8,
       "int": 0,
@@ -20457,7 +20457,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 8,
       "int": 0,
@@ -20652,7 +20652,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 5,
       "int": 5,
@@ -20727,7 +20727,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -20877,7 +20877,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 8,
@@ -20892,7 +20892,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 4,
       "int": 4,
@@ -20907,7 +20907,7 @@
     "slot": "head",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 5,
       "int": 5,
@@ -21267,7 +21267,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 150,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 0,
@@ -21282,7 +21282,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 170,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 6,
@@ -21297,7 +21297,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 120,
+    "price": 0,
     "stats": {
       "str": 6,
       "int": 6,
@@ -21312,7 +21312,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 200,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 0,
@@ -21372,7 +21372,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 16,
@@ -21387,7 +21387,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 16,
       "int": 0,
@@ -21402,7 +21402,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 96,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 16,
@@ -21417,7 +21417,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 102,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 0,
@@ -22438,14 +22438,14 @@
     "name": "Escudo Pi",
     "notes": "Nós te desafiamos a calcular a relação entre a circunferência deste escudo e a sua delícia! Não confere benefícios.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "special",
-    "price": 25,
+    "price": 35,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 4,
+      "con": 1,
+      "per": 1
     }
   },
   {
@@ -22615,7 +22615,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 120,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 0,
@@ -24035,14 +24035,14 @@
     "name": "Escudo Congela-Tempo",
     "notes": "Congele o tempo e conquiste suas tarefas! Não concede benefícios. Item de Assinante, Janeiro de 2017.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 75,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 6,
+      "con": 2,
+      "per": 2
     }
   },
   {
@@ -24050,14 +24050,14 @@
     "name": "Escudo de Lava",
     "notes": "Este bruto escudo de pedras derretidas te protege contra seus maus hábitos mas não irá queimar suas mãos. Não concede benefícios. Item de Assinante, Agosto de 2017.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 75,
     "stats": {
-      "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "str": 1,
+      "int": 6,
+      "con": 1,
+      "per": 2
     }
   },
   {
@@ -24065,14 +24065,14 @@
     "name": "Manual de Feitiçaria",
     "notes": "Este livro irá te guiar durante seu caminho à feitiçaria. Não concede benefícios. Item de Assinante, Setembro de 2017.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 135,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 10,
+      "con": 2,
+      "per": 3
     }
   },
   {
@@ -24125,14 +24125,14 @@
     "name": "Monte dos Livros Mágicos",
     "notes": "Construir seu conhecimento sobre feitiçaria precisa de muita leitura, mas com certeza irá aproveitar sua educação. Não confere benefícios. Item de Assinante de Setembro de 2022.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 145,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 10,
+      "con": 3,
+      "per": 3
     }
   },
   {
@@ -24140,14 +24140,14 @@
     "name": "Faíscas Arcanas",
     "notes": "Luzes mágicas iluminarão o interior do seu esconderijo em forma de bolha, ou qualquer outro lugar onde você precise de um pouco de luz! Não confere nenhum benefício. Item exclusivo para assinantes, agosto de 2024.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 13,
+      "con": 3,
+      "per": 4
     }
   },
   {
@@ -24155,14 +24155,14 @@
     "name": "Cajado de Mago Heliotrópio",
     "notes": "O rubi brilhante neste bastão extrai seu poder do sol do final do verão. Não confere nenhum benefício. Item para assinantes de setembro de 2024",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "str": 1,
+      "int": 15,
+      "con": 4,
+      "per": 5
     }
   },
   {
@@ -24170,14 +24170,14 @@
     "name": "Cajado do Gelidificador",
     "notes": "Decore qualquer paisagem externa com uma camada brilhante de gelo, como diamantes. Não confere nenhum benefício. Item exclusivo para assinantes, janeiro de 2025.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 155,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 11,
+      "con": 2,
+      "per": 4
     }
   },
   {
@@ -24200,14 +24200,14 @@
     "name": "Escudo do Brilho Solar",
     "notes": "Disipa a obscuridade e brinda raios cálidos e alegres dondequiera que estes. Descubra o benefício. Artigo para assinantes de junho de 2025.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 80,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 6,
+      "con": 3,
+      "per": 2
     }
   },
   {
@@ -24230,14 +24230,14 @@
     "name": "Escudo Congelado",
     "notes": "Este escudo robusto de rocha gelada protege você de maus hábitos, mas não congelará suas mãos. Não oferece nenhum benefício. Item exclusivo para assinantes, novembro de 2025.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 35,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 3,
+      "con": 2,
+      "per": 1
     }
   },
   {
@@ -24245,14 +24245,14 @@
     "name": "Nightfall Shield",
     "notes": "Let the moon’s shining light protect you from dangers in the dark. Confers no benefit. May 2026 Subscriber Item.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 80,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 7,
+      "con": 1,
+      "per": 3
     }
   },
   {
@@ -24275,14 +24275,14 @@
     "name": "Oceanmancer's Briny Bubble",
     "notes": "Tumultuous waters bend to your mighty magical will. Confers no benefit. July 2026 Subscriber Item.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 145,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 9,
+      "con": 4,
+      "per": 3
     }
   },
   {
@@ -24305,14 +24305,14 @@
     "name": "Optical Orb",
     "notes": "Spy, weapon, or little floating buddy? Your call. Confers no benefit. October 2026 Subscriber Item.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 13,
+      "con": 3,
+      "per": 5
     }
   },
   {
@@ -24320,13 +24320,13 @@
     "name": "Sparkly Snow",
     "notes": "Don’t worry, it’s just a little glitter! Confers no benefit. December 2026 Subscriber Item.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 35,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
+      "int": 4,
+      "con": 2,
       "per": 0
     }
   },
@@ -24335,14 +24335,14 @@
     "name": "Frostflame Fireball",
     "notes": "The intensity of fire melds with the harsh cold of midwinter frost to form this powerful magic weapon. Confers no benefit. January 2027 Subscriber Item.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "str": 1,
+      "int": 16,
+      "con": 3,
+      "per": 5
     }
   },
   {
@@ -24365,14 +24365,14 @@
     "name": "Escudo Relógio",
     "notes": "O tempo está do seu lado com esse eminente escudo relógio! Não concede benefícios. Item de Assinante, Junho de 3015.",
     "slot": "shield",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 35,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 3,
+      "con": 1,
+      "per": 2
     }
   },
   {
@@ -24427,7 +24427,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 5,
@@ -24442,7 +24442,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -24457,7 +24457,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -24502,7 +24502,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 16,
       "int": 0,
@@ -24547,7 +24547,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 8,
       "int": 0,
@@ -24622,7 +24622,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -24637,7 +24637,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 6,
       "int": 0,
@@ -24667,7 +24667,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 8,
@@ -24697,7 +24697,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 5,
@@ -24922,7 +24922,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 104,
     "stats": {
       "str": 0,
       "int": 0,
@@ -25552,7 +25552,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 4,
       "int": 4,
@@ -25627,7 +25627,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 8,
@@ -25672,7 +25672,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 108,
     "stats": {
       "str": 0,
       "int": 8,
@@ -25717,7 +25717,7 @@
     "slot": "shield",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 113,
     "stats": {
       "str": 0,
       "int": 9,
@@ -25790,13 +25790,13 @@
     "name": "Colar de Rubi",
     "notes": "Um bonito colar de rubi! Não concede benefícios. Equipamento Edição Especial de Convenção.",
     "slot": "body",
-    "heroClass": "cosmetic",
+    "heroClass": "warrior",
     "category": "special",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
+      "str": 7,
       "int": 0,
-      "con": 0,
+      "con": 5,
       "per": 0
     }
   },
@@ -25805,13 +25805,13 @@
     "name": "Colar Dourado",
     "notes": "Um bonito colar de ouro! Não concede benefícios. Equipamento Edição Especial de Convenção.",
     "slot": "body",
-    "heroClass": "cosmetic",
+    "heroClass": "healer",
     "category": "special",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
-      "int": 0,
-      "con": 0,
+      "str": 2,
+      "int": 3,
+      "con": 7,
       "per": 0
     }
   },
@@ -25820,14 +25820,14 @@
     "name": "Colar de Ébano",
     "notes": "Um bonito colar de ébano! Não concede benefícios. Equipamento Edição Especial de Convenção.",
     "slot": "body",
-    "heroClass": "cosmetic",
+    "heroClass": "rogue",
     "category": "special",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
+      "str": 4,
       "int": 0,
-      "con": 0,
-      "per": 0
+      "con": 2,
+      "per": 6
     }
   },
   {
@@ -25837,7 +25837,7 @@
     "slot": "body",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 24,
+    "price": 27,
     "stats": {
       "str": 1,
       "int": 1,
@@ -25852,11 +25852,11 @@
     "slot": "body",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 20,
+    "price": 95,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
+      "int": 3,
+      "con": 6,
       "per": 0
     },
     "season": "summer"
@@ -25868,11 +25868,11 @@
     "slot": "body",
     "heroClass": "wizard",
     "category": "seasonal",
-    "price": 20,
+    "price": 95,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
+      "int": 6,
+      "con": 3,
       "per": 0
     },
     "season": "summer"
@@ -25916,12 +25916,12 @@
     "slot": "body",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 20,
+    "price": 95,
     "stats": {
-      "str": 0,
+      "str": 3,
       "int": 0,
-      "con": 0,
-      "per": 0
+      "con": 2,
+      "per": 4
     },
     "season": "summer"
   },
@@ -25932,11 +25932,11 @@
     "slot": "body",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 20,
+    "price": 95,
     "stats": {
-      "str": 0,
+      "str": 6,
       "int": 0,
-      "con": 0,
+      "con": 3,
       "per": 0
     },
     "season": "summer"
@@ -25948,7 +25948,7 @@
     "slot": "body",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 175,
+    "price": 0,
     "stats": {
       "str": 11,
       "int": 0,
@@ -25963,11 +25963,11 @@
     "slot": "body",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
+      "str": 7,
       "int": 0,
-      "con": 0,
+      "con": 8,
       "per": 0
     }
   },
@@ -25978,11 +25978,11 @@
     "slot": "body",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
+      "str": 8,
       "int": 0,
-      "con": 0,
+      "con": 7,
       "per": 0
     }
   },
@@ -26036,13 +26036,13 @@
     "name": "Brafoneiras Polaris",
     "notes": "Estas pauldrons cintilantes são fortes, mas repousam sobre seus ombros tão leves quanto um raio de luz dançante. Não confere nenhum benefício. Janeiro de 2019 Item de Assinante.",
     "slot": "body",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
+      "int": 7,
+      "con": 5,
       "per": 0
     }
   },
@@ -26158,7 +26158,7 @@
     "slot": "body",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 12,
@@ -26321,13 +26321,13 @@
     "name": "Capa Poderosa",
     "notes": "Sibila com força e beleza. Não concede benefícios. Equipamento Edição Especial de Convenção.",
     "slot": "back",
-    "heroClass": "cosmetic",
+    "heroClass": "warrior",
     "category": "special",
-    "price": 25,
+    "price": 95,
     "stats": {
-      "str": 0,
+      "str": 6,
       "int": 0,
-      "con": 0,
+      "con": 3,
       "per": 0
     }
   },
@@ -26336,14 +26336,14 @@
     "name": "Capa Furtiva",
     "notes": "Tecida com sombras e sussurros. Não concede benefícios. Equipamento Edição Especial de Convenção.",
     "slot": "back",
-    "heroClass": "cosmetic",
+    "heroClass": "rogue",
     "category": "special",
-    "price": 25,
+    "price": 95,
     "stats": {
-      "str": 0,
+      "str": 3,
       "int": 0,
       "con": 0,
-      "per": 0
+      "per": 6
     }
   },
   {
@@ -26353,7 +26353,7 @@
     "slot": "back",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 24,
+    "price": 27,
     "stats": {
       "str": 1,
       "int": 1,
@@ -26368,7 +26368,7 @@
     "slot": "back",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 175,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 6,
@@ -26381,14 +26381,14 @@
     "name": "Véu Talhado em Neve",
     "notes": "Este véu translúcido faz com que pareça que você está cercado por uma elegante formação de neve. Não concede benefícios.",
     "slot": "back",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "special",
-    "price": 25,
+    "price": 95,
     "stats": {
       "str": 0,
-      "int": 0,
+      "int": 6,
       "con": 0,
-      "per": 0
+      "per": 3
     }
   },
   {
@@ -26591,13 +26591,13 @@
     "name": "Asas Douradas",
     "notes": "Essas asas brilhantes tem penas que reluzem à luz do sol! Não concede benefícios. Item de Assinante, Fevereiro de 2014.",
     "slot": "back",
-    "heroClass": "cosmetic",
+    "heroClass": "healer",
     "category": "mystery",
-    "price": 25,
+    "price": 95,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
+      "int": 3,
+      "con": 6,
       "per": 0
     }
   },
@@ -26846,13 +26846,13 @@
     "name": "Asas Deslumbrantes do Dragão",
     "notes": "Voe para reinos incalculáveis com essas asas iridescentes. Não confere benefícios. Item de Assinante em Maio de 2019.",
     "slot": "back",
-    "heroClass": "cosmetic",
+    "heroClass": "warrior",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
+      "str": 8,
       "int": 0,
-      "con": 0,
+      "con": 4,
       "per": 0
     }
   },
@@ -26951,14 +26951,14 @@
     "name": "Asas da Fênix de Gelo",
     "notes": "As penas nevadas destas asas lhe darão a velocidade de um vendaval de inverno. Não confere nenhum benefício. Item para assinantes de Dezembro 2020.",
     "slot": "back",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 9,
+      "con": 2,
+      "per": 4
     }
   },
   {
@@ -26966,14 +26966,14 @@
     "name": "Asas do Dragão de Nebulosa",
     "notes": "Voe pelo céu estrelado e fique no meio das constelações! Não confere benefícios. Item de Assinante de Maio de 2021.",
     "slot": "back",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
+      "int": 8,
       "con": 0,
-      "per": 0
+      "per": 4
     }
   },
   {
@@ -27071,14 +27071,14 @@
     "name": "Asas da Noite",
     "notes": "Siga o brilho da estrela noturna e voe para reinos estranhos com estas asas. Não confere benefícios. Item de Assinante de Maio de 2023.",
     "slot": "back",
-    "heroClass": "cosmetic",
+    "heroClass": "rogue",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
+      "str": 4,
       "int": 0,
       "con": 0,
-      "per": 0
+      "per": 8
     }
   },
   {
@@ -27131,14 +27131,14 @@
     "name": "Asas de Dragão Dourado",
     "notes": "Estas magníficas asas têm o brilho do ouro puro, mas são leves como uma pena. Não conferem nenhum benefício. Item exclusivo para assinantes, maio de 2024.",
     "slot": "back",
-    "heroClass": "cosmetic",
+    "heroClass": "warrior",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
+      "str": 9,
       "int": 0,
-      "con": 0,
-      "per": 0
+      "con": 4,
+      "per": 2
     }
   },
   {
@@ -27176,13 +27176,13 @@
     "name": "Auréola de brilho solar",
     "notes": "Leve consigo um brilho acolhedor enquanto realiza suas tarefas diárias. Não confere nenhum benefício. Item exclusivo para assinantes, junho de 2025.",
     "slot": "back",
-    "heroClass": "cosmetic",
+    "heroClass": "healer",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
+      "int": 4,
+      "con": 8,
       "per": 0
     }
   },
@@ -27268,7 +27268,7 @@
     "slot": "back",
     "heroClass": "cosmetic",
     "category": "armoire",
-    "price": 100,
+    "price": 0,
     "stats": {
       "str": 0,
       "int": 6,
@@ -27283,7 +27283,7 @@
     "slot": "headAccessory",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 175,
+    "price": 0,
     "stats": {
       "str": 7,
       "int": 6,
@@ -27822,13 +27822,13 @@
     "name": "Asas do Pensamento",
     "notes": "Deixe sua imaginação voar! Não concede benefícios. Item de Assinante, Fevereiro de 2015.",
     "slot": "headAccessory",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 95,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
+      "int": 5,
+      "con": 4,
       "per": 0
     }
   },
@@ -27852,13 +27852,13 @@
     "name": "Chifres Congelados de Duende",
     "notes": "Essa galhada gélida brilha com a luz das auroras invernais. Não concede benefícios. Item de Assinante, Janeiro de 2018.",
     "slot": "headAccessory",
-    "heroClass": "cosmetic",
+    "heroClass": "healer",
     "category": "mystery",
-    "price": 25,
+    "price": 95,
     "stats": {
-      "str": 0,
+      "str": 4,
       "int": 0,
-      "con": 0,
+      "con": 5,
       "per": 0
     }
   },
@@ -27897,13 +27897,13 @@
     "name": "Chifres de Dragão Deslumbrantes",
     "notes": "Esses chifres são afiados e brilhantes. Não confere benefícios. Item de Assinante em Maio de 2019.",
     "slot": "headAccessory",
-    "heroClass": "cosmetic",
+    "heroClass": "warrior",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
+      "str": 6,
       "int": 0,
-      "con": 0,
+      "con": 6,
       "per": 0
     }
   },
@@ -27987,14 +27987,14 @@
     "name": "Tiara Encantadora",
     "notes": "Amplie sua empatia e apreço a novos patamares com esta tiara dourada ornamentada. Não confere nenhum benefício. Item de assinantes de Fevereiro de 2021.",
     "slot": "headAccessory",
-    "heroClass": "cosmetic",
+    "heroClass": "rogue",
     "category": "mystery",
-    "price": 25,
+    "price": 95,
     "stats": {
-      "str": 0,
+      "str": 4,
       "int": 0,
       "con": 0,
-      "per": 0
+      "per": 5
     }
   },
   {
@@ -28002,14 +28002,14 @@
     "name": "Chifres do Dragão de Nebulosa",
     "notes": "Vista esses chifres iridescentes e invoque a mágica da luz das estrelas. Não confere benefícios. Item de Assinante de Maio de 2021.",
     "slot": "headAccessory",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
+      "int": 6,
       "con": 0,
-      "per": 0
+      "per": 6
     }
   },
   {
@@ -28062,12 +28062,12 @@
     "name": "Tiara Glacial",
     "notes": "Fique mais quentinho e faça amizades de outro nível com esta tiara dourada ornamentada. Não confere benefícios. Item de Assinante de Dezembro de 2022.",
     "slot": "headAccessory",
-    "heroClass": "cosmetic",
+    "heroClass": "warrior",
     "category": "mystery",
-    "price": 25,
+    "price": 95,
     "stats": {
-      "str": 0,
-      "int": 0,
+      "str": 5,
+      "int": 4,
       "con": 0,
       "per": 0
     }
@@ -28092,14 +28092,14 @@
     "name": "Chifres da Noite",
     "notes": "Esses chifres brilham com o reflexo do luar. Não confere benefícios. Item de Assinante de Maio de 2023.",
     "slot": "headAccessory",
-    "heroClass": "cosmetic",
+    "heroClass": "rogue",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
+      "str": 5,
       "int": 0,
       "con": 0,
-      "per": 0
+      "per": 7
     }
   },
   {
@@ -28107,13 +28107,13 @@
     "name": "Coroa de Kraken",
     "notes": "Esta poderosa coroa invoca ciclones e tempestades! Não confere benefícios. Item de Assinante de Julho de 2023.",
     "slot": "headAccessory",
-    "heroClass": "cosmetic",
+    "heroClass": "healer",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
+      "int": 6,
+      "con": 6,
       "per": 0
     }
   },
@@ -28139,12 +28139,12 @@
     "slot": "headAccessory",
     "heroClass": "cosmetic",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 6,
+      "con": 3,
+      "per": 6
     }
   },
   {
@@ -28154,11 +28154,11 @@
     "slot": "headAccessory",
     "heroClass": "cosmetic",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
-      "int": 0,
-      "con": 0,
+      "str": 6,
+      "int": 3,
+      "con": 6,
       "per": 0
     }
   },
@@ -28289,12 +28289,12 @@
     "slot": "eyewear",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 20,
+    "price": 95,
     "stats": {
       "str": 0,
-      "int": 0,
+      "int": 2,
       "con": 0,
-      "per": 0
+      "per": 7
     },
     "season": "summer"
   },
@@ -28305,12 +28305,12 @@
     "slot": "eyewear",
     "heroClass": "warrior",
     "category": "seasonal",
-    "price": 20,
+    "price": 95,
     "stats": {
-      "str": 0,
+      "str": 5,
       "int": 0,
       "con": 0,
-      "per": 0
+      "per": 4
     },
     "season": "summer"
   },
@@ -28546,12 +28546,12 @@
     "slot": "eyewear",
     "heroClass": "rogue",
     "category": "seasonal",
-    "price": 20,
+    "price": 0,
     "stats": {
-      "str": 0,
+      "str": 2,
       "int": 0,
       "con": 0,
-      "per": 0
+      "per": 10
     },
     "season": "fall"
   },
@@ -28562,11 +28562,11 @@
     "slot": "eyewear",
     "heroClass": "healer",
     "category": "seasonal",
-    "price": 20,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
+      "int": 5,
+      "con": 7,
       "per": 0
     },
     "season": "fall"
@@ -28578,12 +28578,12 @@
     "slot": "eyewear",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
-      "int": 0,
+      "str": 3,
+      "int": 5,
       "con": 0,
-      "per": 0
+      "per": 7
     }
   },
   {
@@ -28593,12 +28593,12 @@
     "slot": "eyewear",
     "heroClass": "cosmetic",
     "category": "special",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
-      "con": 0,
-      "per": 0
+      "int": 7,
+      "con": 2,
+      "per": 6
     }
   },
   {
@@ -28651,14 +28651,14 @@
     "name": "Óculos Atemporal",
     "notes": "Esses óculos escuros protegerão seus olhos e te farão parecer estiloso não importa em que tempo você esteja! Não concede benefícios. Item de Assinante, Janeiro de 2017.",
     "slot": "eyewear",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 95,
     "stats": {
       "str": 0,
-      "int": 0,
+      "int": 6,
       "con": 0,
-      "per": 0
+      "per": 3
     }
   },
   {
@@ -28711,14 +28711,14 @@
     "name": "Máscara do Folião da Meia-Noite",
     "notes": "Avise que chegou o ano novo com um ar de mistério usando essa máscara emplumada estilosa. Não confere benefícios. Item de Assinante de Janeiro de 2022.",
     "slot": "eyewear",
-    "heroClass": "cosmetic",
+    "heroClass": "wizard",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
       "str": 0,
-      "int": 0,
+      "int": 8,
       "con": 0,
-      "per": 0
+      "per": 4
     }
   },
   {
@@ -28803,12 +28803,12 @@
     "slot": "eyewear",
     "heroClass": "cosmetic",
     "category": "mystery",
-    "price": 25,
+    "price": 0,
     "stats": {
-      "str": 0,
-      "int": 0,
+      "str": 2,
+      "int": 4,
       "con": 0,
-      "per": 0
+      "per": 6
     }
   },
   {
@@ -28878,12 +28878,12 @@
     "slot": "eyewear",
     "heroClass": "cosmetic",
     "category": "mystery",
-    "price": 25,
+    "price": 95,
     "stats": {
       "str": 0,
-      "int": 0,
+      "int": 5,
       "con": 0,
-      "per": 0
+      "per": 4
     }
   },
   {

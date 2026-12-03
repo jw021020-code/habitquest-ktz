@@ -82,7 +82,7 @@
         "bonusIdentity": "CON + INT + Assistência em Boss",
         "bonuses": {
           "int": 4,
-          "assistPct": 4
+          "dropChancePct": 5
         }
       },
       {
@@ -134,7 +134,7 @@
         "bonusIdentity": "CON + Estamina + Assistência",
         "bonuses": {
           "con": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -160,7 +160,7 @@
         "bonusIdentity": "CON + Redução de Dano + MP",
         "bonuses": {
           "con": 3,
-          "staminaMitigationPct": 3
+          "staminaMitigationPct": 5
         }
       },
       {
@@ -173,7 +173,7 @@
         "bonusIdentity": "INT + MP Máx + Assistência",
         "bonuses": {
           "int": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -199,7 +199,7 @@
         "bonusIdentity": "PER + Assistência + Chance de Drop",
         "bonuses": {
           "per": 2,
-          "assistPct": 2
+          "dropChancePct": 3
         }
       },
       {
@@ -212,7 +212,7 @@
         "bonusIdentity": "Ouro (GP) + Fragmentos na Forja",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       },
       {
@@ -225,7 +225,7 @@
         "bonusIdentity": "INT + Estamina + Assistência",
         "bonuses": {
           "int": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -264,7 +264,7 @@
         "bonusIdentity": "Ouro (GP) + Chance de Drop",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "dropChancePct": 3
         }
       }
     ]
@@ -365,7 +365,7 @@
         "bonusIdentity": "INT + CON + Assistência em Boss",
         "bonuses": {
           "int": 4,
-          "assistPct": 4
+          "dropChancePct": 5
         }
       },
       {
@@ -391,7 +391,7 @@
         "bonusIdentity": "INT + Esquiva + Fragmentos",
         "bonuses": {
           "int": 4,
-          "fragmentsPct": 4
+          "fragmentsPct": 6
         }
       },
       {
@@ -404,7 +404,7 @@
         "bonusIdentity": "CON + Redução de Dano + MP",
         "bonuses": {
           "con": 3,
-          "staminaMitigationPct": 3
+          "staminaMitigationPct": 5
         }
       },
       {
@@ -430,7 +430,7 @@
         "bonusIdentity": "CON + Estamina + Assistência",
         "bonuses": {
           "con": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -443,7 +443,7 @@
         "bonusIdentity": "INT + Fragmentos na Forja + MP",
         "bonuses": {
           "int": 3,
-          "fragmentsPct": 3
+          "fragmentsPct": 4
         }
       },
       {
@@ -456,7 +456,7 @@
         "bonusIdentity": "INT + Assistência + Ouro (GP)",
         "bonuses": {
           "int": 3,
-          "goldPct": 3
+          "goldPct": 5
         }
       },
       {
@@ -469,7 +469,7 @@
         "bonusIdentity": "CON + Estamina + Assistência",
         "bonuses": {
           "con": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -495,7 +495,7 @@
         "bonusIdentity": "PER + Assistência + Estamina",
         "bonuses": {
           "per": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -534,7 +534,7 @@
         "bonusIdentity": "STR + Ouro (GP) + Chance de Drop",
         "bonuses": {
           "str": 2,
-          "goldPct": 2
+          "dropChancePct": 3
         }
       }
     ]
@@ -609,7 +609,7 @@
         "bonusIdentity": "CON + STR + Redução de Dano",
         "bonuses": {
           "str": 6,
-          "staminaMitigationPct": 5
+          "staminaMitigationPct": 7
         }
       },
       {
@@ -674,7 +674,7 @@
         "bonusIdentity": "INT + Regeneração de MP + Fragmentos",
         "bonuses": {
           "int": 3,
-          "fragmentsPct": 3
+          "fragmentsPct": 4
         }
       },
       {
@@ -726,7 +726,7 @@
         "bonusIdentity": "CON + Redução de Dano + Assistência",
         "bonuses": {
           "con": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -739,7 +739,7 @@
         "bonusIdentity": "Ouro (GP) + Chance de Drop",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "dropChancePct": 3
         }
       },
       {
@@ -752,7 +752,7 @@
         "bonusIdentity": "CON + Estamina + Assistência",
         "bonuses": {
           "con": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -765,7 +765,7 @@
         "bonusIdentity": "PER + Chance de Drop + Crítico",
         "bonuses": {
           "per": 2,
-          "critChancePct": 2
+          "dropChancePct": 3
         }
       },
       {
@@ -778,7 +778,7 @@
         "bonusIdentity": "CON + Fragmentos na Forja",
         "bonuses": {
           "con": 2,
-          "fragmentsPct": 2
+          "fragmentsPct": 3
         }
       },
       {
@@ -791,7 +791,7 @@
         "bonusIdentity": "MP + Regeneração de MP + Assistência",
         "bonuses": {
           "int": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -804,7 +804,7 @@
         "bonusIdentity": "Ouro (GP) + Sorte em Drops",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "dropChancePct": 3
         }
       }
     ]
@@ -905,7 +905,7 @@
         "bonusIdentity": "INT + Ouro (GP) + Fragmentos",
         "bonuses": {
           "int": 4,
-          "goldPct": 4
+          "dropChancePct": 5
         }
       },
       {
@@ -944,7 +944,7 @@
         "bonusIdentity": "PER + Ouro (GP) + Chance de Drop",
         "bonuses": {
           "per": 3,
-          "goldPct": 3
+          "dropChancePct": 4
         }
       },
       {
@@ -983,7 +983,7 @@
         "bonusIdentity": "INT + MP + Assistência em Boss",
         "bonuses": {
           "int": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -1022,7 +1022,7 @@
         "bonusIdentity": "CON + Estamina + Assistência",
         "bonuses": {
           "con": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -1035,7 +1035,7 @@
         "bonusIdentity": "CON + Redução de Dano Recebido",
         "bonuses": {
           "con": 2,
-          "staminaMitigationPct": 2
+          "staminaMitigationPct": 3
         }
       },
       {
@@ -1048,7 +1048,7 @@
         "bonusIdentity": "Ouro (GP) + Chance de Drop",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "dropChancePct": 3
         }
       },
       {
@@ -1074,7 +1074,7 @@
         "bonusIdentity": "INT + Fragmentos na Forja",
         "bonuses": {
           "int": 2,
-          "fragmentsPct": 2
+          "fragmentsPct": 3
         }
       }
     ]
@@ -1162,7 +1162,7 @@
         "bonusIdentity": "INT + MP + Assistência em Boss",
         "bonuses": {
           "int": 4,
-          "assistPct": 4
+          "goldPct": 7
         }
       },
       {
@@ -1175,7 +1175,7 @@
         "bonusIdentity": "INT + Regeneração de MP + Fragmentos",
         "bonuses": {
           "int": 4,
-          "fragmentsPct": 4
+          "fragmentsPct": 6
         }
       },
       {
@@ -1227,7 +1227,7 @@
         "bonusIdentity": "STR + CON + Assistência em Boss",
         "bonuses": {
           "str": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -1279,7 +1279,7 @@
         "bonusIdentity": "MP + Assistência em Boss",
         "bonuses": {
           "int": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -1292,7 +1292,7 @@
         "bonusIdentity": "CON + Estamina + Redução de Dano",
         "bonuses": {
           "con": 2,
-          "staminaMitigationPct": 2
+          "staminaMitigationPct": 3
         }
       },
       {
@@ -1305,7 +1305,7 @@
         "bonusIdentity": "Ouro (GP) + Chance de Drop",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "dropChancePct": 3
         }
       },
       {
@@ -1318,7 +1318,7 @@
         "bonusIdentity": "CON + Estamina + Assistência",
         "bonuses": {
           "con": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -1331,7 +1331,7 @@
         "bonusIdentity": "PER + Ouro (GP)",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       },
       {
@@ -1344,7 +1344,7 @@
         "bonusIdentity": "CON + Redução de Dano Recebido",
         "bonuses": {
           "con": 2,
-          "staminaMitigationPct": 2
+          "staminaMitigationPct": 3
         }
       }
     ]
@@ -1406,7 +1406,7 @@
         "bonusIdentity": "Assistência em Boss + STR / CON",
         "bonuses": {
           "str": 6,
-          "assistPct": 5
+          "assistPct": 8
         }
       },
       {
@@ -1432,7 +1432,7 @@
         "bonusIdentity": "INT + Regeneração de MP + Fragmentos",
         "bonuses": {
           "int": 4,
-          "fragmentsPct": 4
+          "fragmentsPct": 6
         }
       },
       {
@@ -1445,7 +1445,7 @@
         "bonusIdentity": "CON + Redução de Dano Recebido",
         "bonuses": {
           "con": 4,
-          "staminaMitigationPct": 4
+          "staminaMitigationPct": 6
         }
       },
       {
@@ -1484,7 +1484,7 @@
         "bonusIdentity": "PER + CON + Assistência",
         "bonuses": {
           "per": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -1497,7 +1497,7 @@
         "bonusIdentity": "PER + Ouro (GP) + Chance de Drop",
         "bonuses": {
           "per": 3,
-          "goldPct": 3
+          "goldPct": 5
         }
       },
       {
@@ -1510,7 +1510,7 @@
         "bonusIdentity": "Ouro (GP) + Assistência + Estamina",
         "bonuses": {
           "con": 3,
-          "goldPct": 3
+          "goldPct": 5
         }
       },
       {
@@ -1549,7 +1549,7 @@
         "bonusIdentity": "PER + Estamina",
         "bonuses": {
           "per": 2,
-          "staminaMitigationPct": 2
+          "staminaMitigationPct": 3
         }
       },
       {
@@ -1562,7 +1562,7 @@
         "bonusIdentity": "INT + Assistência + MP",
         "bonuses": {
           "int": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -1588,7 +1588,7 @@
         "bonusIdentity": "CON + Assistência",
         "bonuses": {
           "con": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -1614,7 +1614,7 @@
         "bonusIdentity": "STR + Ouro (GP)",
         "bonuses": {
           "str": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       }
     ]
@@ -1715,7 +1715,7 @@
         "bonusIdentity": "INT + MP Máx + Fragmentos",
         "bonuses": {
           "int": 4,
-          "fragmentsPct": 4
+          "fragmentsPct": 6
         }
       },
       {
@@ -1741,7 +1741,7 @@
         "bonusIdentity": "INT + Ouro (GP) + Chance de Drop",
         "bonuses": {
           "int": 4,
-          "goldPct": 4
+          "goldPct": 7
         }
       },
       {
@@ -1754,7 +1754,7 @@
         "bonusIdentity": "CON + Estamina + Assistência",
         "bonuses": {
           "con": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -1793,7 +1793,7 @@
         "bonusIdentity": "CON + Assistência em Boss + MP",
         "bonuses": {
           "con": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -1819,7 +1819,7 @@
         "bonusIdentity": "Ouro (GP) + Estamina + Assistência",
         "bonuses": {
           "con": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       },
       {
@@ -1832,7 +1832,7 @@
         "bonusIdentity": "CON + STR + Assistência",
         "bonuses": {
           "str": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -1845,7 +1845,7 @@
         "bonusIdentity": "INT + Assistência + Regeneração MP",
         "bonuses": {
           "int": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -1858,7 +1858,7 @@
         "bonusIdentity": "INT + Fragmentos na Forja",
         "bonuses": {
           "int": 2,
-          "fragmentsPct": 2
+          "fragmentsPct": 3
         }
       },
       {
@@ -1884,7 +1884,7 @@
         "bonusIdentity": "Ouro (GP) + Sorte em Drops",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       }
     ]
@@ -1998,7 +1998,7 @@
         "bonusIdentity": "PER + Controle & Assistência",
         "bonuses": {
           "per": 4,
-          "assistPct": 4
+          "goldPct": 7
         }
       },
       {
@@ -2063,7 +2063,7 @@
         "bonusIdentity": "PER + Sorte em Drops",
         "bonuses": {
           "per": 3,
-          "dropChancePct": 3
+          "dropChancePct": 4
         }
       },
       {
@@ -2076,7 +2076,7 @@
         "bonusIdentity": "CON + Permeação (Redução Dano STA)",
         "bonuses": {
           "con": 3,
-          "staminaMitigationPct": 3
+          "staminaMitigationPct": 5
         }
       },
       {
@@ -2089,7 +2089,7 @@
         "bonusIdentity": "CON + Gravidade Zero & Assistência",
         "bonuses": {
           "con": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -2102,7 +2102,7 @@
         "bonusIdentity": "CON + Endurecimento (Dano STA)",
         "bonuses": {
           "con": 2,
-          "staminaMitigationPct": 2
+          "staminaMitigationPct": 3
         }
       },
       {
@@ -2115,7 +2115,7 @@
         "bonusIdentity": "PER + Motor & Assistência",
         "bonuses": {
           "per": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -2128,7 +2128,7 @@
         "bonusIdentity": "CON + Versatilidade & Drops",
         "bonuses": {
           "con": 2,
-          "dropChancePct": 2
+          "dropChancePct": 3
         }
       },
       {
@@ -2154,7 +2154,7 @@
         "bonusIdentity": "INT + Criação (Ouro GP)",
         "bonuses": {
           "int": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       }
     ]
@@ -2255,7 +2255,7 @@
         "bonusIdentity": "Muralha Anã · CON + Redução Dano STA",
         "bonuses": {
           "con": 4,
-          "staminaMitigationPct": 4
+          "staminaMitigationPct": 6
         }
       },
       {
@@ -2268,7 +2268,7 @@
         "bonusIdentity": "Sacerdote da Deusa · CON + Assistência",
         "bonuses": {
           "con": 4,
-          "assistPct": 4
+          "assistPct": 7
         }
       },
       {
@@ -2320,7 +2320,7 @@
         "bonusIdentity": "Sacerdote Prodigioso · CON + Assistência",
         "bonuses": {
           "con": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -2333,7 +2333,7 @@
         "bonusIdentity": "Examinadora 1ª Classe · PER + Defesa STA",
         "bonuses": {
           "per": 3,
-          "staminaMitigationPct": 3
+          "staminaMitigationPct": 5
         }
       },
       {
@@ -2346,7 +2346,7 @@
         "bonusIdentity": "Monge Elfo · STR + Resistência STA",
         "bonuses": {
           "str": 3,
-          "staminaMitigationPct": 3
+          "staminaMitigationPct": 5
         }
       },
       {
@@ -2359,7 +2359,7 @@
         "bonusIdentity": "Magia de Restrição · PER + Assistência",
         "bonuses": {
           "per": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -2385,7 +2385,7 @@
         "bonusIdentity": "Clones Estratégicos · INT + Ouro (GP)",
         "bonuses": {
           "int": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       },
       {
@@ -2411,7 +2411,7 @@
         "bonusIdentity": "Magia de Água · PER + Sorte em Drops",
         "bonuses": {
           "per": 2,
-          "dropChancePct": 2
+          "dropChancePct": 3
         }
       },
       {
@@ -2424,7 +2424,7 @@
         "bonusIdentity": "Jilwer (Velocidade) · PER + Fragmentos",
         "bonuses": {
           "per": 2,
-          "fragmentsPct": 2
+          "fragmentsPct": 3
         }
       }
     ]
@@ -2512,7 +2512,7 @@
         "bonusIdentity": "STR + Assistência em Boss",
         "bonuses": {
           "str": 4,
-          "assistPct": 4
+          "assistPct": 7
         }
       },
       {
@@ -2564,7 +2564,7 @@
         "bonusIdentity": "INT + Assistência",
         "bonuses": {
           "int": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -2577,7 +2577,7 @@
         "bonusIdentity": "PER + Sorte em Drops",
         "bonuses": {
           "per": 3,
-          "dropChancePct": 3
+          "dropChancePct": 4
         }
       },
       {
@@ -2590,7 +2590,7 @@
         "bonusIdentity": "CON + Redução Dano STA",
         "bonuses": {
           "con": 3,
-          "staminaMitigationPct": 3
+          "staminaMitigationPct": 5
         }
       },
       {
@@ -2629,7 +2629,7 @@
         "bonusIdentity": "CON + Assistência (Pó de Elfo)",
         "bonuses": {
           "con": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       },
       {
@@ -2642,7 +2642,7 @@
         "bonusIdentity": "PER + Ouro (GP)",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       },
       {
@@ -2655,7 +2655,7 @@
         "bonusIdentity": "INT + Fragmentos na Forja",
         "bonuses": {
           "int": 2,
-          "fragmentsPct": 2
+          "fragmentsPct": 3
         }
       },
       {
@@ -2668,7 +2668,7 @@
         "bonusIdentity": "CON + Fragmentos na Forja",
         "bonuses": {
           "con": 2,
-          "fragmentsPct": 2
+          "fragmentsPct": 3
         }
       },
       {
@@ -2681,7 +2681,7 @@
         "bonusIdentity": "PER + Ouro (GP)",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       },
       {
@@ -2694,7 +2694,7 @@
         "bonusIdentity": "CON + Redução Dano STA",
         "bonuses": {
           "con": 2,
-          "staminaMitigationPct": 2
+          "staminaMitigationPct": 3
         }
       }
     ]
@@ -2795,7 +2795,7 @@
         "bonusIdentity": "PER + Assistência (Espíritos Celestiais)",
         "bonuses": {
           "per": 4,
-          "assistPct": 4
+          "assistPct": 7
         }
       },
       {
@@ -2821,7 +2821,7 @@
         "bonusIdentity": "INT + Assistência (Fairy Glitter)",
         "bonuses": {
           "int": 4,
-          "assistPct": 4
+          "assistPct": 7
         }
       },
       {
@@ -2834,7 +2834,7 @@
         "bonusIdentity": "CON + Redução Dano STA (Ferro)",
         "bonuses": {
           "con": 3,
-          "staminaMitigationPct": 3
+          "staminaMitigationPct": 5
         }
       },
       {
@@ -2860,7 +2860,7 @@
         "bonusIdentity": "CON + Assistência (Dragon Force)",
         "bonuses": {
           "con": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -2873,7 +2873,7 @@
         "bonusIdentity": "CON + Redução Dano STA (Fairy Law)",
         "bonuses": {
           "con": 3,
-          "staminaMitigationPct": 3
+          "staminaMitigationPct": 5
         }
       },
       {
@@ -2886,7 +2886,7 @@
         "bonusIdentity": "INT + Fragmentos (Arco do Tempo)",
         "bonuses": {
           "int": 3,
-          "fragmentsPct": 3
+          "fragmentsPct": 4
         }
       },
       {
@@ -2912,7 +2912,7 @@
         "bonusIdentity": "PER + Sorte em Drops",
         "bonuses": {
           "per": 2,
-          "dropChancePct": 2
+          "dropChancePct": 3
         }
       },
       {
@@ -2925,7 +2925,7 @@
         "bonusIdentity": "INT + Fragmentos (Solid Script)",
         "bonuses": {
           "int": 2,
-          "fragmentsPct": 2
+          "fragmentsPct": 3
         }
       },
       {
@@ -2938,7 +2938,7 @@
         "bonusIdentity": "PER + Ouro (GP)",
         "bonuses": {
           "per": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       },
       {
@@ -3039,7 +3039,7 @@
         "bonusIdentity": "CON + Redução Dano STA (Armas de Libra)",
         "bonuses": {
           "con": 6,
-          "staminaMitigationPct": 5
+          "staminaMitigationPct": 7
         }
       },
       {
@@ -3078,7 +3078,7 @@
         "bonusIdentity": "INT + Fragmentos (Muralha de Cristal)",
         "bonuses": {
           "int": 4,
-          "fragmentsPct": 4
+          "fragmentsPct": 6
         }
       },
       {
@@ -3104,7 +3104,7 @@
         "bonusIdentity": "CON + Assistência (Corrente Nebulosa)",
         "bonuses": {
           "con": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -3117,7 +3117,7 @@
         "bonusIdentity": "INT + Assistência (Cosmo de Atena)",
         "bonuses": {
           "int": 3,
-          "assistPct": 3
+          "assistPct": 5
         }
       },
       {
@@ -3195,7 +3195,7 @@
         "bonusIdentity": "CON + Redução Dano STA (Grande Chifre)",
         "bonuses": {
           "con": 2,
-          "staminaMitigationPct": 2
+          "staminaMitigationPct": 3
         }
       },
       {
@@ -3208,7 +3208,7 @@
         "bonusIdentity": "PER + Sorte em Drops (Rosas)",
         "bonuses": {
           "per": 2,
-          "dropChancePct": 2
+          "dropChancePct": 3
         }
       },
       {
@@ -3221,7 +3221,7 @@
         "bonusIdentity": "INT + Ouro (GP)",
         "bonuses": {
           "int": 2,
-          "goldPct": 2
+          "goldPct": 3
         }
       },
       {
@@ -3234,7 +3234,7 @@
         "bonusIdentity": "PER + Assistência (Garras do Trovão)",
         "bonuses": {
           "per": 2,
-          "assistPct": 2
+          "assistPct": 3
         }
       }
     ]

@@ -9,8 +9,16 @@ import {
   buildAchievementContext,
   HeroMetrics,
 } from '@/lib/game/achievements';
-import { Attributes } from '@/lib/game/items';
+import { Attributes, PlayableHeroClass } from '@/lib/game/items';
 import { REBIRTH_MIN_LEVEL } from '@/lib/game/classes';
+import {
+  computeConMitigation,
+  computeCritBreakdown,
+  computeDropChance,
+  computeEffectiveSkillMpCost,
+  computeIntSkillPowerMult,
+} from '@/lib/game/formulas';
+import { DeckBonusSummary } from '@/lib/game/universes';
 import { StudyEntry } from './StudyLogCard';
 import { WorkoutEntry } from './WorkoutLogCard';
 
@@ -19,6 +27,9 @@ interface StatsModalProps {
   onClose: () => void;
   isAuthenticated?: boolean;
   level: number;
+  heroClass?: PlayableHeroClass;
+  shadowCharges?: number;
+  deckBonuses?: DeckBonusSummary;
   rebirths: number;
   unallocatedPoints: number;
   petsCount: number;
@@ -26,7 +37,7 @@ interface StatsModalProps {
   metrics: HeroMetrics;
   studyEntries?: StudyEntry[];
   workoutEntries?: WorkoutEntry[];
-  onAllocateStat: (stat: keyof Attributes) => void;
+  onAllocateStat: (stat: keyof Attributes, amount?: number) => void;
   onRebirth: () => void;
   redestinyScrollAvailable?: boolean;
   onUseRedestinyScroll?: () => void;
@@ -42,6 +53,9 @@ export function StatsModal({
   onClose,
   isAuthenticated = false,
   level,
+  heroClass = 'apprentice',
+  shadowCharges = 0,
+  deckBonuses,
   rebirths,
   unallocatedPoints,
   petsCount,
@@ -70,6 +84,24 @@ export function StatsModal({
   const unlockedCount = ACHIEVEMENTS.filter((a) => a.check(ctx)).length;
   const filteredAchievements = ACHIEVEMENTS.filter(
     (a) => achFilter === 'all' || a.category === achFilter
+  );
+
+  const critInfo = computeCritBreakdown(
+    heroClass,
+    attributes,
+    { shadowCharges },
+    deckBonuses
+  );
+  const critPct = Math.round(critInfo.critChance * 100);
+  const overcapBonusPct = Math.round(critInfo.bossCritDamageBonus * 100);
+  const conMitigationPct = Math.round((1 - computeConMitigation(attributes.con)) * 100);
+  const goldBonusPct = Math.round(attributes.per * 2 + (deckBonuses?.goldPct ?? 0));
+  const dropChancePct = Math.round(
+    computeDropChance(attributes.per, deckBonuses?.dropChancePct ?? 0) * 100
+  );
+  const skillPowerMult = computeIntSkillPowerMult(attributes.int, heroClass);
+  const mpDiscountPct = Math.round(
+    (1 - computeEffectiveSkillMpCost(100, attributes.int) / 100) * 100
   );
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -157,7 +189,7 @@ export function StatsModal({
                       {
                         key: 'str',
                         label: 'Força (STR)',
-                        desc: '+2.0% dano ao Boss em atividades, +0.35% Crítico/pt e escala golpes físicos.',
+                        desc: '+2.0% dano ao Boss em atividades, escala Crítico (curva suave) e golpes físicos.',
                         val: attributes.str,
                         color: 'text-rose-300',
                       },
@@ -178,7 +210,7 @@ export function StatsModal({
                       {
                         key: 'per',
                         label: 'Percepção (PER)',
-                        desc: '+2.0% Ouro/pt, +0.40% Crítico/pt, +1.0% dano e chance suave de Drops (até 50%).',
+                        desc: '+2.0% Ouro/pt, escala Crítico (curva suave + Overcap em Boss), +1.0% dano e chance de Drops (até 50%).',
                         val: attributes.per,
                         color: 'text-amber-300',
                       },
@@ -204,16 +236,67 @@ export function StatsModal({
                         <div className="text-[11px] text-[#a8a1b5]">{st.desc}</div>
                       </div>
                       {unallocatedPoints > 0 && (
-                        <button
-                          onClick={() => onAllocateStat(st.key)}
-                          className="px-2.5 py-2 rounded bg-[#24cc8f] hover:brightness-110 text-[#1a181d] font-condensed font-bold text-xs flex items-center gap-1 shrink-0"
-                          title={`Adicionar +1 em ${st.label}`}
-                        >
-                          <Plus className="w-3.5 h-3.5" />1
-                        </button>
+                        <div className="flex flex-col gap-1 shrink-0">
+                          <button
+                            onClick={() => onAllocateStat(st.key, 1)}
+                            className="px-2.5 py-1.5 rounded bg-[#24cc8f] hover:brightness-110 text-[#1a181d] font-condensed font-bold text-xs flex items-center justify-center gap-0.5 cursor-pointer"
+                            title={`Adicionar +1 em ${st.label}`}
+                          >
+                            <Plus className="w-3 h-3" />1
+                          </button>
+                          {unallocatedPoints >= 5 && (
+                            <button
+                              onClick={() => onAllocateStat(st.key, 5)}
+                              className="px-2.5 py-1 rounded bg-[#ffbe5d] hover:brightness-110 text-[#1a181d] font-condensed font-extrabold text-[11px] flex items-center justify-center gap-0.5 cursor-pointer"
+                              title={`Adicionar +5 em ${st.label}`}
+                            >
+                              <Plus className="w-3 h-3" />5
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   ))}
+                </div>
+
+                {/* Painel de Efeitos Derivados de Combate (QoL v3.2.0) */}
+                <div className="border-t border-[#342e40] pt-3">
+                  <div className="text-[11px] font-condensed font-bold uppercase tracking-wider text-[#d6c7ff] mb-2">
+                    Efeitos Atuais de Combate
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-condensed">
+                    <div className="bg-[#23202a] border border-[#3a3447] rounded px-2.5 py-1.5">
+                      <div className="text-[#a8a1b5]">Crítico (teto 60%)</div>
+                      <div className="font-bold text-rose-300">
+                        {critPct}% / 60%
+                        {overcapBonusPct > 0 && (
+                          <span className="text-[#ffbe5d] ml-1">
+                            (+{overcapBonusPct}% Dano Boss)
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="bg-[#23202a] border border-[#3a3447] rounded px-2.5 py-1.5">
+                      <div className="text-[#a8a1b5]">Mitigação (CON)</div>
+                      <div className="font-bold text-emerald-300">-{conMitigationPct}% Dano STA</div>
+                    </div>
+                    <div className="bg-[#23202a] border border-[#3a3447] rounded px-2.5 py-1.5">
+                      <div className="text-[#a8a1b5]">Bônus de Ouro</div>
+                      <div className="font-bold text-[#ffbe5d]">+{goldBonusPct}% GP</div>
+                    </div>
+                    <div className="bg-[#23202a] border border-[#3a3447] rounded px-2.5 py-1.5">
+                      <div className="text-[#a8a1b5]">Chance de Drop</div>
+                      <div className="font-bold text-[#24cc8f]">{dropChancePct}% (máx. 50%)</div>
+                    </div>
+                    <div className="bg-[#23202a] border border-[#3a3447] rounded px-2.5 py-1.5">
+                      <div className="text-[#a8a1b5]">Poder de Skills</div>
+                      <div className="font-bold text-sky-300">{skillPowerMult.toFixed(2)}x</div>
+                    </div>
+                    <div className="bg-[#23202a] border border-[#3a3447] rounded px-2.5 py-1.5">
+                      <div className="text-[#a8a1b5]">Eficiência Arcana</div>
+                      <div className="font-bold text-sky-300">-{mpDiscountPct}% Custo MP</div>
+                    </div>
+                  </div>
                 </div>
               </div>
 

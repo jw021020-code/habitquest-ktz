@@ -523,7 +523,11 @@ export type ArmoireReward =
  */
 export function rollArmoireReward(ownedIds: string[] = []): ArmoireReward {
   const ownedSet = new Set(ownedIds);
-  const unownedPool = EQUIPMENT_CATALOG.filter((item) => !ownedSet.has(item.id));
+  const unownedPool = EQUIPMENT_CATALOG.filter(
+    (item) =>
+      item.stats.str + item.stats.int + item.stats.con + item.stats.per > 0 &&
+      !ownedSet.has(item.id)
+  );
 
   if (unownedPool.length > 0 && Math.random() < 0.75) {
     const byRarity: Record<ItemRarity, EquipmentItem[]> = {

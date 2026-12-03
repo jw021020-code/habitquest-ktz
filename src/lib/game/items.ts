@@ -260,9 +260,26 @@ export const RARITY_META: Record<
   },
 };
 
+export const SECONDARY_EQUIPMENT_SLOTS: ReadonlySet<EquipmentSlot> = new Set<EquipmentSlot>([
+  'eyewear',
+  'body',
+  'headAccessory',
+  'back',
+]);
+
+export const COSMETIC_CHEST_PRICE = 20;
+
+export function isSecondaryEquipmentSlot(slot: EquipmentSlot): boolean {
+  return SECONDARY_EQUIPMENT_SLOTS.has(slot);
+}
+
 export function getItemRarity(item: EquipmentItem): ItemRarity {
   const raw = item.stats.str + item.stats.int + item.stats.con + item.stats.per;
-  const sum = item.twoHanded ? Math.round(raw / 1.45) : raw;
+  const sum = item.twoHanded
+    ? Math.round(raw / 1.45)
+    : isSecondaryEquipmentSlot(item.slot)
+      ? Math.round(raw / 0.55)
+      : raw;
   if (sum >= 25) return 'legendary';
   if (sum >= 19) return 'epic';
   if (sum >= 13) return 'rare';
@@ -274,20 +291,44 @@ export function isDropOnlyRarity(rarity: ItemRarity): boolean {
   return rarity === 'epic' || rarity === 'legendary';
 }
 
+export type AffinityTier = 'primary' | 'secondary' | 'none';
+
+export function getItemAffinityTier(
+  item: EquipmentItem,
+  heroClass?: PlayableHeroClass
+): AffinityTier {
+  if (!heroClass) return 'none';
+  const families = getClassGearFamilies(heroClass);
+  if (families.length === 0) return 'none';
+  if (families[0] === item.heroClass) return 'primary';
+  if (families.length > 1 && families[1] === item.heroClass) return 'secondary';
+  return 'none';
+}
+
+export function getItemAffinityMultiplier(
+  item: EquipmentItem,
+  heroClass?: PlayableHeroClass
+): number {
+  const tier = getItemAffinityTier(item, heroClass);
+  if (tier === 'primary') return 1.5;
+  if (tier === 'secondary') return 1.3;
+  return 1.0;
+}
+
 export function hasClassAffinity(
   item: EquipmentItem,
   heroClass?: PlayableHeroClass
 ): boolean {
-  if (!heroClass) return false;
-  const families = getClassGearFamilies(heroClass);
-  return families.includes(item.heroClass as ReturnType<typeof getClassGearFamilies>[number]);
+  return getItemAffinityTier(item, heroClass) !== 'none';
 }
 
 export const MAX_ENHANCEMENT_LEVEL = 5;
 export const ENHANCEMENT_PCT_BY_LEVEL = [0, 0.08, 0.16, 0.25, 0.35, 0.45] as const;
+export const TWO_HANDED_ENHANCEMENT_PCT_BY_LEVEL = [0, 0.1, 0.2, 0.3, 0.42, 0.55] as const;
 
 /**
  * Retorna os atributos base do equipamento já somados ao nível de Forja (+1..+5).
+ * Armas de 2 Mãos usam curva reforçada (+10%..+55%) para competir com 1M + Escudo/Tomo.
  */
 export function getEnhancedBaseStats(
   item: EquipmentItem,
@@ -298,7 +339,9 @@ export function getEnhancedBaseStats(
   if (lv <= 0 || power < 1) {
     return item.stats;
   }
-  const pct = ENHANCEMENT_PCT_BY_LEVEL[lv];
+  const pct = item.twoHanded
+    ? TWO_HANDED_ENHANCEMENT_PCT_BY_LEVEL[lv]
+    : ENHANCEMENT_PCT_BY_LEVEL[lv];
   const maxStat = Math.max(item.stats.str, item.stats.int, item.stats.con, item.stats.per);
 
   const scaleStat = (val: number) => {
@@ -318,7 +361,7 @@ export function getEnhancedBaseStats(
 
 /**
  * Retorna os atributos efetivos de um equipamento considerando o nível de Forja (+1..+5)
- * e o bônus de +50% quando equipado por um herói da mesma classe (afinidade de classe).
+ * e o bônus de afinidade de classe (+50% Primária / +30% Secundária em híbridas).
  */
 export function getItemEffectiveStats(
   item: EquipmentItem,
@@ -326,7 +369,7 @@ export function getItemEffectiveStats(
   enhancementLevel = 0
 ): Attributes {
   const base = getEnhancedBaseStats(item, enhancementLevel);
-  const mult = hasClassAffinity(item, heroClass) ? 1.5 : 1.0;
+  const mult = getItemAffinityMultiplier(item, heroClass);
   return {
     str: Math.round(base.str * mult),
     int: Math.round(base.int * mult),

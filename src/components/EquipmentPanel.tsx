@@ -8,6 +8,7 @@ import {
   Eye,
   Search,
   Shield,
+  Sparkles,
   X,
   Zap,
 } from 'lucide-react';
@@ -22,8 +23,10 @@ import {
   GearCategory,
   GearSeason,
   getAppearanceSpritePath,
+  COSMETIC_CHEST_PRICE,
   getEquipmentById,
   getEquipmentShopIconPath,
+  getItemAffinityTier,
   getItemEffectiveStats,
   getItemRarity,
   HAIR_BANGS_OPTIONS,
@@ -84,6 +87,7 @@ interface EquipmentPanelProps {
   onBuyBatchItems: (items: EquipmentItem[], afterBuy?: 'bag' | 'equip' | 'costume') => void;
   onBuyPotion: () => void;
   onBuyArmoire: (count?: number) => void;
+  onBuyCosmeticChest?: (count?: number) => void;
   onBuyHatchPotion: (count?: number) => void;
   onSellEgg: () => void;
   onSellPotion: () => void;
@@ -113,7 +117,7 @@ const ALL_SLOTS: EquipmentSlot[] = [
 
 const SLOT_LABEL: Record<EquipmentSlot, string> = {
   weapon: 'Arma',
-  shield: 'Escudo',
+  shield: 'Escudo / Tomo',
   armor: 'Armadura',
   head: 'Capacete',
   headAccessory: 'Acess. Cabeça',
@@ -215,6 +219,7 @@ export function EquipmentPanel({
   onBuyBatchItems,
   onBuyPotion,
   onBuyArmoire,
+  onBuyCosmeticChest,
   onBuyHatchPotion,
   onSellEgg,
   onSellPotion,
@@ -907,7 +912,7 @@ export function EquipmentPanel({
                       const delta = getEquippedDelta(item);
                       const rarity = getItemRarity(item);
                       const rarityMeta = RARITY_META[rarity];
-                      const hasAffinity = hasClassAffinity(item, heroClass);
+                      const affTier = getItemAffinityTier(item, heroClass);
                       const enhLv = enhancements[item.id] ?? 0;
                       const effStats = getItemEffectiveStats(item, heroClass, enhLv);
                       const isRecent = recentOrderMap.has(item.id);
@@ -946,12 +951,20 @@ export function EquipmentPanel({
                                     +{enhLv}
                                   </span>
                                 )}
-                                {hasAffinity && (
+                                {affTier === 'primary' && (
                                   <span
                                     className="px-1.5 py-0.5 rounded bg-[#24cc8f]/20 text-[#24cc8f] border border-[#24cc8f]/40"
-                                    title="Afinidade de Classe: +50% de atributos"
+                                    title="Afinidade Primária de Classe: +50% de atributos"
                                   >
-                                    +50%
+                                    +50% Prim.
+                                  </span>
+                                )}
+                                {affTier === 'secondary' && (
+                                  <span
+                                    className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40"
+                                    title="Afinidade Secundária (Híbrida): +30% de atributos"
+                                  >
+                                    +30% Sec.
                                   </span>
                                 )}
                               </div>
@@ -1959,7 +1972,7 @@ export function EquipmentPanel({
               <h3 className="text-xs font-condensed font-bold text-[#d6c7ff] mb-2.5">
                 Consumíveis e Armoire
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                 {/* 1. Tônico de Estamina */}
                 <div className="bg-[#23202a] border border-[#3a3447] rounded-md flex flex-col justify-between overflow-hidden">
                   <div className="p-3 flex flex-col items-center text-center">
@@ -2019,39 +2032,96 @@ export function EquipmentPanel({
                   </div>
                 </div>
 
-                {/* 3. Armoire Encantado */}
-                <div className="bg-[#23202a] border border-[#925cf3]/50 rounded-md flex flex-col justify-between overflow-hidden">
-                  <div className="p-3 flex flex-col items-center text-center">
-                    <div className="w-16 h-16 rounded bg-[#271b3d] border border-[#6133b4] flex items-center justify-center mb-2">
-                      <img
-                        src="/sprites/shop_armoire.png"
-                        alt="Armoire Encantado"
-                        className="w-12 h-12 object-contain [image-rendering:pixelated]"
-                      />
-                    </div>
-                    <p className="text-xs font-condensed font-bold text-white">Armoire Encantado</p>
-                    <p className="text-[11px] text-[#d6c7ff] mt-0.5">
-                      75% Equipamento · 25% 1x Ovo + 1x Poção!
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-2 border-t border-[#3a3447]">
-                    <button
-                      disabled={gold < 40}
-                      onClick={() => onBuyArmoire(1)}
-                      className="py-2 bg-[#ffbe5d]/20 hover:bg-[#ffbe5d]/30 disabled:bg-[#1a181d] disabled:text-[#6e677d] text-[#ffbe5d] font-condensed font-bold text-xs flex items-center justify-center gap-1 transition"
-                    >
-                      <Coins className="w-3 h-3" />
-                      1x (40)
-                    </button>
-                    <button
-                      disabled={gold < 400}
-                      onClick={() => onBuyArmoire(10)}
-                      className="py-2 border-l border-[#3a3447] bg-[#ffbe5d]/20 hover:bg-[#ffbe5d]/30 disabled:bg-[#1a181d] disabled:text-[#6e677d] text-[#ffbe5d] font-condensed font-bold text-xs flex items-center justify-center gap-1 transition"
-                    >
-                      10x (400)
-                    </button>
-                  </div>
-                </div>
+                {/* 3. Armoire Encantado (Somente Equipamentos de Combate + Estábulo) */}
+                {(() => {
+                  const invSet = new Set(inventory);
+                  const unownedCombat = EQUIPMENT_CATALOG.filter(
+                    (it) => getStatSum(it.stats) > 0 && !invSet.has(it.id)
+                  ).length;
+                  const unownedCosmetic = EQUIPMENT_CATALOG.filter(
+                    (it) => getStatSum(it.stats) === 0 && !invSet.has(it.id)
+                  ).length;
+                  return (
+                    <>
+                      <div className="bg-[#23202a] border border-[#925cf3]/50 rounded-md flex flex-col justify-between overflow-hidden">
+                        <div className="p-3 flex flex-col items-center text-center">
+                          <div className="w-16 h-16 rounded bg-[#271b3d] border border-[#6133b4] flex items-center justify-center mb-2">
+                            <img
+                              src="/sprites/shop_armoire.png"
+                              alt="Armoire Encantado"
+                              className="w-12 h-12 object-contain [image-rendering:pixelated]"
+                            />
+                          </div>
+                          <p className="text-xs font-condensed font-bold text-white">
+                            Armoire Encantado
+                          </p>
+                          <p className="text-[10px] text-[#d6c7ff] mt-0.5">
+                            75% Combate (48/28/15/7/2%) · 25% Estábulo
+                          </p>
+                          <p className="text-[10px] font-condensed font-bold text-[#24cc8f] mt-0.5">
+                            {unownedCombat > 0
+                              ? `${unownedCombat} inéditos restantes`
+                              : '✓ Pool de combate completo!'}
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-2 border-t border-[#3a3447]">
+                          <button
+                            disabled={gold < 40}
+                            onClick={() => onBuyArmoire(1)}
+                            className="py-2 bg-[#ffbe5d]/20 hover:bg-[#ffbe5d]/30 disabled:bg-[#1a181d] disabled:text-[#6e677d] text-[#ffbe5d] font-condensed font-bold text-xs flex items-center justify-center gap-1 transition cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <Coins className="w-3 h-3" />
+                            1x (40)
+                          </button>
+                          <button
+                            disabled={gold < 400}
+                            onClick={() => onBuyArmoire(10)}
+                            className="py-2 border-l border-[#3a3447] bg-[#ffbe5d]/20 hover:bg-[#ffbe5d]/30 disabled:bg-[#1a181d] disabled:text-[#6e677d] text-[#ffbe5d] font-condensed font-bold text-xs flex items-center justify-center gap-1 transition cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            10x (400)
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 4. Baú Cosmético (20 GP — Visuais 0-stat inéditos) */}
+                      <div className="bg-[#23202a] border border-pink-400/40 rounded-md flex flex-col justify-between overflow-hidden">
+                        <div className="p-3 flex flex-col items-center text-center">
+                          <div className="w-16 h-16 rounded bg-[#2a1829] border border-pink-500/40 flex items-center justify-center mb-2">
+                            <Sparkles className="w-8 h-8 text-pink-300" />
+                          </div>
+                          <p className="text-xs font-condensed font-bold text-white">
+                            Baú Cosmético
+                          </p>
+                          <p className="text-[10px] text-pink-200/90 mt-0.5">
+                            100% Visual Cosmético inédito (0-stat)
+                          </p>
+                          <p className="text-[10px] font-condensed font-bold text-pink-300 mt-0.5">
+                            {unownedCosmetic > 0
+                              ? `${unownedCosmetic} visuais restantes`
+                              : '✓ Todos visuais coletados!'}
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-2 border-t border-[#3a3447]">
+                          <button
+                            disabled={!onBuyCosmeticChest || unownedCosmetic <= 0 || gold < COSMETIC_CHEST_PRICE}
+                            onClick={() => onBuyCosmeticChest?.(1)}
+                            className="py-2 bg-pink-500/20 hover:bg-pink-500/30 disabled:bg-[#1a181d] disabled:text-[#6e677d] text-pink-200 font-condensed font-bold text-xs flex items-center justify-center gap-1 transition cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <Coins className="w-3 h-3" />
+                            1x ({COSMETIC_CHEST_PRICE})
+                          </button>
+                          <button
+                            disabled={!onBuyCosmeticChest || unownedCosmetic <= 0 || gold < COSMETIC_CHEST_PRICE * 10}
+                            onClick={() => onBuyCosmeticChest?.(10)}
+                            className="py-2 border-l border-[#3a3447] bg-pink-500/20 hover:bg-pink-500/30 disabled:bg-[#1a181d] disabled:text-[#6e677d] text-pink-200 font-condensed font-bold text-xs flex items-center justify-center gap-1 transition cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            10x ({COSMETIC_CHEST_PRICE * 10})
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
 
@@ -2117,7 +2187,7 @@ export function EquipmentPanel({
                   const delta = getEquippedDelta(item);
                   const rarity = getItemRarity(item);
                   const rarityMeta = RARITY_META[rarity];
-                  const hasAffinity = hasClassAffinity(item, heroClass);
+                  const affTier = getItemAffinityTier(item, heroClass);
                   const effStats = getItemEffectiveStats(item, heroClass);
                   return (
                     <div
@@ -2135,12 +2205,20 @@ export function EquipmentPanel({
                           <span className="px-1.5 py-0.5 rounded bg-[#271b3d] text-[#d6c7ff] truncate">
                             {CLASS_LABEL[item.heroClass]}
                           </span>
-                          {hasAffinity && (
+                          {affTier === 'primary' && (
                             <span
                               className="px-1.5 py-0.5 rounded bg-[#24cc8f]/20 text-[#24cc8f] border border-[#24cc8f]/40 shrink-0"
-                              title="Afinidade de Classe: +50% de atributos"
+                              title="Afinidade Primária de Classe: +50% de atributos"
                             >
-                              +50%
+                              +50% Prim.
+                            </span>
+                          )}
+                          {affTier === 'secondary' && (
+                            <span
+                              className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shrink-0"
+                              title="Afinidade Secundária (Híbrida): +30% de atributos"
+                            >
+                              +30% Sec.
                             </span>
                           )}
                         </div>

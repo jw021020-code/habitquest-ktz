@@ -7,8 +7,10 @@ import {
   EquippedGear,
   getEquipmentById,
   getEquipmentShopIconPath,
+  getItemAffinityTier,
   getItemEffectiveStats,
   getItemRarity,
+  isSecondaryEquipmentSlot,
   ItemRarity,
   PlayableHeroClass,
   RARITY_META,
@@ -18,8 +20,10 @@ import {
   getForgeUpgradeCost,
   getItemBasePower,
   getItemSalvageFragments,
+  getTotalSalvageFragmentsBonusPct,
   isItemEquippedAnywhere,
   MAX_ENHANCEMENT_LEVEL,
+  TREASURE_HUNTER_SALVAGE_BONUS_PCT,
 } from '@/lib/game/forge';
 
 interface ForgePanelProps {
@@ -60,8 +64,11 @@ export function ForgePanel({
   const [search, setSearch] = useState('');
   const [rarityFilter, setRarityFilter] = useState<'all' | ItemRarity>('all');
   const [confirmBulkRarity, setConfirmBulkRarity] = useState<'common' | 'uncommon' | null>(null);
+  const [confirmSalvageId, setConfirmSalvageId] = useState<string | null>(null);
 
-  const fragMult = 1 + Math.max(0, fragmentsPct) / 100;
+  const isTreasureHunter = heroClass === 'treasure_hunter';
+  const totalFragPct = getTotalSalvageFragmentsBonusPct(heroClass, fragmentsPct);
+  const fragMult = 1 + totalFragPct / 100;
 
   const combatItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -96,7 +103,9 @@ export function ForgePanel({
         .filter((item): item is EquipmentItem => Boolean(item))
         .filter(
           (item) =>
-            getItemRarity(item) === target && canSalvageItem(item, equipped, costume)
+            getItemRarity(item) === target &&
+            (enhancements[item.id] ?? 0) === 0 &&
+            canSalvageItem(item, equipped, costume)
         );
       const totalFrag = list.reduce(
         (acc, item) =>
@@ -196,9 +205,26 @@ export function ForgePanel({
       {/* Ações em massa na aba Desfragmentar */}
       {mode === 'salvage' && (
         <div className="bg-[#23202a] border border-[#3a3447] rounded-lg p-3 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="text-xs text-[#a8a1b5]">
-            <ShieldCheck className="w-3.5 h-3.5 inline mr-1 text-[#24cc8f]" />
-            Itens equipados (Batalha/Fantasia) e cosméticos de 0 atributos são protegidos automaticamente.
+          <div className="text-xs text-[#a8a1b5] space-y-1">
+            <div>
+              <ShieldCheck className="w-3.5 h-3.5 inline mr-1 text-[#24cc8f]" />
+              Itens equipados (Batalha/Fantasia), itens aprimorados (+1..+5 no lote) e cosméticos 0-stat são protegidos automaticamente. Reembolso da Forja: <strong className="text-cyan-300">75%</strong>.
+            </div>
+            {totalFragPct > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-condensed font-bold">
+                <span className="text-[#d6c7ff]">Bônus de Fragmentos Ativo (+{totalFragPct}%):</span>
+                {fragmentsPct > 0 && (
+                  <span className="px-1.5 py-0.5 rounded bg-[#191129] text-cyan-300 border border-cyan-500/40">
+                    Deck +{fragmentsPct}%
+                  </span>
+                )}
+                {isTreasureHunter && (
+                  <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/40">
+                    Caçador de Tesouros +{TREASURE_HUNTER_SALVAGE_BONUS_PCT}%
+                  </span>
+                )}
+              </div>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {(['common', 'uncommon'] as const).map((r) => {
@@ -288,6 +314,34 @@ export function ForgePanel({
                           +{lv}
                         </span>
                       )}
+                      {(() => {
+                        const aff = getItemAffinityTier(item, heroClass);
+                        if (aff === 'primary') {
+                          return (
+                            <span className="text-[10px] font-condensed font-bold px-1.5 py-0.2 rounded bg-[#24cc8f]/20 text-[#24cc8f] border border-[#24cc8f]/40">
+                              +50% Prim.
+                            </span>
+                          );
+                        }
+                        if (aff === 'secondary') {
+                          return (
+                            <span className="text-[10px] font-condensed font-bold px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                              +30% Sec.
+                            </span>
+                          );
+                        }
+                        return null;
+                      })()}
+                      {item.twoHanded && (
+                        <span className="text-[10px] font-condensed font-bold px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-200 border border-purple-400/40">
+                          2 Mãos (+55% · 1.25x)
+                        </span>
+                      )}
+                      {isSecondaryEquipmentSlot(item.slot) && (
+                        <span className="text-[10px] font-condensed font-bold px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-300 border border-sky-400/40">
+                          Acessório (0.60x)
+                        </span>
+                      )}
                       {(isBattleEq || isCostumeEq) && (
                         <span className="text-[10px] font-condensed font-bold px-1.5 py-0.2 rounded bg-[#24cc8f]/20 text-[#24cc8f] border border-[#24cc8f]/40">
                           {isBattleEq ? 'Batalha' : 'Fantasia'}
@@ -344,6 +398,8 @@ export function ForgePanel({
             const lv = enhancements[item.id] ?? 0;
             const fragYield = Math.round(getItemSalvageFragments(item, lv) * fragMult);
             const curEff = getItemEffectiveStats(item, heroClass, lv);
+            const needsConfirm = lv > 0 || rarity === 'epic' || rarity === 'legendary';
+            const isConfirming = confirmSalvageId === item.id;
 
             return (
               <div
@@ -357,7 +413,7 @@ export function ForgePanel({
                     className="w-11 h-11 rounded bg-[#191129] border border-[#432874] p-1 shrink-0 [image-rendering:pixelated]"
                   />
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-xs font-condensed font-bold text-white truncate">
                         {item.name}
                       </span>
@@ -372,20 +428,55 @@ export function ForgePanel({
                     </div>
                     <div className="text-[11px] font-condensed text-[#a8a1b5] mt-0.5">
                       {formatAttrSummary(curEff)} · Poder {getItemBasePower(item)}
+                      {lv > 0 && <span className="text-cyan-300 ml-1">· Inclui 75% reembolso</span>}
                     </div>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onSalvageItems([item.id])}
-                  className="px-3 py-1.5 rounded bg-[#191129] hover:bg-cyan-900/50 text-cyan-300 border border-cyan-500/50 text-xs font-condensed font-extrabold shrink-0 cursor-pointer transition"
-                  title={fragmentsPct > 0 ? `Inclui +${fragmentsPct}% de Fragmentos do Deck` : undefined}
-                >
-                  💎 +{fragYield}
-                  {fragmentsPct > 0 && (
-                    <span className="ml-1 text-[10px] text-[#24cc8f]">(+{fragmentsPct}%)</span>
-                  )}
-                </button>
+                {isConfirming ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSalvageItems([item.id]);
+                        setConfirmSalvageId(null);
+                      }}
+                      className="px-2.5 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-condensed font-extrabold cursor-pointer transition"
+                    >
+                      Confirmar (+{fragYield} 💎)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmSalvageId(null)}
+                      className="px-2 py-1.5 rounded bg-[#342e40] text-[#d6c7ff] text-[11px] cursor-pointer"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (needsConfirm) {
+                        setConfirmSalvageId(item.id);
+                      } else {
+                        onSalvageItems([item.id]);
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded bg-[#191129] hover:bg-cyan-900/50 text-cyan-300 border border-cyan-500/50 text-xs font-condensed font-extrabold shrink-0 cursor-pointer transition"
+                    title={
+                      totalFragPct > 0
+                        ? `Inclui +${totalFragPct}% de Fragmentos${lv > 0 ? ' e 75% reembolso da Forja' : ''}`
+                        : lv > 0
+                          ? 'Inclui 75% reembolso da Forja'
+                          : undefined
+                    }
+                  >
+                    💎 +{fragYield}
+                    {totalFragPct > 0 && (
+                      <span className="ml-1 text-[10px] text-[#24cc8f]">(+{totalFragPct}%)</span>
+                    )}
+                  </button>
+                )}
               </div>
             );
           })}

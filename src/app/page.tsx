@@ -29,9 +29,11 @@ import {
   CharacterAppearance,
   computeTotalAttributes,
   CombatHeroClass,
+  COSMETIC_CHEST_PRICE,
   DEFAULT_APPEARANCE,
   DEFAULT_EQUIPPED,
   DEFAULT_INVENTORY,
+  EQUIPMENT_CATALOG,
   EquipmentItem,
   PlayableHeroClass,
   EquipmentSlot,
@@ -113,6 +115,7 @@ import {
   canSalvageItem,
   getForgeUpgradeCost,
   getItemSalvageFragments,
+  getTotalSalvageFragmentsBonusPct,
   MAX_ENHANCEMENT_LEVEL,
 } from '@/lib/game/forge';
 import {
@@ -1798,17 +1801,18 @@ export default function HomePage() {
     });
   };
 
-  const handleAllocateStat = async (statKey: keyof Attributes) => {
-    if (unallocatedPoints <= 0) return;
+  const handleAllocateStat = async (statKey: keyof Attributes, amount = 1) => {
+    const safeAmt = Math.min(unallocatedPoints, Math.max(1, Math.floor(amount)));
+    if (safeAmt <= 0) return;
     if (userId) {
       await withActionLock(async () => {
-        const res = await callGameRpc('allocate_stat', { p_stat: statKey });
+        const res = await callGameRpc('allocate_stat', { p_stat: statKey, p_amount: safeAmt });
         if (!res.ok || !res.profile) {
           showToast(formatRpcErrorMessage(res.error));
           return;
         }
         applyServerProfile(res.profile);
-        showToast(`+1 ponto alocado em ${statKey.toUpperCase()}!`);
+        showToast(`+${safeAmt} ponto(s) alocado(s) em ${statKey.toUpperCase()}!`);
       });
       return;
     }
@@ -1816,10 +1820,10 @@ export default function HomePage() {
       const curr = s.allocatedStats ?? ZERO_ATTRS;
       return {
         ...s,
-        allocatedStats: { ...curr, [statKey]: curr[statKey] + 1 },
+        allocatedStats: { ...curr, [statKey]: curr[statKey] + safeAmt },
       };
     });
-    showToast(`+1 ponto alocado em ${statKey.toUpperCase()}!`);
+    showToast(`+${safeAmt} ponto(s) alocado(s) em ${statKey.toUpperCase()}!`);
   };
 
   const handleRebirth = async () => {
@@ -2488,6 +2492,7 @@ export default function HomePage() {
           ]);
         }
         setArmoireModalData({
+          kind: 'armoire',
           count,
           items: newItems,
           eggs: eggsGained,
@@ -3335,6 +3340,92 @@ export default function HomePage() {
     showToast(`⚒️ ${item.name} aprimorado para +${nextLv}!`);
   };
 
+  const handleBuyCosmeticChest = async (count = 1) => {
+    if (!Number.isInteger(count) || count <= 0 || count > 10) return;
+    const cost = COSMETIC_CHEST_PRICE * count;
+    if (stats.gold < cost) return;
+
+    if (userId) {
+      await withActionLock(async () => {
+        const prevInvSet = new Set(inventory);
+        const res = await callGameRpc<{ count: number; cost: number; summary: string }>(
+          'buy_consumable',
+          { p_kind: 'cosmetic_chest', p_count: count }
+        );
+        if (!res.ok || !res.profile) {
+          showToast(formatRpcErrorMessage(res.error));
+          return;
+        }
+        applyServerProfile(res.profile);
+        const nextInv = Array.isArray(res.profile.inventory)
+          ? res.profile.inventory.map(String)
+          : [];
+        const newIds = nextInv.filter((id) => !prevInvSet.has(id));
+        const newItems = newIds
+          .map((id) => getEquipmentById(id))
+          .filter((it): it is EquipmentItem => Boolean(it));
+
+        if (newIds.length > 0) {
+          setSessionRecentItemIds((prev) => [
+            ...newIds.slice().reverse(),
+            ...prev.filter((id) => !newIds.includes(id)),
+          ]);
+        }
+        setArmoireModalData({
+          kind: 'cosmetic_chest',
+          count: newItems.length || count,
+          items: newItems,
+          eggs: 0,
+          potions: 0,
+        });
+        if (res.result) {
+          showToast(`🎭 Baú Cosmético: ${res.result.summary}!`);
+        }
+      });
+      return;
+    }
+
+    const ownedSet = new Set(inventory);
+    const pool = EQUIPMENT_CATALOG.filter(
+      (it) =>
+        it.stats.str + it.stats.int + it.stats.con + it.stats.per === 0 &&
+        !ownedSet.has(it.id)
+    );
+    if (pool.length === 0) {
+      showToast('✨ Você já coletou todos os visuais cosméticos!');
+      return;
+    }
+    const drawCount = Math.min(count, pool.length);
+    const actualCost = drawCount * COSMETIC_CHEST_PRICE;
+    if (stats.gold < actualCost) return;
+
+    const chosen: EquipmentItem[] = [];
+    const remaining = [...pool];
+    for (let i = 0; i < drawCount; i++) {
+      const idx = Math.floor(Math.random() * remaining.length);
+      chosen.push(remaining.splice(idx, 1)[0]);
+    }
+    const newIds = chosen.map((c) => c.id);
+    setStats((s) => ({ ...s, gold: s.gold - actualCost }));
+    setInventory((prev) => [...prev, ...newIds]);
+    setSessionRecentItemIds((prev) => [
+      ...newIds.slice().reverse(),
+      ...prev.filter((id) => !newIds.includes(id)),
+    ]);
+    setArmoireModalData({
+      kind: 'cosmetic_chest',
+      count: drawCount,
+      items: chosen,
+      eggs: 0,
+      potions: 0,
+    });
+    showToast(
+      drawCount === 1
+        ? `🎭 Baú Cosmético: ${chosen[0].name}!`
+        : `🎭 ${drawCount}x Baú Cosmético abertos!`
+    );
+  };
+
   const handleSalvageItems = async (itemIds: string[]) => {
     if (itemIds.length === 0) return;
     if (userId) {
@@ -3359,7 +3450,11 @@ export default function HomePage() {
 
     const idSet = new Set(itemIds);
     const curEnhancements = metrics.itemEnhancements ?? {};
-    const fragMult = 1 + deckBonuses.fragmentsPct / 100;
+    const totalFragPct = getTotalSalvageFragmentsBonusPct(
+      stats.heroClass,
+      deckBonuses.fragmentsPct
+    );
+    const fragMult = 1 + totalFragPct / 100;
     let totalFrags = 0;
     const salvagedIds: string[] = [];
 
@@ -3729,6 +3824,7 @@ export default function HomePage() {
         onBuyBatchItems={handleBuyBatchItems}
         onBuyPotion={handleBuyPotion}
         onBuyArmoire={handleBuyArmoire}
+        onBuyCosmeticChest={handleBuyCosmeticChest}
         onBuyHatchPotion={handleBuyHatchPotion}
         onSellEgg={handleSellEgg}
         onSellPotion={handleSellPotion}
@@ -3820,6 +3916,9 @@ export default function HomePage() {
         open={statsOpen}
         onClose={() => setStatsOpen(false)}
         level={stats.level}
+        heroClass={stats.heroClass}
+        shadowCharges={stats.shadowCharges ?? 0}
+        deckBonuses={deckBonuses}
         rebirths={stats.rebirths ?? 0}
         unallocatedPoints={unallocatedPoints}
         petsCount={Object.keys(stable.pets).length}
@@ -3865,9 +3964,14 @@ export default function HomePage() {
         equipped={equipped}
         costume={costume}
         enhancements={metrics.itemEnhancements ?? {}}
+        fragmentsPct={deckBonuses.fragmentsPct}
         onToggleEquip={handleToggleEquip}
         onToggleCostumeEquip={handleToggleCostumeEquip}
+        onSalvageItem={(id) => {
+          void handleSalvageItems([id]);
+        }}
         onBuyMore={handleBuyArmoire}
+        onBuyMoreCosmetic={handleBuyCosmeticChest}
         onClose={() => setArmoireModalData(null)}
       />
 

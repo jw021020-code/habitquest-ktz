@@ -1,22 +1,29 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Coins, Sparkles, X } from 'lucide-react';
 import {
   Attributes,
+  COSMETIC_CHEST_PRICE,
   EquipmentItem,
   EquipmentSlot,
   EquippedGear,
   getEquipmentById,
   getEquipmentShopIconPath,
+  getItemAffinityTier,
   getItemEffectiveStats,
   getItemRarity,
-  hasClassAffinity,
   PlayableHeroClass,
   RARITY_META,
 } from '@/lib/game/items';
+import {
+  canSalvageItem,
+  getItemSalvageFragments,
+  getTotalSalvageFragmentsBonusPct,
+} from '@/lib/game/forge';
 
 export interface ArmoireRewardsResult {
+  kind?: 'armoire' | 'cosmetic_chest';
   count: number;
   items: EquipmentItem[];
   eggs: number;
@@ -30,16 +37,19 @@ interface ArmoireRewardsModalProps {
   equipped: EquippedGear;
   costume: EquippedGear;
   enhancements?: Record<string, number>;
+  fragmentsPct?: number;
   isBusy?: boolean;
   onToggleEquip: (item: EquipmentItem) => void;
   onToggleCostumeEquip: (item: EquipmentItem) => void;
+  onSalvageItem?: (itemId: string) => void;
   onBuyMore: (count: number) => void;
+  onBuyMoreCosmetic?: (count: number) => void;
   onClose: () => void;
 }
 
 const SLOT_LABEL: Record<EquipmentSlot, string> = {
   weapon: 'Arma',
-  shield: 'Escudo',
+  shield: 'Escudo / Tomo',
   armor: 'Armadura',
   head: 'Capacete',
   headAccessory: 'Acess. Cabeça',
@@ -68,13 +78,23 @@ export function ArmoireRewardsModal({
   equipped,
   costume,
   enhancements = {},
+  fragmentsPct = 0,
   isBusy = false,
   onToggleEquip,
   onToggleCostumeEquip,
+  onSalvageItem,
   onBuyMore,
+  onBuyMoreCosmetic,
   onClose,
 }: ArmoireRewardsModalProps) {
+  const [salvagedIds, setSalvagedIds] = useState<Record<string, boolean>>({});
   if (!data) return null;
+
+  const isCosmeticChest = data.kind === 'cosmetic_chest';
+  const unitPrice = isCosmeticChest ? COSMETIC_CHEST_PRICE : 40;
+  const handleMore = isCosmeticChest && onBuyMoreCosmetic ? onBuyMoreCosmetic : onBuyMore;
+  const totalFragPct = getTotalSalvageFragmentsBonusPct(heroClass, fragmentsPct);
+  const fragMult = 1 + totalFragPct / 100;
 
   const getEquippedDelta = (item: EquipmentItem): number => {
     const itemEff = getItemEffectiveStats(item, heroClass, enhancements[item.id] ?? 0);
@@ -134,9 +154,13 @@ export function ArmoireRewardsModal({
             />
             <div className="min-w-0">
               <h2 className="font-condensed font-bold text-base uppercase tracking-wide text-white truncate">
-                {data.count === 1
-                  ? 'Armoire Encantado — Recompensa'
-                  : `Pacote ${data.count}x Armoire — Recompensas`}
+                {isCosmeticChest
+                  ? data.count === 1
+                    ? 'Baú Cosmético — Visual Recebido'
+                    : `Pacote ${data.count}x Baú Cosmético — Visuais`
+                  : data.count === 1
+                    ? 'Armoire Encantado — Recompensa'
+                    : `Pacote ${data.count}x Armoire — Recompensas`}
               </h2>
               {summaryParts.length > 0 && (
                 <p className="text-[11px] text-[#d6c7ff] truncate">
@@ -189,10 +213,18 @@ export function ArmoireRewardsModal({
                 const isCostume = costume[item.slot] === item.id;
                 const rarity = getItemRarity(item);
                 const rarityMeta = RARITY_META[rarity];
-                const hasAffinity = hasClassAffinity(item, heroClass);
+                const affTier = getItemAffinityTier(item, heroClass);
                 const enhLv = enhancements[item.id] ?? 0;
                 const effStats = getItemEffectiveStats(item, heroClass, enhLv);
                 const delta = getEquippedDelta(item);
+                const isSalvaged = Boolean(salvagedIds[item.id]);
+                const salvageable =
+                  Boolean(onSalvageItem) &&
+                  !isSalvaged &&
+                  canSalvageItem(item, equipped, costume);
+                const fragYield = salvageable
+                  ? Math.round(getItemSalvageFragments(item, enhLv) * fragMult)
+                  : 0;
 
                 return (
                   <div
@@ -210,9 +242,14 @@ export function ArmoireRewardsModal({
                           {SLOT_LABEL[item.slot]}
                         </span>
                         <div className="flex items-center gap-1">
-                          {hasAffinity && (
+                          {affTier === 'primary' && (
                             <span className="px-1.5 py-0.5 rounded bg-[#24cc8f]/20 text-[#24cc8f] border border-[#24cc8f]/40">
-                              +50%
+                              +50% Prim.
+                            </span>
+                          )}
+                          {affTier === 'secondary' && (
+                            <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                              +30% Sec.
                             </span>
                           )}
                           <span className={`px-1.5 py-0.5 rounded border ${rarityMeta.badgeClass}`}>
@@ -236,20 +273,28 @@ export function ArmoireRewardsModal({
                           <p className="text-[11px] font-condensed font-bold text-[#24cc8f]">
                             {formatStats(effStats)}
                           </p>
-                          {delta > 0 && !isEquipped && (
+                          {delta > 0 && !isEquipped && !isSalvaged && (
                             <span className="inline-block text-[10px] font-condensed font-bold text-[#24cc8f]">
                               ↑ Upgrade (+{delta} pts)
+                            </span>
+                          )}
+                          {isSalvaged && (
+                            <span className="inline-block text-[10px] font-condensed font-bold text-cyan-300">
+                              ✓ Desmontado na Forja
                             </span>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 border-t border-[#3a3447] text-[11px] font-condensed font-bold">
+                    <div
+                      className={`grid ${salvageable ? 'grid-cols-3' : 'grid-cols-2'} border-t border-[#3a3447] text-[11px] font-condensed font-bold`}
+                    >
                       <button
                         type="button"
+                        disabled={isSalvaged}
                         onClick={() => onToggleEquip(item)}
-                        className={`py-2 transition cursor-pointer ${
+                        className={`py-2 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                           isEquipped
                             ? 'bg-[#6133b4] text-white'
                             : 'bg-[#23202a] hover:bg-[#36205d] text-[#d6c7ff] hover:text-white'
@@ -259,15 +304,30 @@ export function ArmoireRewardsModal({
                       </button>
                       <button
                         type="button"
+                        disabled={isSalvaged}
                         onClick={() => onToggleCostumeEquip(item)}
-                        className={`py-2 border-l border-[#3a3447] transition cursor-pointer ${
+                        className={`py-2 border-l border-[#3a3447] transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                           isCostume
                             ? 'bg-[#24cc8f]/25 text-[#24cc8f]'
                             : 'bg-[#23202a] hover:bg-[#2c2836] text-[#a8a1b5] hover:text-white'
                         }`}
                       >
-                        {isCostume ? '✓ No Visual' : 'Usar no Visual'}
+                        {isCostume ? '✓ Visual' : 'Visual'}
                       </button>
+                      {salvageable && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => {
+                            setSalvagedIds((prev) => ({ ...prev, [item.id]: true }));
+                            onSalvageItem?.(item.id);
+                          }}
+                          className="py-2 border-l border-[#3a3447] bg-[#191129] hover:bg-cyan-900/50 text-cyan-300 transition cursor-pointer disabled:opacity-40"
+                          title={`Desmontar imediatamente por +${fragYield} Fragmentos`}
+                        >
+                          +{fragYield} 💎
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -285,19 +345,19 @@ export function ArmoireRewardsModal({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={isBusy || gold < 40}
-              onClick={() => onBuyMore(1)}
+              disabled={isBusy || gold < unitPrice}
+              onClick={() => handleMore(1)}
               className="px-3 py-1.5 rounded bg-[#ffbe5d]/20 hover:bg-[#ffbe5d]/30 disabled:bg-[#1a181d] disabled:text-[#6e677d] border border-[#ffbe5d]/40 disabled:border-[#3a3447] text-[#ffbe5d] text-xs font-condensed font-bold transition cursor-pointer disabled:cursor-not-allowed"
             >
-              Abrir mais 1x (40 GP)
+              Abrir mais 1x ({unitPrice} GP)
             </button>
             <button
               type="button"
-              disabled={isBusy || gold < 400}
-              onClick={() => onBuyMore(10)}
+              disabled={isBusy || gold < unitPrice * 10}
+              onClick={() => handleMore(10)}
               className="px-3 py-1.5 rounded bg-[#ffbe5d]/20 hover:bg-[#ffbe5d]/30 disabled:bg-[#1a181d] disabled:text-[#6e677d] border border-[#ffbe5d]/40 disabled:border-[#3a3447] text-[#ffbe5d] text-xs font-condensed font-bold transition cursor-pointer disabled:cursor-not-allowed"
             >
-              Abrir mais 10x (400 GP)
+              Abrir mais 10x ({unitPrice * 10} GP)
             </button>
             <button
               type="button"

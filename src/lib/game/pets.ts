@@ -1,5 +1,6 @@
 import petsCatalogRaw from './pets-catalog.json';
 import localSpritesRaw from '../../../scripts/sprites-manifest.json';
+import { computeEffortScaledDropChance } from './formulas';
 
 export type PetCategory = 'drop' | 'quest' | 'premium' | 'wacky' | 'special';
 
@@ -112,10 +113,7 @@ export function rollTaskDrop(
   | { kind: 'egg'; label: string }
   | { kind: 'potion'; label: string }
   | null {
-  const baseChance = Math.min(0.4, 0.16 + Math.max(0, per) * 0.0025);
-  const dropScale = Math.min(2.5, Math.max(0.05, effortFactor / 1.5));
-  const deckBonus = Math.max(0, dropChancePct) / 100;
-  const chance = Math.min(0.5, baseChance * dropScale + deckBonus);
+  const chance = computeEffortScaledDropChance(per, effortFactor, dropChancePct);
   if (Math.random() > chance) return null;
 
   return Math.random() < 0.5

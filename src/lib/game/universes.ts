@@ -313,6 +313,29 @@ export function toggleDeckCard(
   };
 }
 
+export const UNIVERSE_SYNERGY_ATTR: Record<string, keyof Attributes> = {
+  sala_do_templo_db: 'str',
+  konoha_naruto: 'str',
+  grand_line_one_piece: 'str',
+  soul_society_bleach: 'int',
+  escola_jujutsu_jjk: 'int',
+  ilha_paradis_aot: 'str',
+  greed_island_hxh: 'per',
+  ua_high_bnha: 'con',
+  aureole_frieren: 'int',
+  o_eclipse_berserk: 'str',
+  sede_fairy_tail_ft: 'int',
+  doze_casas_cdz: 'con',
+};
+
+export interface DeckSynergyInfo {
+  universeId: string;
+  universeName: string;
+  count: 2 | 3;
+  attr: keyof Attributes;
+  bonus: 4 | 8;
+}
+
 export interface DeckBonusSummary {
   attrs: Attributes;
   bossDamagePct: number;
@@ -323,6 +346,7 @@ export interface DeckBonusSummary {
   assistPct: number;
   fragmentsPct: number;
   staminaMitigationPct: number;
+  synergy?: DeckSynergyInfo | null;
 }
 
 export function computeDeckBonuses(equippedDeck: string[] = []): DeckBonusSummary {
@@ -336,11 +360,15 @@ export function computeDeckBonuses(equippedDeck: string[] = []): DeckBonusSummar
     assistPct: 0,
     fragmentsPct: 0,
     staminaMitigationPct: 0,
+    synergy: null,
   };
+
+  const universeCounts = new Map<string, number>();
 
   for (const id of equippedDeck.slice(0, MAX_DECK_SIZE)) {
     const card = getCardById(id);
     if (!card) continue;
+    universeCounts.set(card.universeId, (universeCounts.get(card.universeId) ?? 0) + 1);
     const b = card.bonuses;
     out.attrs.str += b.str ?? 0;
     out.attrs.int += b.int ?? 0;
@@ -354,6 +382,24 @@ export function computeDeckBonuses(equippedDeck: string[] = []): DeckBonusSummar
     out.assistPct += b.assistPct ?? 0;
     out.fragmentsPct += b.fragmentsPct ?? 0;
     out.staminaMitigationPct += b.staminaMitigationPct ?? 0;
+  }
+
+  // Sinergia Temática de Universo (v3.2.0): 2/3 (+4 attr) ou 3/3 (+8 attr)
+  for (const [universeId, count] of universeCounts.entries()) {
+    if (count >= 2) {
+      const attr = UNIVERSE_SYNERGY_ATTR[universeId] ?? 'str';
+      const bonus: 4 | 8 = count >= 3 ? 8 : 4;
+      const universe = getUniverseById(universeId);
+      out.attrs[attr] += bonus;
+      out.synergy = {
+        universeId,
+        universeName: universe?.name ?? universeId,
+        count: count >= 3 ? 3 : 2,
+        attr,
+        bonus,
+      };
+      break;
+    }
   }
 
   return out;

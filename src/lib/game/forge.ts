@@ -4,11 +4,36 @@ import {
   EquippedGear,
   getEnhancedBaseStats,
   getItemRarity,
+  isSecondaryEquipmentSlot,
   ItemRarity,
   MAX_ENHANCEMENT_LEVEL,
+  PlayableHeroClass,
+  TWO_HANDED_ENHANCEMENT_PCT_BY_LEVEL,
 } from './items';
 
-export { ENHANCEMENT_PCT_BY_LEVEL, getEnhancedBaseStats, MAX_ENHANCEMENT_LEVEL };
+export {
+  ENHANCEMENT_PCT_BY_LEVEL,
+  TWO_HANDED_ENHANCEMENT_PCT_BY_LEVEL,
+  getEnhancedBaseStats,
+  MAX_ENHANCEMENT_LEVEL,
+};
+
+export const FORGE_SALVAGE_REFUND_RATE = 0.75;
+export const TREASURE_HUNTER_SALVAGE_BONUS_PCT = 10;
+
+export function getForgeSlotCostMultiplier(item: EquipmentItem): number {
+  if (item.twoHanded) return 1.25;
+  if (isSecondaryEquipmentSlot(item.slot)) return 0.6;
+  return 1.0;
+}
+
+export function getTotalSalvageFragmentsBonusPct(
+  heroClass?: PlayableHeroClass,
+  deckFragmentsPct = 0
+): number {
+  const classBonus = heroClass === 'treasure_hunter' ? TREASURE_HUNTER_SALVAGE_BONUS_PCT : 0;
+  return Math.max(0, deckFragmentsPct) + classBonus;
+}
 
 const FORGE_BASE_COST: { fragments: number; gold: number }[] = [
   { fragments: 15, gold: 40 },   // 0 -> +1
@@ -58,7 +83,7 @@ export function getForgeUpgradeCost(
   const lv = Math.max(0, Math.floor(currentLevel));
   if (lv >= MAX_ENHANCEMENT_LEVEL) return null;
   const base = FORGE_BASE_COST[lv];
-  const mult = RARITY_COST_MULT[getItemRarity(item)];
+  const mult = RARITY_COST_MULT[getItemRarity(item)] * getForgeSlotCostMultiplier(item);
   return {
     fragments: Math.max(1, Math.round(base.fragments * mult)),
     gold: Math.max(1, Math.round(base.gold * mult)),
@@ -108,6 +133,6 @@ export function getItemSalvageFragments(
       break;
   }
 
-  const refund = Math.round(getTotalInvestedFragments(item, enhancementLevel) * 0.5);
+  const refund = Math.round(getTotalInvestedFragments(item, enhancementLevel) * FORGE_SALVAGE_REFUND_RATE);
   return base + refund;
 }

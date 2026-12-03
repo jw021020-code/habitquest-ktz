@@ -222,10 +222,15 @@ export function getXpToNextLevel(level: number): number {
   return 350 + (safe - 1) * 140 + Math.pow(safe - 1, 2) * 9;
 }
 
+export function getTotalStatPointsForLevel(level: number): number {
+  const safe = Math.max(1, Math.floor(level));
+  return Math.max(0, safe - 1) + Math.floor(safe / 5) * 5;
+}
+
 export function getUnallocatedStatPoints(level: number, allocated?: Attributes): number {
   const a = allocated ?? ZERO_ATTRS;
   const spent = a.str + a.int + a.con + a.per;
-  return Math.max(0, level - 1 - spent);
+  return Math.max(0, getTotalStatPointsForLevel(level) - spent);
 }
 
 function applyLevelUps(
@@ -602,19 +607,39 @@ export function previewWorkoutReward(
   );
 }
 
+export interface CritBreakdown {
+  rawCrit: number;
+  critChance: number;
+  overcap: number;
+  /** Bônus extra no multiplicador de crítico (+1% por 1% overcap, máx. +25%) exclusivo para dano em Boss. */
+  bossCritDamageBonus: number;
+}
+
+export function computeCritBreakdown(
+  heroClass: PlayableHeroClass,
+  attrs: Attributes,
+  stats: Pick<PlayerStats, 'shadowCharges'>,
+  deckBonuses?: DeckBonusSummary
+): CritBreakdown {
+  const weighted = Math.max(0, attrs.str) * 0.24 + Math.max(0, attrs.per) * 0.32;
+  const attrCrit = (weighted / (weighted + 50)) * 0.42;
+  const roguePassiveCrit = getClassFamily(heroClass) === 'rogue' ? 0.05 : 0;
+  const shadowBonusCrit = (stats.shadowCharges ?? 0) > 0 ? (heroClass === 'assassin' ? 0.25 : 0.2) : 0;
+  const deckCrit = Math.max(0, deckBonuses?.critChancePct ?? 0) / 100;
+  const rawCrit = 0.08 + attrCrit + roguePassiveCrit + shadowBonusCrit + deckCrit;
+  const critChance = Math.min(0.6, rawCrit);
+  const overcap = Math.max(0, rawCrit - 0.6);
+  const bossCritDamageBonus = Math.min(0.25, overcap);
+  return { rawCrit, critChance, overcap, bossCritDamageBonus };
+}
+
 export function computeCritChance(
   heroClass: PlayableHeroClass,
   attrs: Attributes,
   stats: Pick<PlayerStats, 'shadowCharges'>,
   deckBonuses?: DeckBonusSummary
 ): number {
-  const roguePassiveCrit = getClassFamily(heroClass) === 'rogue' ? 0.05 : 0;
-  const shadowBonusCrit = (stats.shadowCharges ?? 0) > 0 ? (heroClass === 'assassin' ? 0.25 : 0.2) : 0;
-  const deckCrit = (deckBonuses?.critChancePct ?? 0) / 100;
-  return Math.min(
-    0.6,
-    0.08 + attrs.str * 0.0035 + attrs.per * 0.004 + roguePassiveCrit + shadowBonusCrit + deckCrit
-  );
+  return computeCritBreakdown(heroClass, attrs, stats, deckBonuses).critChance;
 }
 
 function applyProgressReward(
@@ -632,6 +657,7 @@ function applyProgressReward(
   deckBonuses?: DeckBonusSummary,
   activityKind: 'study' | 'workout' = 'study'
 ) {
+  const family = getClassFamily(stats.heroClass);
   const guaranteedCrit = Boolean(stats.critGuarantee);
   const hasOvercharge = activityKind === 'study' && hasStatusEffect(stats, 'arcane_overcharge');
   const isExhausted = stats.hp <= 0 && !guaranteedCrit && !hasOvercharge;
@@ -639,25 +665,42 @@ function applyProgressReward(
   const vulnMult = bossMods?.vulnerable ? 1.2 : 1.0;
   const levelScale = getLevelScale(stats.level);
 
-  const critChance = computeCritChance(stats.heroClass, attrs, stats, deckBonuses);
-  const isCritical = guaranteedCrit || Math.random() < critChance;
-  const critMult = guaranteedCrit
-    ? stats.heroClass === 'warrior'
+  const critInfo = computeCritBreakdown(stats.heroClass, attrs, stats, deckBonuses);
+  const isCritical = guaranteedCrit || Math.random() < critInfo.critChance;
+  const baseCritMult = guaranteedCrit
+    ? family === 'warrior'
       ? 1.9
       : 1.75
     : isCritical
-      ? stats.heroClass === 'warrior'
+      ? family === 'warrior'
         ? 1.65
         : 1.5
       : 1.0;
+  // Overcap de Crítico aplica-se exclusivamente ao dano em Boss (Ouro travado em 1.50x/1.75x)
+  const bossCritMult = isCritical ? baseCritMult + critInfo.bossCritDamageBonus : 1.0;
+  const goldCritMult = isCritical ? Math.min(1.75, guaranteedCrit ? 1.75 : 1.5) : 1.0;
 
   const deckGoldMult = 1 + (deckBonuses?.goldPct ?? 0) / 100;
   const deckBossMult = 1 + (deckBonuses?.bossDamagePct ?? 0) / 100;
-  const rogueGoldMult = stats.heroClass === 'rogue' ? 1.1 : 1.0;
-  const shadowGoldMult = (stats.shadowCharges ?? 0) > 0 ? 1.15 : 1.0;
-  const warriorDmgMult = stats.heroClass === 'warrior' ? 1.05 : 1.0;
+  const rogueGoldMult =
+    stats.heroClass === 'treasure_hunter'
+      ? 1.2
+      : family === 'rogue' || stats.heroClass === 'herald'
+        ? 1.1
+        : 1.0;
+  const shadowGoldMult =
+    (stats.shadowCharges ?? 0) > 0
+      ? stats.heroClass === 'treasure_hunter'
+        ? 1.3
+        : 1.15
+      : 1.0;
+  const warriorDmgMult = family === 'warrior' ? 1.05 : 1.0;
   const workoutFuryMult =
-    activityKind === 'workout' && guaranteedCrit && stats.heroClass === 'warrior' ? 1.25 : 1.0;
+    activityKind === 'workout' && guaranteedCrit && family === 'warrior'
+      ? stats.heroClass === 'berserker'
+        ? 1.35
+        : 1.25
+      : 1.0;
   const studyOverchargeMult = hasOvercharge
     ? 1 + computeArcaneOverchargePct(attrs.int) / 100
     : 1.0;
@@ -671,7 +714,7 @@ function applyProgressReward(
         (1 + attrs.per * 0.02) *
         rogueGoldMult *
         shadowGoldMult *
-        critMult *
+        goldCritMult *
         exhaustMult *
         deckGoldMult
     )
@@ -685,7 +728,7 @@ function applyProgressReward(
         workoutFuryMult *
         studyOverchargeMult *
         levelScale *
-        critMult *
+        bossCritMult *
         exhaustMult *
         vulnMult *
         deckBossMult
@@ -954,25 +997,27 @@ export function applyClassSkill(
     };
   }
 
+  const family = getClassFamily(stats.heroClass);
   const guaranteedCrit = Boolean(stats.critGuarantee);
   const hasArcaneOvercharge =
     skill.id === 'arcane_bolt' && hasStatusEffect(stats, 'arcane_overcharge');
-  const critChance = computeCritChance(stats.heroClass, attrs, stats, deckBonuses);
-  const naturalCritRoll = !guaranteedCrit && Math.random() < critChance;
+  const critInfo = computeCritBreakdown(stats.heroClass, attrs, stats, deckBonuses);
+  const naturalCritRoll = !guaranteedCrit && Math.random() < critInfo.critChance;
   const exhaustMult = stats.hp <= 0 && !guaranteedCrit && !hasArcaneOvercharge ? 0.7 : 1.0;
   const vulnMult = bossMods?.vulnerable ? 1.2 : 1.0;
-  const critMult = guaranteedCrit
-    ? stats.heroClass === 'warrior'
+  const baseCritMult = guaranteedCrit
+    ? family === 'warrior'
       ? 1.9
       : 1.75
     : naturalCritRoll
-      ? stats.heroClass === 'warrior'
+      ? family === 'warrior'
         ? 1.65
         : 1.5
       : 1.0;
+  const critMult = guaranteedCrit || naturalCritRoll ? baseCritMult + critInfo.bossCritDamageBonus : 1.0;
   const skillLevelScale = computeSkillLevelScale(stats.level);
   const skillPowerMult = computeIntSkillPowerMult(attrs.int, stats.heroClass);
-  const healerHealPassive = stats.heroClass === 'healer' ? 1.15 : 1.0;
+  const healerHealPassive = family === 'healer' ? 1.15 : 1.0;
 
   const nextStats: PlayerStats = {
     ...stats,
@@ -1323,15 +1368,17 @@ export function previewClassSkill(
       ? 1.2
       : 1.0;
   const classDef = getClassDefinition(stats.heroClass);
-  const hybridTaxMult = classDef.isHybrid ? 0.9 : 1.0;
-  const critChancePct = Math.round(computeCritChance(stats.heroClass, attrs, stats, deckBonuses) * 100);
-  const critMult = stats.critGuarantee
-    ? family === 'warrior'
-      ? 1.9
-      : 1.75
-    : family === 'warrior'
-      ? 1.65
-      : 1.5;
+  const hybridTaxMult = classDef.isHybrid ? 0.96 : 1.0;
+  const critInfo = computeCritBreakdown(stats.heroClass, attrs, stats, deckBonuses);
+  const critChancePct = Math.round(critInfo.critChance * 100);
+  const critMult =
+    (stats.critGuarantee
+      ? family === 'warrior'
+        ? 1.9
+        : 1.75
+      : family === 'warrior'
+        ? 1.65
+        : 1.5) + critInfo.bossCritDamageBonus;
 
   const calcDmg = (base: number, armorPenPct = 0, profileOverride = skill.damageProfile) => {
     const rawNormal = Math.max(

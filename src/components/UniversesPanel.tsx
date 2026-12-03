@@ -65,6 +65,17 @@ export function UniversesPanel({
   const [localNowMs, setLocalNowMs] = useState<number | null>(null);
   const [selectedUniverseId, setSelectedUniverseId] = useState<string | null>(null);
   const [albumFilter, setAlbumFilter] = useState<'all' | 'owned' | 'missing'>('all');
+  const [bonusFilter, setBonusFilter] = useState<
+    | 'all'
+    | 'bossDamagePct'
+    | 'skillDamagePct'
+    | 'critChancePct'
+    | 'goldPct'
+    | 'dropChancePct'
+    | 'fragmentsPct'
+    | 'assistPct'
+    | 'staminaMitigationPct'
+  >('all');
   const [lastDrops, setLastDrops] = useState<CollectedCardDrop[]>([]);
 
   const viewingUniverseId =
@@ -123,11 +134,14 @@ export function UniversesPanel({
   const filteredCards = useMemo(() => {
     return viewingUni.cards.filter((c) => {
       const count = synced.ownedCards[c.id] ?? 0;
-      if (albumFilter === 'owned') return count > 0;
-      if (albumFilter === 'missing') return count === 0;
+      if (albumFilter === 'owned' && count <= 0) return false;
+      if (albumFilter === 'missing' && count > 0) return false;
+      if (bonusFilter !== 'all' && !(c.bonuses[bonusFilter] && c.bonuses[bonusFilter]! > 0)) {
+        return false;
+      }
       return true;
     });
-  }, [viewingUni.cards, synced.ownedCards, albumFilter]);
+  }, [viewingUni.cards, synced.ownedCards, albumFilter, bonusFilter]);
 
   return (
     <div className="space-y-5">
@@ -300,10 +314,18 @@ export function UniversesPanel({
       {/* 2. Deck Ativo (3 Slots) & Bônus Somados */}
       <div className="bg-[#23202a] border border-[#3a3447] rounded-lg p-4 shadow-lg space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-condensed font-bold text-sm uppercase tracking-wider text-white flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#925cf3]" />
-            Deck Ativo ({synced.equippedDeck.length}/{MAX_DECK_SIZE} Cartas)
-          </h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-condensed font-bold text-sm uppercase tracking-wider text-white flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#925cf3]" />
+              Deck Ativo ({synced.equippedDeck.length}/{MAX_DECK_SIZE} Cartas)
+            </h3>
+            {deckBonuses.synergy && (
+              <span className="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[11px] font-condensed font-extrabold">
+                ✨ Sinergia {deckBonuses.synergy.count}/3 ({deckBonuses.synergy.universeName}): +{deckBonuses.synergy.bonus}{' '}
+                {deckBonuses.synergy.attr.toUpperCase()}
+              </span>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-condensed font-bold">
             {deckBonuses.attrs.str > 0 && (
               <span className="px-2 py-0.5 rounded bg-[#191129] text-rose-300 border border-[#432874]">
@@ -587,6 +609,36 @@ export function UniversesPanel({
                 ));
               })()}
             </div>
+          </div>
+
+          {/* Filtro por Tipo de Bônus (QoL v3.2.0) */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { id: 'all', label: 'Todos Bônus' },
+                { id: 'bossDamagePct', label: '⚔️ Boss' },
+                { id: 'skillDamagePct', label: '✨ Skills' },
+                { id: 'critChancePct', label: '🎯 Crítico' },
+                { id: 'goldPct', label: '🪙 Ouro' },
+                { id: 'dropChancePct', label: '🥚 Drops' },
+                { id: 'fragmentsPct', label: '💎 Frag.' },
+                { id: 'assistPct', label: '🛡️ Assist.' },
+                { id: 'staminaMitigationPct', label: '❤️ STA' },
+              ] as const
+            ).map((bf) => (
+              <button
+                key={bf.id}
+                type="button"
+                onClick={() => setBonusFilter(bf.id)}
+                className={`px-2 py-0.5 rounded text-[10px] font-condensed font-bold cursor-pointer transition ${
+                  bonusFilter === bf.id
+                    ? 'bg-[#24cc8f] text-[#1a181d]'
+                    : 'bg-[#1a181d] text-[#a8a1b5] border border-[#342e40] hover:text-white'
+                }`}
+              >
+                {bf.label}
+              </button>
+            ))}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
