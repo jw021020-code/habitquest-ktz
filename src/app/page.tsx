@@ -53,10 +53,14 @@ import {
   getProgressiveBoss,
 } from '@/lib/game/skills';
 import {
+  computeStableBonuses,
   DEFAULT_STABLE,
   formatPetName,
+  getDisplayedPetId,
+  grantLocalBondXp,
+  hatchPetsLocal,
   normalizeStableState,
-  pickRandomUnownedPet,
+  PetCatalogEntry,
   rollTaskDrop,
   StableState,
 } from '@/lib/game/pets';
@@ -366,21 +370,34 @@ export default function HomePage() {
     userIdRef.current = userId;
   }, [stats, metrics, inventory, bossMods, userId]);
 
-  const deckBonuses = useMemo(
-    () => computeDeckBonuses(metrics.universes?.equippedDeck ?? []),
-    [metrics.universes?.equippedDeck]
-  );
+  const stableBonuses = useMemo(() => computeStableBonuses(stable), [stable]);
+
+  const deckBonuses = useMemo(() => {
+    const base = computeDeckBonuses(metrics.universes?.equippedDeck ?? []);
+    const pb = stableBonuses.deckBonuses;
+    return {
+      ...base,
+      bossDamagePct: base.bossDamagePct + (pb.bossDamagePct ?? 0),
+      goldPct: base.goldPct + (pb.goldPct ?? 0),
+      skillDamagePct: base.skillDamagePct + (pb.skillDamagePct ?? 0),
+      critChancePct: base.critChancePct + (pb.critChancePct ?? 0),
+      dropChancePct: base.dropChancePct + (pb.dropChancePct ?? 0),
+      assistPct: base.assistPct + (pb.assistPct ?? 0),
+      fragmentsPct: base.fragmentsPct + (pb.fragmentsPct ?? 0),
+      staminaMitigationPct: Math.min(30, base.staminaMitigationPct + (pb.staminaMitigationPct ?? 0)),
+    };
+  }, [metrics.universes?.equippedDeck, stableBonuses]);
 
   const totalAttributes = useMemo(() => {
     const gear = computeTotalAttributes(equipped, stats.heroClass, metrics.itemEnhancements);
     const alloc = stats.allocatedStats ?? ZERO_ATTRS;
     return {
-      str: gear.str + stats.buffs.str + alloc.str + deckBonuses.attrs.str,
-      int: gear.int + stats.buffs.int + alloc.int + deckBonuses.attrs.int,
-      con: gear.con + stats.buffs.con + alloc.con + deckBonuses.attrs.con,
-      per: gear.per + stats.buffs.per + alloc.per + deckBonuses.attrs.per,
+      str: gear.str + stats.buffs.str + alloc.str + deckBonuses.attrs.str + stableBonuses.attrs.str,
+      int: gear.int + stats.buffs.int + alloc.int + deckBonuses.attrs.int + stableBonuses.attrs.int,
+      con: gear.con + stats.buffs.con + alloc.con + deckBonuses.attrs.con + stableBonuses.attrs.con,
+      per: gear.per + stats.buffs.per + alloc.per + deckBonuses.attrs.per + stableBonuses.attrs.per,
     };
-  }, [equipped, stats.heroClass, stats.buffs, stats.allocatedStats, metrics.itemEnhancements, deckBonuses]);
+  }, [equipped, stats.heroClass, stats.buffs, stats.allocatedStats, metrics.itemEnhancements, deckBonuses, stableBonuses]);
 
   const unallocatedPoints = useMemo(
     () => getUnallocatedStatPoints(stats.level, stats.allocatedStats),
@@ -900,6 +917,10 @@ export default function HomePage() {
           nextLevel: number;
           becameExhausted: boolean;
           dropLabel?: string | null;
+          bondXpGained?: number;
+          petLeveledUp?: boolean;
+          petNewLevel?: number;
+          petPassiveLabel?: string | null;
           bossDefeated: boolean;
           bossName?: string;
           nextBossName?: string;
@@ -918,19 +939,25 @@ export default function HomePage() {
         const r = res.result;
         if (r) {
           const dropText = r.dropLabel ? ` · 🎁 Drop: ${r.dropLabel}!` : '';
+          const bondText = r.bondXpGained
+            ? r.petLeveledUp
+              ? ` · 🐾 Vínculo Nv.${r.petNewLevel}! (+${r.bondXpGained} XP)`
+              : ` · 🐾 +${r.bondXpGained} Vínculo`
+            : '';
+          const passiveText = r.petPassiveLabel ? ` · ✨ ${r.petPassiveLabel}` : '';
           if (r.bossDefeated) {
             const lvlTag = r.leveledUp ? ` · 🎉 Nível ${r.nextLevel}!` : '';
             showToast(
-              `🏆 ${r.bossName} derrotado! +25% STA / +15% MP! Próximo: ${r.nextBossName}${lvlTag}${dropText}`
+              `🏆 ${r.bossName} derrotado! +25% STA / +15% MP! Próximo: ${r.nextBossName}${lvlTag}${dropText}${bondText}${passiveText}`
             );
           } else if (r.leveledUp) {
-            showToast(`🎉 Nível ${r.nextLevel}! +40% STA e +25% MP restaurados!${dropText}`);
+            showToast(`🎉 Nível ${r.nextLevel}! +40% STA e +25% MP restaurados!${dropText}${bondText}${passiveText}`);
           } else if (r.becameExhausted) {
-            showToast(`⚠️ Estamina zerou (Exausto: -30% GP/Dano, XP normal)!${dropText}`);
+            showToast(`⚠️ Estamina zerou (Exausto: -30% GP/Dano, XP normal)!${dropText}${bondText}${passiveText}`);
           } else {
             const critTag = r.isCritical ? '💥 CRÍTICO! ' : '';
             showToast(
-              `${critTag}+${r.deltaXp} XP  +${r.deltaGold} GP  -${r.staminaLost} STA  -${r.bossDamage} Boss${dropText}`
+              `${critTag}+${r.deltaXp} XP  +${r.deltaGold} GP  -${r.staminaLost} STA  -${r.bossDamage} Boss${dropText}${bondText}${passiveText}`
             );
           }
         }
@@ -1048,6 +1075,10 @@ export default function HomePage() {
           nextLevel: number;
           becameExhausted: boolean;
           dropLabel?: string | null;
+          bondXpGained?: number;
+          petLeveledUp?: boolean;
+          petNewLevel?: number;
+          petPassiveLabel?: string | null;
           bossDefeated: boolean;
           bossName?: string;
           nextBossName?: string;
@@ -1069,19 +1100,25 @@ export default function HomePage() {
         const r = res.result;
         if (r) {
           const dropText = r.dropLabel ? ` · 🎁 Drop: ${r.dropLabel}!` : '';
+          const bondText = r.bondXpGained
+            ? r.petLeveledUp
+              ? ` · 🐾 Vínculo Nv.${r.petNewLevel}! (+${r.bondXpGained} XP)`
+              : ` · 🐾 +${r.bondXpGained} Vínculo`
+            : '';
+          const passiveText = r.petPassiveLabel ? ` · ✨ ${r.petPassiveLabel}` : '';
           if (r.bossDefeated) {
             const lvlTag = r.leveledUp ? ` · 🎉 Nível ${r.nextLevel}!` : '';
             showToast(
-              `🏆 ${r.bossName} derrotado! +25% STA / +15% MP! Próximo: ${r.nextBossName}${lvlTag}${dropText}`
+              `🏆 ${r.bossName} derrotado! +25% STA / +15% MP! Próximo: ${r.nextBossName}${lvlTag}${dropText}${bondText}${passiveText}`
             );
           } else if (r.leveledUp) {
-            showToast(`🎉 Nível ${r.nextLevel}! +40% STA e +25% MP restaurados!${dropText}`);
+            showToast(`🎉 Nível ${r.nextLevel}! +40% STA e +25% MP restaurados!${dropText}${bondText}${passiveText}`);
           } else if (r.becameExhausted) {
-            showToast(`⚠️ Estamina zerou (Exausto: -30% GP/Dano, XP normal)!${dropText}`);
+            showToast(`⚠️ Estamina zerou (Exausto: -30% GP/Dano, XP normal)!${dropText}${bondText}${passiveText}`);
           } else {
             const critTag = r.isCritical ? '💥 CRÍTICO! ' : '';
             showToast(
-              `${critTag}+${r.deltaXp} XP  +${r.deltaGold} GP  -${r.staminaLost} STA  -${r.bossDamage} Boss${dropText}`
+              `${critTag}+${r.deltaXp} XP  +${r.deltaGold} GP  -${r.staminaLost} STA  -${r.bossDamage} Boss${dropText}${bondText}${passiveText}`
             );
           }
         }
@@ -1740,47 +1777,60 @@ export default function HomePage() {
     showToast('🎭 Equipamento de Batalha copiado para Fantasia!');
   };
 
-  const handleHatchEgg = async () => {
-    if (stable.eggs <= 0 || stable.potions <= 0) return;
+  const handleHatchEgg = async (count = 1): Promise<Array<{ petId: string; petName: string; rarity: string }> | null> => {
+    if (stable.eggs <= 0 || stable.potions <= 0) return null;
     if (userId) {
+      let hatchedOut: Array<{ petId: string; petName: string; rarity: string }> | null = null;
       await withActionLock(async () => {
-        const res = await callGameRpc<{ allOwned?: boolean; petId?: string; petName?: string }>(
-          'hatch_egg'
-        );
+        const res = await callGameRpc<{
+          allOwned?: boolean;
+          petId?: string;
+          petName?: string;
+          hatched?: Array<{ petId: string; petName: string; rarity: string }>;
+        }>('hatch_egg_v2', { p_count: count });
         if (!res.ok || !res.profile) {
           showToast(formatRpcErrorMessage(res.error));
           return;
         }
         applyServerProfile(res.profile);
-        if (res.result?.allOwned) {
-          showToast('Você já desbloqueou todos os mascotes!');
-        } else if (res.result?.petName) {
-          showToast(`🐣 Nasceu um novo mascote: ${res.result.petName}!`);
+        if (res.result?.allOwned && (!res.result.hatched || res.result.hatched.length === 0)) {
+          showToast('Você já desbloqueou todos os 1.248 mascotes!');
+        } else if (res.result?.hatched && res.result.hatched.length > 0) {
+          hatchedOut = res.result.hatched;
+          if (res.result.hatched.length === 1) {
+            showToast(`🐣 Nasceu um novo mascote: ${res.result.hatched[0].petName}!`);
+          } else {
+            showToast(`🐣 Nasceram ${res.result.hatched.length} novos mascotes na Incubadora!`);
+          }
         }
       });
-      return;
+      return hatchedOut;
     }
-    const petId = pickRandomUnownedPet(stable.pets);
-    if (!petId) {
-      showToast('Você já desbloqueou todos os mascotes!');
-      return;
+    const { nextStable, hatched, allOwned } = hatchPetsLocal(stable, count);
+    if (allOwned && hatched.length === 0) {
+      showToast('Você já desbloqueou todos os 1.248 mascotes!');
+      return null;
     }
-    setStable((prev) => ({
-      ...prev,
-      eggs: prev.eggs - 1,
-      potions: prev.potions - 1,
-      pets: { ...prev.pets, [petId]: 1 },
-      equippedPet: petId,
-    }));
-    pushActionLog(`🐣 ${heroName} chocou um mascote aleatório: ${formatPetName(petId)}!`);
-    showToast(`🐣 Nasceu um novo mascote: ${formatPetName(petId)}!`);
+    setStable(nextStable);
+    if (hatched.length === 1) {
+      pushActionLog(`🐣 ${heroName} chocou um novo mascote: ${hatched[0].name}!`);
+      showToast(`🐣 Nasceu um novo mascote: ${hatched[0].name}!`);
+    } else if (hatched.length > 1) {
+      pushActionLog(`🐣 ${heroName} chocou ${hatched.length} mascotes na Incubadora!`);
+      showToast(`🐣 Nasceram ${hatched.length} novos mascotes na Incubadora!`);
+    }
+    return hatched.map((p: PetCatalogEntry) => ({ petId: p.id, petName: p.name, rarity: p.rarity }));
   };
 
   const handleTogglePet = async (petId: string) => {
     if (userId) {
       await withActionLock(async () => {
         const res = await callGameRpc('toggle_pet', { p_pet_id: petId });
-        if (res.ok && res.profile) applyServerProfile(res.profile);
+        if (!res.ok) {
+          showToast(formatRpcErrorMessage(res.error));
+          return;
+        }
+        if (res.profile) applyServerProfile(res.profile);
       });
       return;
     }
@@ -1788,6 +1838,48 @@ export default function HomePage() {
       ...prev,
       equippedPet: prev.equippedPet === petId ? undefined : petId,
     }));
+  };
+
+  const handleToggleCosmeticPet = async (petId?: string, use?: boolean) => {
+    if (userId) {
+      await withActionLock(async () => {
+        const res = await callGameRpc('toggle_cosmetic_pet', {
+          p_pet_id: petId ?? null,
+          p_use: use ?? null,
+        });
+        if (!res.ok) {
+          showToast(formatRpcErrorMessage(res.error));
+          return;
+        }
+        if (res.profile) applyServerProfile(res.profile);
+      });
+      return;
+    }
+    setStable((prev) => {
+      if (petId) {
+        return { ...prev, cosmeticPet: petId, useCosmeticPet: use ?? true };
+      }
+      if (typeof use === 'boolean') {
+        return { ...prev, useCosmeticPet: use };
+      }
+      return { ...prev, useCosmeticPet: !prev.useCosmeticPet };
+    });
+  };
+
+  const handleToggleFavoritePet = async (petId: string) => {
+    if (userId) {
+      await withActionLock(async () => {
+        const res = await callGameRpc('toggle_favorite_pet', { p_pet_id: petId });
+        if (res.ok && res.profile) applyServerProfile(res.profile);
+      });
+      return;
+    }
+    setStable((prev) => {
+      const nextFavs = { ...(prev.favorites ?? {}) };
+      if (nextFavs[petId]) delete nextFavs[petId];
+      else nextFavs[petId] = true;
+      return { ...prev, favorites: nextFavs };
+    });
   };
 
   const handleToggleCostumeEquip = (item: EquipmentItem) => {
@@ -3616,7 +3708,7 @@ export default function HomePage() {
         equipped={equipped}
         costume={costume}
         useCostume={useCostume}
-        petId={stable.equippedPet}
+        petId={getDisplayedPetId(stable)}
         ownedEquipmentCount={inventory.length}
         ownedPetsCount={Object.keys(stable.pets).length}
         totalAttributes={totalAttributes}
@@ -3786,7 +3878,7 @@ export default function HomePage() {
             equipped={equipped}
             costume={costume}
             useCostume={useCostume}
-            petId={stable.equippedPet}
+            petId={getDisplayedPetId(stable)}
             nowTs={nowTs}
             onSelectUniverse={handleSelectUniverse}
             onCollectCards={handleCollectUniverseCards}
@@ -3839,6 +3931,8 @@ export default function HomePage() {
         onToggleUseCostume={() => setUseCostume((v) => !v)}
         onHatchEgg={handleHatchEgg}
         onTogglePet={handleTogglePet}
+        onToggleCosmeticPet={handleToggleCosmeticPet}
+        onToggleFavoritePet={handleToggleFavoritePet}
       />
 
       {/* Aba 4: KTZ - KNOW THE ZERO (2 Colunas Estilo Guild/Party do Habitica) */}
@@ -3853,7 +3947,7 @@ export default function HomePage() {
         heroEquipped={equipped}
         heroCostume={costume}
         heroUseCostume={useCostume}
-        heroPetId={stable.equippedPet}
+        heroPetId={getDisplayedPetId(stable)}
         remoteParty={remoteParty}
         remoteMembers={remoteMembers}
         bossId={remoteParty ? remoteParty.boss_id : party.bossId}

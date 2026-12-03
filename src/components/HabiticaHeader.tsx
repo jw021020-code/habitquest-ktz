@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { BossCombatModifiers, PlayerStats } from '@/lib/game/formulas';
 import { Attributes, CharacterAppearance, EquippedGear, HeroClass } from '@/lib/game/items';
-import { ALL_PET_IDS } from '@/lib/game/pets';
+import { ALL_PET_IDS, getDisplayedPetId, normalizeStableState } from '@/lib/game/pets';
 import { CLASS_INFO } from '@/lib/game/skills';
 import { RemoteProfile } from '@/lib/supabase/data';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -590,7 +590,7 @@ export function HabiticaHeader({
                       equipped={m.equipped}
                       costume={m.costume}
                       useCostume={m.use_costume}
-                      petId={m.stable?.equippedPet}
+                      petId={getDisplayedPetId(normalizeStableState(m.stable))}
                       size="sm"
                       variant="portrait"
                       className="border-2 border-[#432874] hover:border-[#ffbe5d] shadow-md"

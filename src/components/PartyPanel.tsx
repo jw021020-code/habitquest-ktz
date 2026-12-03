@@ -37,6 +37,7 @@ import {
   getBossContributionTiers,
   getNextBossContributionTier,
 } from '@/lib/game/skills';
+import { getDisplayedPetId, normalizeStableState } from '@/lib/game/pets';
 import { RemoteParty, RemoteProfile } from '@/lib/supabase/data';
 import { CharacterAvatar } from './CharacterAvatar';
 
@@ -696,7 +697,7 @@ export function PartyPanel({
                           equipped={member.equipped}
                           costume={member.costume}
                           useCostume={member.use_costume}
-                          petId={member.stable?.equippedPet}
+                          petId={getDisplayedPetId(normalizeStableState(member.stable))}
                           size="md"
                           variant="portrait"
                         />

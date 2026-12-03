@@ -45,14 +45,24 @@ import {
 } from '@/lib/game/items';
 import {
   ALL_PET_IDS,
+  BOND_XP_DAILY_CAP,
+  computePetStats,
+  computeStableBonuses,
   formatPetName,
+  getDisplayedPetId,
   getPetSpritePath,
   getPotionLabelPt,
   getSpeciesLabelPt,
+  PET_BONUS_LABELS,
   PET_CATALOG,
+  PET_PITY_EPIC_THRESHOLD,
+  PET_PITY_LEGENDARY_HARD,
+  PET_PITY_LEGENDARY_SOFT,
   PET_POTIONS_LIST,
+  PET_RARITY_ORDER,
   PET_SPECIES_LIST,
   PetCategory,
+  PetRarity,
   StableState,
 } from '@/lib/game/pets';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -100,8 +110,10 @@ interface EquipmentPanelProps {
   onClearCostume: () => void;
   onCopyBattleToCostume: () => void;
   onToggleUseCostume: () => void;
-  onHatchEgg: () => void;
+  onHatchEgg: (count?: number) => Promise<Array<{ petId: string; petName: string; rarity: string }> | null> | void;
   onTogglePet: (petId: string) => void;
+  onToggleCosmeticPet?: (petId?: string, use?: boolean) => void;
+  onToggleFavoritePet?: (petId: string) => void;
 }
 
 const ALL_SLOTS: EquipmentSlot[] = [
@@ -234,6 +246,8 @@ export function EquipmentPanel({
   onToggleUseCostume,
   onHatchEgg,
   onTogglePet,
+  onToggleCosmeticPet,
+  onToggleFavoritePet,
 }: EquipmentPanelProps) {
   const [slotFilter, setSlotFilter] = useState<EquipmentSlot | 'all'>('all');
   const [categoryFilter, setCategoryFilter] = useState<GearCategory | 'all'>('all');
@@ -252,7 +266,10 @@ export function EquipmentPanel({
   const [invSortMode, setInvSortMode] = useState<InvSortMode>('equipped-stats');
   const [invVisibleLimit, setInvVisibleLimit] = useState<number>(INV_PAGE_SIZE);
 
-  const [petCategoryFilter, setPetCategoryFilter] = useState<'owned' | 'all' | PetCategory>('owned');
+  const [petCategoryFilter, setPetCategoryFilter] = useState<'owned' | 'favorites' | 'all' | 'legendary' | PetCategory>('owned');
+  const [petRarityFilter, setPetRarityFilter] = useState<'all' | PetRarity>('all');
+  const [petSortMode, setPetSortMode] = useState<'rarity-desc' | 'level-desc' | 'name-asc'>('rarity-desc');
+  const [lastHatched, setLastHatched] = useState<Array<{ petId: string; petName: string; rarity: string }>>([]);
   const [petSpeciesFilter, setPetSpeciesFilter] = useState<string>('all');
   const [petPotionFilter, setPetPotionFilter] = useState<string>('all');
   const [petVisibleLimit, setPetVisibleLimit] = useState<number>(PAGE_SIZE);
@@ -422,12 +439,23 @@ export function EquipmentPanel({
     petPotionCounts.set(pet.potion, po);
   }
 
+  const stableBonuses = computeStableBonuses(stable);
+  const displayedPetId = getDisplayedPetId(stable);
   const filteredPetEntries = PET_CATALOG.filter((pet) => {
     const isOwned = stable.pets[pet.id] !== undefined;
     if (petCategoryFilter === 'owned' && !isOwned) return false;
-    if (petCategoryFilter !== 'owned' && petCategoryFilter !== 'all' && pet.category !== petCategoryFilter) {
+    if (petCategoryFilter === 'favorites' && (!isOwned || !stable.favorites?.[pet.id])) return false;
+    if (petCategoryFilter === 'legendary' && pet.rarity !== 'legendary') return false;
+    if (
+      petCategoryFilter !== 'owned' &&
+      petCategoryFilter !== 'favorites' &&
+      petCategoryFilter !== 'legendary' &&
+      petCategoryFilter !== 'all' &&
+      pet.category !== petCategoryFilter
+    ) {
       return false;
     }
+    if (petRarityFilter !== 'all' && pet.rarity !== petRarityFilter) return false;
     if (petSpeciesFilter !== 'all' && pet.species !== petSpeciesFilter) {
       return false;
     }
@@ -444,9 +472,24 @@ export function EquipmentPanel({
       return false;
     }
     return true;
+  }).sort((a, b) => {
+    const aFav = stable.favorites?.[a.id] ? 1 : 0;
+    const bFav = stable.favorites?.[b.id] ? 1 : 0;
+    if (aFav !== bFav) return bFav - aFav;
+    if (petSortMode === 'level-desc') {
+      const aXp = stable.petBondXp?.[a.id] ?? 0;
+      const bXp = stable.petBondXp?.[b.id] ?? 0;
+      if (aXp !== bXp) return bXp - aXp;
+    }
+    if (petSortMode === 'rarity-desc' || petSortMode === 'level-desc') {
+      const rDiff = PET_RARITY_ORDER.indexOf(b.rarity) - PET_RARITY_ORDER.indexOf(a.rarity);
+      if (rDiff !== 0) return rDiff;
+    }
+    return a.name.localeCompare(b.name, 'pt-BR');
   });
   const visiblePetEntries = filteredPetEntries.slice(0, petVisibleLimit);
-  const specialPetsCount = PET_CATALOG.filter((p) => p.category === 'special').length;
+  const specialPetsCount = PET_CATALOG.filter((p) => p.rarity === 'legendary').length;
+  const maxBatchHatch = Math.min(10, stable.eggs, stable.potions, Math.max(0, ALL_PET_IDS.length - ownedPetIds.length));
 
   const filteredBackgrounds = BACKGROUND_OPTIONS.filter((bg) => {
     const bq = bgSearch.trim().toLowerCase();
@@ -481,7 +524,7 @@ export function EquipmentPanel({
                       equipped={equipped}
                       costume={costume}
                       useCostume={showCostumeInEquipPreview}
-                      petId={stable.equippedPet}
+                      petId={displayedPetId}
                       size="stage"
                       variant="diorama"
                       className="border-2 border-[#6133b4] shadow-xl"
@@ -1067,96 +1110,256 @@ export function EquipmentPanel({
           {/* Sub-aba 2: ESTÁBULO (INCUBADORA + 1.248 MASCOTES) */}
           {invTab === 'stable' && (
             <div className="space-y-5">
-              {/* Preview Ao Vivo do Mascote + Incubadora Simplificada Estilo Habitica */}
+              {/* Preview Ao Vivo + Bond XP + Incubadora v3.3 */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-                {/* Card Preview ao Vivo (Mascote ao lado do Herói) */}
-                <div className="lg:col-span-5 bg-[#23202a] border border-[#432874] rounded-md p-4 flex flex-col items-center justify-center gap-2 text-center">
+                {/* Card Preview ao Vivo (Mascote de Combate + Aparência Cosmética) */}
+                <div className="lg:col-span-5 bg-[#23202a] border border-[#432874] rounded-md p-4 flex flex-col items-center justify-between gap-2.5 text-center">
                   <CharacterAvatar
                     appearance={appearance}
                     equipped={equipped}
                     costume={costume}
                     useCostume={useCostume}
-                    petId={stable.equippedPet}
+                    petId={displayedPetId}
                     size="stage"
                     variant="diorama"
                     className="border-2 border-[#6133b4] shadow-xl"
                   />
-                  <div className="text-xs font-condensed font-bold text-[#d6c7ff]">
-                    {stable.equippedPet ? (
-                      <>
-                        Mascote Ativo:{' '}
-                        <span className="text-[#ffbe5d]">{formatPetName(stable.equippedPet)}</span>
-                      </>
-                    ) : (
-                      <span className="text-[#8a8299]">Nenhum mascote equipado no momento</span>
-                    )}
-                  </div>
+
+                  {stableBonuses.activePet ? (
+                    <div className="w-full space-y-2 text-left bg-[#1a181d] border border-[#3a3447] rounded-md p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-xs font-condensed font-bold text-[#ffbe5d] truncate">
+                            {stableBonuses.activePet.pet.name}
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            <span className={`text-[10px] font-condensed font-bold px-1.5 py-0.5 rounded border ${RARITY_META[stableBonuses.activePet.pet.rarity].badgeClass}`}>
+                              {RARITY_META[stableBonuses.activePet.pet.rarity].label}
+                            </span>
+                            <span className="text-[10px] font-condensed font-bold text-[#24cc8f]">
+                              Vínculo Nv.{stableBonuses.activePet.level}
+                            </span>
+                            {stable.attunedLegendaryId === stableBonuses.activePet.pet.id && (
+                              <span className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-amber-900/60 text-amber-200 border border-amber-400/40">
+                                Sintonizado Hoje
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right text-[10px] font-condensed font-bold text-[#d6c7ff] shrink-0">
+                          {Object.entries(stableBonuses.activePet.attrs)
+                            .filter(([, v]) => v > 0)
+                            .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
+                            .join(' · ')}
+                          {stableBonuses.activePet.bonusType && stableBonuses.activePet.bonusPct > 0 && (
+                            <div className="text-[#24cc8f]">
+                              +{stableBonuses.activePet.bonusPct}% {PET_BONUS_LABELS[stableBonuses.activePet.bonusType]}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Barra de Bond XP */}
+                      <div>
+                        <div className="flex items-center justify-between text-[10px] text-[#a8a1b5] mb-1">
+                          <span>
+                            {stableBonuses.activePet.bond.isMax
+                              ? 'Vínculo Máximo (Nv.5)'
+                              : `Bond XP: ${stableBonuses.activePet.bond.bondXp} / ${stableBonuses.activePet.bond.nextLevelTarget}`}
+                          </span>
+                          <span>Hoje: {stable.dailyBondXp ?? 0} / {BOND_XP_DAILY_CAP}</span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-[#2a2535] overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-[#925cf3] to-[#24cc8f] transition-all"
+                            style={{ width: `${stableBonuses.activePet.bond.progressPct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {stableBonuses.activePet.passive && (
+                        <div className="text-[10px] bg-amber-950/35 border border-amber-500/30 rounded p-2 text-amber-100">
+                          <span className="font-bold text-amber-300">
+                            ★ {stableBonuses.activePet.passive.name} ({stableBonuses.activePet.passive.maxDaily}x/dia):
+                          </span>{' '}
+                          {stableBonuses.activePet.passive.summary}{' '}
+                          <span className="text-amber-300 font-bold">
+                            [{stableBonuses.activePet.level >= 5 ? stableBonuses.activePet.passive.nv5Label : stableBonuses.activePet.passive.nv1Label}]
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="text-xs font-condensed font-bold text-[#8a8299]">
+                      Nenhum mascote de combate equipado no momento
+                    </div>
+                  )}
+
+                  {onToggleCosmeticPet && stable.cosmeticPet && (
+                    <div className="w-full flex items-center justify-between gap-2 bg-[#1a181d] border border-[#3a3447] rounded px-2.5 py-1.5 text-[11px]">
+                      <span className="text-[#a8a1b5] truncate">
+                        Aparência: <strong className="text-[#24cc8f]">{formatPetName(stable.cosmeticPet)}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onToggleCosmeticPet(undefined, !stable.useCosmeticPet)}
+                        className={`px-2 py-0.5 rounded text-[10px] font-condensed font-bold cursor-pointer ${
+                          stable.useCosmeticPet
+                            ? 'bg-[#24cc8f] text-[#1a181d]'
+                            : 'bg-[#2c2240] text-[#d6c7ff]'
+                        }`}
+                      >
+                        {stable.useCosmeticPet ? 'Cosmético ON' : 'Cosmético OFF'}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
-                {/* Incubadora */}
-                <div className="lg:col-span-7 bg-[#23202a] border border-[#432874] rounded-md p-4 flex flex-col justify-between gap-4">
+                {/* Incubadora v3.3 */}
+                <div className="lg:col-span-7 bg-[#23202a] border border-[#432874] rounded-md p-4 flex flex-col justify-between gap-3">
                   <div>
                     <h3 className="font-condensed font-bold text-sm uppercase tracking-wider text-white mb-1">
-                      Incubadora de Mascotes
+                      Incubadora de Mascotes (100% Anti-Duplicata)
                     </h3>
                     <p className="text-[11px] text-[#a8a1b5]">
-                      Combine 1 Ovo + 1 Poção de Chocar para descobrir um mascote inédito e vê-lo imediatamente no palco ao lado.
+                      45% Comum · 30% Incomum · 16% Raro · 7,5% Épico · 1,5% Lendário. O vínculo evolui de graça com Estudos, Questões, Treinos, Cárdio e Bosses!
                     </p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3 flex items-center gap-3">
+                    <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-2.5 flex items-center gap-3">
                       <img
                         src="/sprites/Pet_Egg_Wolf.png"
                         alt="Ovo"
-                        className="w-12 h-12 object-contain [image-rendering:pixelated] shrink-0"
+                        className="w-10 h-10 object-contain [image-rendering:pixelated] shrink-0"
                       />
                       <div>
-                        <div className="text-lg font-condensed font-bold text-white tabular-nums">
-                          {stable.eggs}
-                        </div>
-                        <div className="text-xs font-condensed text-[#a8a1b5]">Ovos</div>
+                        <div className="text-base font-condensed font-bold text-white tabular-nums">{stable.eggs}</div>
+                        <div className="text-[11px] font-condensed text-[#a8a1b5]">Ovos</div>
                       </div>
                     </div>
 
-                    <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3 flex items-center gap-3">
+                    <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-2.5 flex items-center gap-3">
                       <img
                         src="/sprites/Pet_HatchingPotion_Base.png"
                         alt="Poção de Chocar"
-                        className="w-12 h-12 object-contain [image-rendering:pixelated] shrink-0"
+                        className="w-10 h-10 object-contain [image-rendering:pixelated] shrink-0"
                       />
                       <div>
-                        <div className="text-lg font-condensed font-bold text-[#925cf3] tabular-nums">
-                          {stable.potions}
-                        </div>
-                        <div className="text-xs font-condensed text-[#a8a1b5]">Poções de Chocar</div>
+                        <div className="text-base font-condensed font-bold text-[#925cf3] tabular-nums">{stable.potions}</div>
+                        <div className="text-[11px] font-condensed text-[#a8a1b5]">Poções de Chocar</div>
                       </div>
                     </div>
                   </div>
 
-                  <button
-                    disabled={!canHatch}
-                    onClick={onHatchEgg}
-                    className={`w-full py-3 px-4 rounded-md font-condensed font-bold text-sm uppercase tracking-wider transition shadow-md ${
-                      canHatch
-                        ? 'bg-[#24cc8f] hover:brightness-110 text-[#1a181d] cursor-pointer'
-                        : 'bg-[#1a181d] text-[#6e677d] border border-[#3a3447] cursor-not-allowed'
-                    }`}
-                  >
-                    Chocar mascote (1 Ovo + 1 Poção)
-                  </button>
+                  {/* Contadores de Pity (45 Épico+ / 120 Lendário) */}
+                  <div className="grid grid-cols-2 gap-2 bg-[#1a181d] border border-[#3a3447] rounded-md p-2.5 text-[11px]">
+                    <div>
+                      <div className="flex justify-between text-[#c084fc] font-condensed font-bold mb-1">
+                        <span>Pity Épico+</span>
+                        <span>{stable.pityEpic ?? 0} / {PET_PITY_EPIC_THRESHOLD}</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[#2a2535] overflow-hidden">
+                        <div
+                          className="h-full bg-purple-400"
+                          style={{ width: `${Math.min(100, Math.round(((stable.pityEpic ?? 0) / PET_PITY_EPIC_THRESHOLD) * 100))}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-amber-300 font-condensed font-bold mb-1">
+                        <span>
+                          Pity Lendário {(stable.pityLegendary ?? 0) >= PET_PITY_LEGENDARY_SOFT - 1 ? '(Soft Pity!)' : ''}
+                        </span>
+                        <span>{stable.pityLegendary ?? 0} / {PET_PITY_LEGENDARY_HARD}</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[#2a2535] overflow-hidden">
+                        <div
+                          className="h-full bg-amber-400"
+                          style={{ width: `${Math.min(100, Math.round(((stable.pityLegendary ?? 0) / PET_PITY_LEGENDARY_HARD) * 100))}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    {[1, 5, 10].map((batch) => {
+                      const enabled = canHatch && maxBatchHatch >= batch;
+                      return (
+                        <button
+                          key={batch}
+                          disabled={!enabled}
+                          onClick={async () => {
+                            const res = await onHatchEgg(batch);
+                            if (res && res.length > 0) setLastHatched(res);
+                          }}
+                          className={`py-2.5 px-2 rounded-md font-condensed font-bold text-xs uppercase tracking-wider transition shadow-md ${
+                            enabled
+                              ? 'bg-[#24cc8f] hover:brightness-110 text-[#1a181d] cursor-pointer'
+                              : 'bg-[#1a181d] text-[#6e677d] border border-[#3a3447] cursor-not-allowed'
+                          }`}
+                        >
+                          Chocar {batch}x
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {lastHatched.length > 0 && (
+                    <div className="bg-[#1a181d] border border-[#24cc8f]/50 rounded-md p-2.5 space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] font-condensed font-bold text-[#24cc8f]">
+                        <span>Recém-chocados ({lastHatched.length})</span>
+                        <button
+                          type="button"
+                          onClick={() => setLastHatched([])}
+                          className="text-[#8a8299] hover:text-white cursor-pointer"
+                        >
+                          Fechar
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {lastHatched.map((h) => (
+                          <div key={h.petId} className="flex items-center gap-2 bg-[#23202a] border border-[#3a3447] rounded px-2 py-1 text-[11px]">
+                            <img src={getPetSpritePath(h.petId)} alt={h.petName} className="w-7 h-7 object-contain [image-rendering:pixelated]" />
+                            <div>
+                              <div className="font-bold text-white">{h.petName}</div>
+                              <div className="flex gap-1.5 mt-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => onTogglePet(h.petId)}
+                                  className="text-[10px] text-[#925cf3] hover:underline font-bold cursor-pointer"
+                                >
+                                  Equipar Combate
+                                </button>
+                                {onToggleCosmeticPet && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onToggleCosmeticPet(h.petId, true)}
+                                    className="text-[10px] text-[#24cc8f] hover:underline font-bold cursor-pointer"
+                                  >
+                                    Aparência
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Barra de Filtro por Coleção, Espécie, Cor/Estilo e Especiais */}
+              {/* Barra de Filtro por Coleção, Raridade, Espécie e Cor */}
               <div className="bg-[#23202a] border border-[#3a3447] rounded-md p-3 space-y-2.5">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {(
                       [
                         { id: 'owned', label: `Meus Mascotes (${ownedPetIds.length})` },
+                        { id: 'favorites', label: `★ Favoritos (${Object.keys(stable.favorites ?? {}).length})` },
                         { id: 'all', label: `Todos (${ALL_PET_IDS.length})` },
-                        { id: 'special', label: `Especiais (${specialPetsCount})` },
+                        { id: 'legendary', label: `Lendários (${specialPetsCount})` },
                       ] as const
                     ).map((cat) => (
                       <button
@@ -1191,9 +1394,39 @@ export function EquipmentPanel({
                   </div>
                 </div>
 
-                {/* Seletores Combináveis de Espécie e Cor/Estilo */}
+                {/* Seletores Combináveis */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 pt-2 border-t border-[#3a3447]/60 items-center">
-                  <div className="lg:col-span-5">
+                  <div className="lg:col-span-3">
+                    <select
+                      value={petRarityFilter}
+                      onChange={(e) => {
+                        setPetRarityFilter(e.target.value as 'all' | PetRarity);
+                        setPetVisibleLimit(PAGE_SIZE);
+                      }}
+                      className="w-full bg-[#1a181d] border border-[#3a3447] rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#925cf3]"
+                    >
+                      <option value="all">Raridade: Todas</option>
+                      {PET_RARITY_ORDER.map((r) => (
+                        <option key={r} value={r}>
+                          {RARITY_META[r].label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="lg:col-span-3">
+                    <select
+                      value={petSortMode}
+                      onChange={(e) => setPetSortMode(e.target.value as 'rarity-desc' | 'level-desc' | 'name-asc')}
+                      className="w-full bg-[#1a181d] border border-[#3a3447] rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#925cf3]"
+                    >
+                      <option value="rarity-desc">Ordenar: Maior Raridade</option>
+                      <option value="level-desc">Ordenar: Maior Vínculo</option>
+                      <option value="name-asc">Ordenar: A-Z</option>
+                    </select>
+                  </div>
+
+                  <div className="lg:col-span-3">
                     <select
                       value={petSpeciesFilter}
                       onChange={(e) => {
@@ -1217,7 +1450,7 @@ export function EquipmentPanel({
                     </select>
                   </div>
 
-                  <div className="lg:col-span-5">
+                  <div className="lg:col-span-3">
                     <select
                       value={petPotionFilter}
                       onChange={(e) => {
@@ -1240,31 +1473,10 @@ export function EquipmentPanel({
                       })}
                     </select>
                   </div>
-
-                  <div className="lg:col-span-2 flex justify-end">
-                    {(petSpeciesFilter !== 'all' ||
-                      petPotionFilter !== 'all' ||
-                      petSearch.trim() !== '' ||
-                      petCategoryFilter !== 'owned') && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPetCategoryFilter('owned');
-                          setPetSpeciesFilter('all');
-                          setPetPotionFilter('all');
-                          setPetSearch('');
-                          setPetVisibleLimit(PAGE_SIZE);
-                        }}
-                        className="w-full px-2.5 py-1.5 rounded bg-[#1a181d] hover:bg-[#36205d] border border-[#3a3447] text-[11px] font-condensed font-bold text-[#d6c7ff] transition cursor-pointer"
-                      >
-                        Limpar Filtros
-                      </button>
-                    )}
-                  </div>
                 </div>
               </div>
 
-              {/* Grid de Mascotes Estilo Habitica Stable */}
+              {/* Grid de Mascotes */}
               <div>
                 <div className="flex items-center justify-between mb-2.5">
                   <h3 className="text-xs font-condensed font-bold uppercase tracking-wider text-[#d6c7ff]">
@@ -1284,49 +1496,99 @@ export function EquipmentPanel({
                       {visiblePetEntries.map((pet) => {
                         const isOwned = stable.pets[pet.id] !== undefined;
                         const isEquipped = stable.equippedPet === pet.id;
+                        const isCosmetic = stable.useCosmeticPet && stable.cosmeticPet === pet.id;
+                        const isFav = Boolean(stable.favorites?.[pet.id]);
+                        const rMeta = RARITY_META[pet.rarity];
+                        const computed = computePetStats(pet.id, stable.petBondXp?.[pet.id] ?? 0);
                         return (
                           <div
                             key={pet.id}
-                            className={`rounded-md border p-2.5 flex flex-col justify-between transition ${
+                            className={`rounded-md border p-2.5 flex flex-col justify-between transition relative ${
                               isEquipped
-                                ? 'bg-[#2c2240] border-[#925cf3] shadow-md'
+                                ? 'bg-[#2c2240] border-[#925cf3] ring-1 ring-[#925cf3]/60 shadow-md'
                                 : isOwned
-                                  ? 'bg-[#23202a] border-[#3a3447]'
-                                  : 'bg-[#1a181d]/60 border-[#2c2836] opacity-60'
+                                  ? `bg-[#23202a] ${rMeta.cardBorderClass}`
+                                  : 'bg-[#1a181d]/60 border-[#2c2836] opacity-65'
                             }`}
                           >
+                            {isOwned && onToggleFavoritePet && (
+                              <button
+                                type="button"
+                                onClick={() => onToggleFavoritePet(pet.id)}
+                                title={isFav ? 'Remover dos Favoritos' : 'Favoritar'}
+                                className={`absolute top-1.5 right-1.5 text-xs cursor-pointer ${
+                                  isFav ? 'text-amber-400' : 'text-[#6e677d] hover:text-amber-300'
+                                }`}
+                              >
+                                ★
+                              </button>
+                            )}
+
                             <div className="flex flex-col items-center text-center">
-                              <div className="w-16 h-16 rounded bg-[#1a181d] border border-[#3a3447] flex items-center justify-center mb-1.5">
+                              <div className="w-14 h-14 rounded bg-[#1a181d] border border-[#3a3447] flex items-center justify-center mb-1.5">
                                 <img
                                   src={getPetSpritePath(pet.id)}
                                   alt={pet.name}
                                   loading="lazy"
-                                  className={`w-14 h-14 object-contain [image-rendering:pixelated] ${
+                                  className={`w-12 h-12 object-contain [image-rendering:pixelated] ${
                                     isOwned ? '' : 'brightness-0 opacity-30'
                                   }`}
                                 />
                               </div>
-                              <p className="text-xs font-condensed font-bold text-white line-clamp-2">
+                              <span className={`text-[9px] font-condensed font-bold px-1.5 py-0.2 rounded border mb-1 ${rMeta.badgeClass}`}>
+                                {rMeta.label} {isOwned && computed ? `· Nv.${computed.level}` : ''}
+                              </span>
+                              <p className="text-[11px] font-condensed font-bold text-white line-clamp-2">
                                 {pet.name}
                               </p>
 
-                              {!isOwned && (
-                                <p className="text-[10px] text-[#6e677d] mt-1">Não descoberto</p>
+                              {computed && (
+                                <div className="text-[10px] text-[#a8a1b5] mt-1 leading-tight">
+                                  <div className="text-[#d6c7ff] font-bold">
+                                    {Object.entries(computed.attrs)
+                                      .filter(([, v]) => v > 0)
+                                      .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
+                                      .join(' ')}
+                                  </div>
+                                  {computed.bonusType && computed.bonusPct > 0 && (
+                                    <div className="text-[#24cc8f]">
+                                      +{computed.bonusPct}% {PET_BONUS_LABELS[computed.bonusType]}
+                                    </div>
+                                  )}
+                                  {computed.passive && (
+                                    <div className="text-amber-300 font-bold mt-0.5 truncate max-w-[140px]" title={computed.passive.summary}>
+                                      ★ {computed.passive.name}
+                                    </div>
+                                  )}
+                                </div>
                               )}
                             </div>
 
                             {isOwned && (
-                              <div className="mt-2 pt-2 border-t border-[#3a3447] text-[10px] font-condensed font-bold">
+                              <div className="mt-2 pt-2 border-t border-[#3a3447] flex flex-col gap-1 text-[10px] font-condensed font-bold">
                                 <button
                                   onClick={() => onTogglePet(pet.id)}
-                                  className={`w-full py-1.5 rounded transition ${
+                                  className={`w-full py-1 rounded transition cursor-pointer ${
                                     isEquipped
                                       ? 'bg-[#925cf3] text-white'
                                       : 'bg-[#1a181d] hover:bg-[#36205d] text-[#d6c7ff]'
                                   }`}
                                 >
-                                  {isEquipped ? '✓ Ativo' : 'Equipar'}
+                                  {isEquipped ? '✓ Combate' : 'Equipar'}
                                 </button>
+                                {onToggleCosmeticPet && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onToggleCosmeticPet(pet.id, !isCosmetic)}
+                                    className={`w-full py-1 rounded transition cursor-pointer ${
+                                      isCosmetic
+                                        ? 'bg-[#24cc8f] text-[#1a181d]'
+                                        : 'bg-[#1a181d] hover:bg-[#233a32] text-[#8fd9be]'
+                                    }`}
+                                  >
+                                    {isCosmetic ? '✓ Aparência' : 'Aparência'}
+                                  </button>
+                                )}
                               </div>
                             )}
                           </div>

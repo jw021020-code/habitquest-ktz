@@ -43,7 +43,14 @@ import {
   hasClassAffinity,
   RARITY_META,
 } from '@/lib/game/items';
-import { ALL_PET_IDS, formatPetName, getPetSpritePath } from '@/lib/game/pets';
+import {
+  ALL_PET_IDS,
+  computeStableBonuses,
+  formatPetName,
+  getDisplayedPetId,
+  getPetSpritePath,
+  normalizeStableState,
+} from '@/lib/game/pets';
 import { CLASS_INFO } from '@/lib/game/skills';
 import { RemoteProfile } from '@/lib/supabase/data';
 import { formatCardioEntryBadge, getCardioEquivalentKm } from '@/lib/game/cardio';
@@ -210,15 +217,28 @@ function MemberProfileModalContent({
   );
   const alloc = member.allocated_stats ?? { str: 0, int: 0, con: 0, per: 0 };
   const buffs = member.buffs ?? { str: 0, int: 0, con: 0, per: 0 };
-  const deckBonuses = computeDeckBonuses(metrics.universes?.equippedDeck ?? []);
+  const stableState = normalizeStableState(member.stable);
+  const stableBonuses = computeStableBonuses(stableState);
+  const baseDeckBonuses = computeDeckBonuses(metrics.universes?.equippedDeck ?? []);
+  const deckBonuses = {
+    ...baseDeckBonuses,
+    bossDamagePct: baseDeckBonuses.bossDamagePct + (stableBonuses.deckBonuses.bossDamagePct ?? 0),
+    goldPct: baseDeckBonuses.goldPct + (stableBonuses.deckBonuses.goldPct ?? 0),
+    skillDamagePct: baseDeckBonuses.skillDamagePct + (stableBonuses.deckBonuses.skillDamagePct ?? 0),
+    critChancePct: baseDeckBonuses.critChancePct + (stableBonuses.deckBonuses.critChancePct ?? 0),
+    dropChancePct: baseDeckBonuses.dropChancePct + (stableBonuses.deckBonuses.dropChancePct ?? 0),
+    assistPct: baseDeckBonuses.assistPct + (stableBonuses.deckBonuses.assistPct ?? 0),
+    fragmentsPct: baseDeckBonuses.fragmentsPct + (stableBonuses.deckBonuses.fragmentsPct ?? 0),
+    staminaMitigationPct: Math.min(30, baseDeckBonuses.staminaMitigationPct + (stableBonuses.deckBonuses.staminaMitigationPct ?? 0)),
+  };
   const discoveredCardsCount = Object.values(metrics.universes?.ownedCards ?? {}).filter(
     (c) => c > 0
   ).length;
   const totalAttrs: Attributes = {
-    str: gearAttrs.str + (alloc.str ?? 0) + (buffs.str ?? 0) + deckBonuses.attrs.str,
-    int: gearAttrs.int + (alloc.int ?? 0) + (buffs.int ?? 0) + deckBonuses.attrs.int,
-    con: gearAttrs.con + (alloc.con ?? 0) + (buffs.con ?? 0) + deckBonuses.attrs.con,
-    per: gearAttrs.per + (alloc.per ?? 0) + (buffs.per ?? 0) + deckBonuses.attrs.per,
+    str: gearAttrs.str + (alloc.str ?? 0) + (buffs.str ?? 0) + deckBonuses.attrs.str + stableBonuses.attrs.str,
+    int: gearAttrs.int + (alloc.int ?? 0) + (buffs.int ?? 0) + deckBonuses.attrs.int + stableBonuses.attrs.int,
+    con: gearAttrs.con + (alloc.con ?? 0) + (buffs.con ?? 0) + deckBonuses.attrs.con + stableBonuses.attrs.con,
+    per: gearAttrs.per + (alloc.per ?? 0) + (buffs.per ?? 0) + deckBonuses.attrs.per + stableBonuses.attrs.per,
   };
 
   const studyEntries = Array.isArray(member.study_entries) ? member.study_entries : [];
@@ -296,7 +316,7 @@ function MemberProfileModalContent({
                 equipped={member.equipped ?? {}}
                 costume={member.costume ?? {}}
                 useCostume={showCostumeOnStage}
-                petId={member.stable?.equippedPet}
+                petId={getDisplayedPetId(stableState)}
                 size="showcase"
                 variant="diorama"
                 className="border-2 border-[#6133b4] shadow-xl"
