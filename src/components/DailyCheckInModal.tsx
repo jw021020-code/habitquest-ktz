@@ -16,6 +16,8 @@ interface DailyCheckInModalProps {
   maxMp: number;
   checkinState?: CheckInState;
   canClaimToday: boolean;
+  nowTs?: number | null;
+  disabled?: boolean;
   onClaimCheckIn: () => void;
 }
 
@@ -27,11 +29,13 @@ export function DailyCheckInModal({
   maxMp,
   checkinState,
   canClaimToday,
+  nowTs,
+  disabled = false,
   onClaimCheckIn,
 }: DailyCheckInModalProps) {
   if (!open) return null;
 
-  const projectedStreak = getProjectedStreak(checkinState);
+  const projectedStreak = getProjectedStreak(checkinState, nowTs ? new Date(nowTs) : undefined);
   const currentCycleDay = ((projectedStreak - 1) % 7) + 1;
   const reward = computeCheckInReward(level, maxHp, maxMp, projectedStreak);
   const totalCheckIns = checkinState?.totalCheckIns ?? 0;
@@ -176,10 +180,15 @@ export function DailyCheckInModal({
           {canClaimToday ? (
             <button
               onClick={onClaimCheckIn}
-              className="w-full py-3 rounded-md bg-[#24cc8f] hover:brightness-110 text-[#1a181d] font-condensed font-bold text-sm uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+              disabled={disabled}
+              className={`w-full py-3 rounded-md font-condensed font-bold text-sm uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 ${
+                disabled
+                  ? 'bg-[#2c2836] text-[#6e677d] border border-[#3a3447] cursor-not-allowed'
+                  : 'bg-[#24cc8f] hover:brightness-110 text-[#1a181d] cursor-pointer'
+              }`}
             >
               <CalendarCheck className="w-4 h-4" />
-              Resgatar Check-in Diário
+              {disabled ? 'Resgatando...' : 'Resgatar Check-in Diário'}
             </button>
           ) : (
             <div className="w-full py-2.5 rounded-md bg-[#1f1c26] border border-[#24cc8f]/40 text-[#24cc8f] font-condensed font-bold text-xs text-center">

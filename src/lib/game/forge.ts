@@ -104,7 +104,7 @@ export function getTotalInvestedFragments(
 
 /**
  * Calcula quantos Fragmentos de Essência um equipamento gera ao ser desfragmentado.
- * Escala pela raridade (qualidade), poder de força (soma dos atributos) + 50% de reembolso de Forja.
+ * Escala pela raridade (qualidade), poder de força (soma dos atributos) + 75% de reembolso de Forja.
  */
 export function getItemSalvageFragments(
   item: EquipmentItem,

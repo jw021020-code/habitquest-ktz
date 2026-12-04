@@ -44,18 +44,24 @@ const OFFLINE_EFFECT_WINDOW_MS = 48 * 60 * 60 * 1000;
 const MAX_STORED_EFFECT_IDS = 120;
 
 export function parsePartySkillMessage(content: string): ParsedPartyEffect | null {
-  if (!content.startsWith('🤝 ')) return null;
+  if (!content.startsWith('🤝 ') && !content.startsWith('⚡ ') && !content.startsWith('💥 ')) return null;
 
   const healMatch = content.match(/\+(\d+) STA para toda a KTZ/);
   if (healMatch) {
     const amount = Math.min(MAX_PARTY_HEAL_AMOUNT, Math.max(1, Number(healMatch[1]) || 0));
-    return { kind: 'heal', amount, skillName: 'Muralha da Guilda' };
+    return { kind: 'heal', amount, skillName: 'Cura de Grupo' };
   }
 
-  const manaMatch = content.match(/\+(\d+) MP para toda a KTZ/);
+  const manaMatch = content.match(/\+(\d+) MP para (?:toda a KTZ|os aliados)/);
   if (manaMatch) {
     const amount = Math.min(MAX_PARTY_MANA_AMOUNT, Math.max(1, Number(manaMatch[1]) || 0));
     return { kind: 'mana', amount, skillName: 'Onda Etérea' };
+  }
+
+  const paralyzeMatch = content.match(/Boss Paralisado.*\+\s*(\d+) MP/);
+  if (paralyzeMatch) {
+    const amount = Math.min(MAX_PARTY_MANA_AMOUNT, Math.max(1, Number(paralyzeMatch[1]) || 0));
+    return { kind: 'mana', amount, skillName: 'Correntes de Trovão' };
   }
 
   const conMatch = content.match(/\+(\d+) CON para toda a KTZ/);
@@ -74,6 +80,10 @@ export function parsePartySkillMessage(content: string): ParsedPartyEffect | nul
   if (perMatch) {
     const amount = Math.min(PARTY_BUFF_CAP, Math.max(1, Number(perMatch[1]) || 0));
     return { kind: 'buff_per', amount, skillName: 'Marcar Presa' };
+  }
+
+  if (content.includes('Defesas do Boss quebradas')) {
+    return { kind: 'boss_vulnerable', skillName: 'Quebra de Defesa' };
   }
 
   if (content.includes('Boss Vulnerável')) {

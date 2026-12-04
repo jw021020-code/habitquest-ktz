@@ -190,7 +190,7 @@ export function ClassEvolutionModal({
                             {branch.label}
                           </span>
                           <span className="text-xs font-condensed font-bold text-[#d6c7ff]">
-                            {branch.primaryAttr} · {branch.isHybrid ? 'Híbrida (Afinidade Dual +50%)' : 'Pura (+50%)'}
+                            {branch.primaryAttr} · {branch.isHybrid ? 'Híbrida (Afinidade +50% / +30%)' : 'Pura (+50%)'}
                           </span>
                         </div>
                         <p className="text-xs text-[#a8a1b5] mt-1">{branch.subtitle}</p>

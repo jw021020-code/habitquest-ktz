@@ -57,7 +57,7 @@ interface StudyLogCardProps {
   deckBonuses?: DeckBonusSummary;
   nowTs?: number | null;
   disabled?: boolean;
-  onAddStudy: (entry: Omit<StudyEntry, 'id' | 'createdAt'>) => void;
+  onAddStudy: (entry: Omit<StudyEntry, 'id' | 'createdAt'>) => Promise<boolean> | boolean | void;
 }
 
 type StudyTab = 'theory' | 'questions';
@@ -109,13 +109,17 @@ export function StudyLogCard({
 
   let validationError: string | null = null;
   if (activeTab === 'theory') {
-    if (parsedMinutes > MAX_STUDY_MINUTES_PER_ENTRY) {
+    if (parsedMinutes > 0 && parsedMinutes < 5) {
+      validationError = 'Mínimo de 5 minutos por lançamento.';
+    } else if (parsedMinutes > MAX_STUDY_MINUTES_PER_ENTRY) {
       validationError = `Máximo de ${MAX_STUDY_MINUTES_PER_ENTRY} min (8h) por lançamento.`;
     } else if (parsedMinutes > 0 && parsedMinutes > remainingMinutesToday) {
       validationError = `Limite diário (${MAX_DAILY_STUDY_MINUTES} min): restam ${remainingMinutesToday} min hoje.`;
     }
   } else {
-    if (parsedQuestions > MAX_STUDY_QUESTIONS_PER_ENTRY) {
+    if (parsedQuestions > 0 && parsedQuestions < 5) {
+      validationError = 'Mínimo de 5 questões por lançamento.';
+    } else if (parsedQuestions > MAX_STUDY_QUESTIONS_PER_ENTRY) {
       validationError = `Máximo de ${MAX_STUDY_QUESTIONS_PER_ENTRY} questões por lançamento.`;
     } else if (parsedQuestions > 0 && parsedQuestions > remainingQuestionsToday) {
       validationError = `Limite diário (${MAX_DAILY_QUESTIONS} questões): restam ${remainingQuestionsToday} hoje.`;
@@ -140,17 +144,19 @@ export function StudyLogCard({
   );
   const catchUpBonusPct = Math.round((Math.max(1, catchUpMult) - 1) * 100);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
 
-    onAddStudy({
+    const ok = await onAddStudy({
       subject: subject.trim().slice(0, 120),
       minutes: parsedMinutes,
       didQuestions,
       questionsDone: parsedQuestions,
     });
-    setSubject('');
+    if (ok !== false) {
+      setSubject('');
+    }
   };
 
   const filteredEntries = entries.filter((e) =>
@@ -339,12 +345,17 @@ export function StudyLogCard({
                 </span>
               )}
             </span>
-            <div className="flex flex-wrap items-center gap-2.5 font-bold">
-              <span className="text-[#ffbe5d]">+{preview.xp} XP</span>
-              <span className="text-[#ffbe5d]">+{preview.gold} GP</span>
-              <span className="text-[#24cc8f]">-{preview.bossDamage} Boss HP</span>
-              <span className="text-[#ff8b8e]">-{preview.staminaLost} STA</span>
-            </div>
+            {canSubmit ? (
+              <div className="flex flex-wrap items-center gap-2.5 font-bold">
+                <span className="text-[#ffbe5d]">+{preview.xp} XP</span>
+                <span className="text-[#ffbe5d]">+{preview.gold} GP</span>
+                <span className="text-[#50b5e9]">+{preview.mpGain} MP</span>
+                <span className="text-[#24cc8f]">-{preview.bossDamage} Boss HP</span>
+                <span className="text-[#ff8b8e]">-{preview.staminaLost} STA</span>
+              </div>
+            ) : (
+              <span className="text-[#8a8299]">Informe um valor válido para ver a prévia</span>
+            )}
           </div>
 
           <button

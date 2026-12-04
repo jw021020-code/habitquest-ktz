@@ -23,6 +23,7 @@ interface QuestsPanelProps {
   dailyKey: string;
   weeklyKey: string;
   monthlyKey: string;
+  nowTs?: number | null;
   onClaimQuest: (questId: string, cycle: QuestCycle) => void;
   onClaimMonthlyBonus: () => void;
   onClaimPendingChest?: (monthKey: string) => void;
@@ -185,19 +186,21 @@ export function QuestsPanel({
   dailyKey,
   weeklyKey,
   monthlyKey,
+  nowTs,
   onClaimQuest,
   onClaimMonthlyBonus,
   onClaimPendingChest,
   onPeriodTick,
 }: QuestsPanelProps) {
   const [tab, setTab] = useState<'all' | QuestCycle>('all');
-  const [nowMs, setNowMs] = useState<number | null>(null);
+  const [localNowMs, setLocalNowMs] = useState<number | null>(null);
+  const nowMs = nowTs ?? localNowMs;
 
   useEffect(() => {
-    const initId = setTimeout(() => setNowMs(Date.now()), 0);
+    const initId = setTimeout(() => setLocalNowMs(Date.now()), 0);
     const id = setInterval(() => {
       const t = Date.now();
-      setNowMs(t);
+      setLocalNowMs(t);
       if (getCycleTimeRemaining('daily', new Date(t)).totalMs <= 1000) {
         onPeriodTick?.();
       }

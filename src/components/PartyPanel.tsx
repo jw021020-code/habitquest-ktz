@@ -23,7 +23,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { BossCombatModifiers, getBossStatusValue, getEffectiveBossDefenses, PlayerStats } from '@/lib/game/formulas';
+import { BossCombatModifiers, computeBossRawThreat, getBossStatusValue, getEffectiveBossDefenses, PlayerStats } from '@/lib/game/formulas';
 import { HeroMetrics } from '@/lib/game/achievements';
 import { CharacterAppearance, EquippedGear } from '@/lib/game/items';
 import {
@@ -170,17 +170,17 @@ export function PartyPanel({
   );
   const contributionTiers = getBossContributionTiers(bossMaxHp, rewardXp, rewardGold, bossStage);
   const nextTierInfo = getNextBossContributionTier(
-    localBossDmg,
+    isLootEligible ? localBossDmg : 0,
     bossMaxHp,
     rewardXp,
     rewardGold,
-    localBossAssist,
+    isLootEligible ? localBossAssist : 0,
     bossStage
   );
   const currentTierIndex = contributionTiers.findIndex((t) => t.tierId === myContribution.tierId);
 
   const getContribTotal = (dmg: number, assist: number) =>
-    dmg > 0 ? dmg + Math.min(Math.max(0, assist), Math.round(bossMaxHp * 0.5)) : 0;
+    Math.max(0, dmg) + Math.min(Math.max(0, assist), Math.round(bossMaxHp * 0.5));
 
   const maxMemberContrib =
     remoteParty && remoteMembers.length > 0
@@ -475,17 +475,23 @@ export function PartyPanel({
                     ⚔️ Contra-Ataque do Boss
                   </div>
                   <p className="text-[11px] text-[#cfc8dc]">
-                    Causa{' '}
-                    <strong className="text-white">
-                      {bossMods?.weakened
-                        ? `${Math.max(1, Math.round(bossAttack * 0.75))} STA`
-                        : `${bossAttack} STA`}
-                    </strong>{' '}
-                    {bossMods?.weakened && (
-                      <span className="text-[#ffbe5d] font-bold">(-25% Enfraquecido) </span>
-                    )}
-                    base por ataque recebido (reduzido pela sua{' '}
-                    <strong className="text-emerald-300">CON</strong>).
+                    {(() => {
+                      const rawThreat = Math.round(computeBossRawThreat(bossAttack, bossStage));
+                      const finalThreat = bossMods?.weakened ? Math.max(1, Math.round(rawThreat * 0.75)) : rawThreat;
+                      return (
+                        <>
+                          Causa{' '}
+                          <strong className="text-white" title={`Ataque base do Boss: ${bossAttack}`}>
+                            {finalThreat} STA
+                          </strong>{' '}
+                          {bossMods?.weakened && (
+                            <span className="text-[#ffbe5d] font-bold">(-25% Enfraquecido) </span>
+                          )}
+                          de ameaça bruta (reduzido pela sua{' '}
+                          <strong className="text-emerald-300">CON</strong>).
+                        </>
+                      );
+                    })()}
                   </p>
                 </div>
 
@@ -557,7 +563,7 @@ export function PartyPanel({
                         <Coins className="w-3 h-3" />+{myContribution.gold} GP · +{myContribution.drops}{' '}
                         Ovo/Poção
                       </span>
-                      <span className="text-[#50b5e9]">+25% STA · +15% MP</span>
+                      <span className="text-[#50b5e9]">+25% STA · +8/+12 MP</span>
                     </div>
                     <span className="text-[10px] font-condensed text-[#d6c7ff]">
                       {nextTierInfo.nextTier ? (
@@ -1019,10 +1025,10 @@ export function PartyPanel({
                     className="bg-[#1a181d] border border-[#3a3447] rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#925cf3]"
                   >
                     <option value={0}>Normal (Ciclo 1 · 1.0x HP)</option>
-                    <option value={1}>Veterano (Ciclo 2 · 1.6x HP)</option>
-                    <option value={2}>Elite (Ciclo 3 · 2.2x HP)</option>
-                    <option value={4}>Pesadelo (Ciclo 5 · 3.4x HP)</option>
-                    <option value={9}>Lendário Late-Game (Ciclo 10 · 6.4x HP)</option>
+                    <option value={1}>Veterano (Ciclo 2 · 1.55x HP)</option>
+                    <option value={2}>Elite (Ciclo 3 · 2.10x HP)</option>
+                    <option value={4}>Pesadelo (Ciclo 5 · 3.20x HP)</option>
+                    <option value={9}>Lendário Late-Game (Ciclo 10 · 5.95x HP)</option>
                   </select>
                 </div>
 
@@ -1042,7 +1048,11 @@ export function PartyPanel({
             {/* Grid dos Bosses */}
             <div className="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {filteredBossCatalog.map(({ b, index }) => {
-                const scaled = getBossAtIndexAndCycle(index, selectedCycle);
+                const scaled = getBossAtIndexAndCycle(
+                  index,
+                  selectedCycle,
+                  remoteParty && remoteMembers.length > 0 ? remoteMembers.length : 5
+                );
                 const isCurrent = bossId === b.id;
                 return (
                   <div

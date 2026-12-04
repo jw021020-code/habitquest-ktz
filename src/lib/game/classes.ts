@@ -127,7 +127,7 @@ export const CLASS_CATALOG: Record<PlayableHeroClass, ClassDefinition> = {
     isSelectable: true,
     badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
     passiveName: 'Mente Disciplinada',
-    passiveDescription: '+12% Poder em todas as Skills e +5 MP bônus ao subir de nível ou derrotar Boss.',
+    passiveDescription: '+12% Poder em todas as Skills e +4 MP bônus ao subir de nível ou derrotar Boss.',
   },
 
   // ===========================================================================
@@ -434,7 +434,7 @@ export const CLASS_CATALOG: Record<PlayableHeroClass, ClassDefinition> = {
     isSelectable: true,
     badgeClass: 'bg-sky-600/25 text-sky-200 border-sky-400/50',
     passiveName: 'Mente Disciplinada',
-    passiveDescription: '+12% Poder em todas as Skills e +5 MP bônus ao subir de nível ou derrotar Boss.',
+    passiveDescription: '+12% Poder em todas as Skills e +4 MP bônus ao subir de nível ou derrotar Boss.',
     specPassiveName: 'Poder Irrestrito',
     specPassiveDescription:
       '+10% dano adicional em skills ofensivas (aditivo com Transe de Poder) e gera Cargas de Esforço Arcano em Estudos válidos (máx. 2/dia).',
@@ -461,7 +461,7 @@ export const CLASS_CATALOG: Record<PlayableHeroClass, ClassDefinition> = {
     isSelectable: true,
     badgeClass: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/50',
     passiveName: 'Mente Disciplinada',
-    passiveDescription: '+12% Poder em todas as Skills e +5 MP bônus ao subir de nível ou derrotar Boss.',
+    passiveDescription: '+12% Poder em todas as Skills e +4 MP bônus ao subir de nível ou derrotar Boss.',
     specPassiveName: 'Domínio Elemental',
     specPassiveDescription:
       '+20% Assistência extra em debuffs/controle; contra Bosses sob controle elemental, sofre -15% perda de STA e causa +10% dano mágico.',
@@ -488,7 +488,7 @@ export const CLASS_CATALOG: Record<PlayableHeroClass, ClassDefinition> = {
     isSelectable: true,
     badgeClass: 'bg-indigo-500/25 text-indigo-200 border-indigo-400/50',
     passiveName: 'Mente Disciplinada',
-    passiveDescription: '+12% Poder em todas as Skills e +5 MP bônus ao subir de nível ou derrotar Boss.',
+    passiveDescription: '+12% Poder em todas as Skills e +4 MP bônus ao subir de nível ou derrotar Boss.',
     specPassiveName: 'Armadura de Mana',
     specPassiveDescription:
       '-12% perda de Estamina em todas as ações e ganha 1 Carga de Foco Bélico (+15% dano na próxima skill) ao concluir Estudo ou Treino válido (máx. 2x/dia).',

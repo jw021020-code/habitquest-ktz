@@ -472,9 +472,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     description: 'Alcance o Nível 5 e escolha sua classe.',
     icon: '⭐',
     target: 5,
-    getCurrent: (c) => c.level,
-    formatProgress: (c) => `Nv. ${Math.min(c.level, 5)} / 5`,
-    check: (c) => c.level >= 5,
+    getCurrent: (c) => Math.max(c.level, c.metrics.peakLevel ?? c.level),
+    formatProgress: (c) => `Nv. ${Math.min(Math.max(c.level, c.metrics.peakLevel ?? c.level), 5)} / 5`,
+    check: (c) => Math.max(c.level, c.metrics.peakLevel ?? c.level) >= 5,
   },
   {
     id: 'lv_20',
@@ -483,9 +483,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     description: 'Alcance o Nível 20.',
     icon: '⚔️',
     target: 20,
-    getCurrent: (c) => c.level,
-    formatProgress: (c) => `Nv. ${Math.min(c.level, 20)} / 20`,
-    check: (c) => c.level >= 20,
+    getCurrent: (c) => Math.max(c.level, c.metrics.peakLevel ?? c.level),
+    formatProgress: (c) => `Nv. ${Math.min(Math.max(c.level, c.metrics.peakLevel ?? c.level), 20)} / 20`,
+    check: (c) => Math.max(c.level, c.metrics.peakLevel ?? c.level) >= 20,
   },
   {
     id: 'lv_50',
@@ -494,9 +494,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     description: 'Alcance o Nível 50.',
     icon: '🦅',
     target: 50,
-    getCurrent: (c) => c.level,
-    formatProgress: (c) => `Nv. ${Math.min(c.level, 50)} / 50`,
-    check: (c) => c.level >= 50,
+    getCurrent: (c) => Math.max(c.level, c.metrics.peakLevel ?? c.level),
+    formatProgress: (c) => `Nv. ${Math.min(Math.max(c.level, c.metrics.peakLevel ?? c.level), 50)} / 50`,
+    check: (c) => Math.max(c.level, c.metrics.peakLevel ?? c.level) >= 50,
   },
   {
     id: 'boss_10',
@@ -585,7 +585,9 @@ export function rollEquipmentFromWeights(
   weights: Partial<Record<ItemRarity, number>>
 ): { item: EquipmentItem; rarity: ItemRarity; label: string } | null {
   const ownedSet = new Set(ownedIds);
-  const unownedPool = EQUIPMENT_CATALOG.filter((item) => !ownedSet.has(item.id));
+  const unownedPool = EQUIPMENT_CATALOG.filter(
+    (item) => !ownedSet.has(item.id) && (item.stats.str + item.stats.int + item.stats.con + item.stats.per) > 0
+  );
   if (unownedPool.length === 0) return null;
 
   const byRarity: Record<ItemRarity, EquipmentItem[]> = {

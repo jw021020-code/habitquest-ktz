@@ -91,8 +91,6 @@ const CYCLING_SPEED_POINTS: [number, number][] = [
 ];
 
 export const MAX_DAILY_CARDIO_KM_EQ = 30;
-export const MIN_MUSC_DURATION_MINUTES = 20;
-export const MAX_MUSC_DURATION_MINUTES = 240;
 export const MAX_DAILY_MUSC_WORKOUTS = 1;
 
 export interface CardioValidationResult {

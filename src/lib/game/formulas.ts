@@ -133,6 +133,7 @@ export interface RewardPreview {
   gold: number;
   bossDamage: number;
   staminaLost: number;
+  mpGain: number;
 }
 
 export const ZERO_ATTRS: Attributes = { str: 0, int: 0, con: 0, per: 0 };
@@ -368,14 +369,16 @@ function computeStaminaLoss(
       ? 0.9
       : stats.heroClass === 'knight'
         ? 0.9
-        : stats.heroClass === 'war_mage'
-          ? 0.88
-          : stats.heroClass === 'elementalist' &&
-              (hasBossStatus(bossMods, 'boss_weakened') ||
-                hasBossStatus(bossMods, 'boss_blinded') ||
-                hasBossStatus(bossMods, 'mr_shred'))
-            ? 0.85
-            : 1.0;
+        : stats.heroClass === 'herald'
+          ? 0.9
+          : stats.heroClass === 'war_mage'
+            ? 0.88
+            : stats.heroClass === 'elementalist' &&
+                (hasBossStatus(bossMods, 'boss_weakened') ||
+                  hasBossStatus(bossMods, 'boss_blinded') ||
+                  hasBossStatus(bossMods, 'mr_shred'))
+              ? 0.85
+              : 1.0;
   const auraMit = hasBossStatus(bossMods, 'party_sta_aura') ? 0.85 : 1.0;
   const bossWeakMult = bossMods?.weakened ? 0.75 : 1.0;
   const guardMult = (stats.guardCharges ?? 0) > 0 ? (stats.heroClass === 'guardian' ? 0.4 : 0.5) : 1.0;
@@ -450,10 +453,11 @@ function computeBasePreview(
   effortScale = 1.0,
   catchUpMult = 1.0,
   deckBonuses?: DeckBonusSummary,
-  activityKind: 'study' | 'workout' = 'study'
+  activityKind: 'study' | 'workout' = 'study',
+  baseMp = 0
 ): RewardPreview {
   if (baseXp <= 0) {
-    return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
+    return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0, mpGain: 0 };
   }
   const hasOvercharge = activityKind === 'study' && hasStatusEffect(stats, 'arcane_overcharge');
   const ignoreExhaust = Boolean(stats.critGuarantee) || hasOvercharge;
@@ -487,6 +491,7 @@ function computeBasePreview(
       ? 1.9
       : 1.75
     : 1.0;
+  const goldCritPreviewMult = stats.critGuarantee ? 1.75 : 1.0;
 
   // XP é 100% neutro de classe/atributos/cartas (INT, Crítico e Deck não alteram XP)
   const xp = Math.max(1, Math.round(baseXp * levelScale * Math.max(1, catchUpMult)));
@@ -497,7 +502,7 @@ function computeBasePreview(
         (1 + attrs.per * 0.02) *
         rogueGoldMult *
         shadowGoldMult *
-        critPreviewMult *
+        goldCritPreviewMult *
         exhaustMult *
         deckGoldMult
     )
@@ -518,7 +523,8 @@ function computeBasePreview(
     )
   );
   const staminaLost = computeStaminaLoss(bossAttack, attrs, stats, bossMods, effortScale, deckBonuses);
-  return { xp, gold, bossDamage, staminaLost };
+  const mpGain = baseMp > 0 ? Math.max(1, Math.floor(baseMp)) : 0;
+  return { xp, gold, bossDamage, staminaLost, mpGain };
 }
 
 /**
@@ -543,7 +549,7 @@ export function previewStudyReward(
   const totalFactor = Math.min(MAX_STUDY_TOTAL_FACTOR, safeMinutes / 30 + safeQuestions * 0.06);
 
   if (totalFactor <= 0) {
-    return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
+    return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0, mpGain: 0 };
   }
 
   const effortScale = Math.min(1.5, Math.max(0.15, totalFactor / 2.0));
@@ -558,7 +564,9 @@ export function previewStudyReward(
     bossMods,
     effortScale,
     catchUpMult,
-    deckBonuses
+    deckBonuses,
+    'study',
+    Math.max(1, Math.round(2.2 * totalFactor))
   );
 }
 
@@ -579,17 +587,20 @@ export function previewWorkoutReward(
   todayKmEqBefore = 0
 ): RewardPreview {
   if (!cardio && !musculacao) {
-    return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
+    return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0, mpGain: 0 };
   }
   const safeKmEq = cardio ? Math.min(22.5, Math.max(0, Number(kmEq) || 0)) : 0;
   if (cardio && !musculacao && safeKmEq <= 0) {
-    return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0 };
+    return { xp: 0, gold: 0, bossDamage: 0, staminaLost: 0, mpGain: 0 };
   }
 
   const effKm = cardio ? computeEffectiveCardioKm(safeKmEq, todayKmEqBefore) : 0;
   const baseXp = (musculacao ? 92 : 0) + (cardio ? 21 * effKm : 0);
   const baseGold = (musculacao ? 14 : 0) + (cardio ? 4 * effKm : 0);
   const baseDmg = (musculacao ? 22 : 0) + (cardio ? 8 * effKm : 0);
+  const baseMp =
+    (musculacao ? 5 : 0) +
+    (cardio ? Math.max(1, Math.round(safeKmEq * 1.4)) : 0);
   const effortScale = Math.min(1.5, Math.max(0.2, (musculacao ? 1.0 : 0) + safeKmEq / 3.0));
 
   return computeBasePreview(
@@ -603,7 +614,8 @@ export function previewWorkoutReward(
     effortScale,
     catchUpMult,
     deckBonuses,
-    'workout'
+    'workout',
+    baseMp
   );
 }
 
@@ -876,7 +888,7 @@ export function calculateWorkoutReward(
     (musculacao ? 5 : 0) +
     (cardio ? Math.max(1, Math.round(safeKmEq * 1.4)) : 0);
   const effortScale = Math.min(1.5, Math.max(0.2, (musculacao ? 1.0 : 0) + safeKmEq / 3.0));
-  const effortFactor = Math.min(2.5, Math.max(0.3, (musculacao ? 1.5 : 0) + safeKmEq * 0.25));
+  const effortFactor = Math.min(2.5, Math.max(0.3, (musculacao ? 1.5 : 0) + safeKmEq * 0.35));
 
   return applyProgressReward(
     stats,
@@ -1302,6 +1314,171 @@ export function applyClassSkill(
       }
       break;
     }
+
+    // --- TIER 2 (Modo Offline / Fallback Local) ---
+    case 'brutal_cleave':
+    case 'rend_flesh':
+    case 'steel_charge':
+    case 'shatter_armor':
+    case 'runic_slash':
+    case 'rupture_seal':
+    case 'bulwark_impact':
+    case 'holy_strike':
+    case 'judgment_hammer':
+    case 'radiant_blade':
+    case 'shadow_ambush':
+    case 'poisoned_blade':
+    case 'piercing_shot':
+    case 'shieldbreaker_arrow':
+    case 'mamonite_strike':
+    case 'arcane_lance':
+    case 'ethereal_collapse':
+    case 'elemental_storm':
+    case 'war_spellblade':
+    case 'cataclysmic_strike': {
+      if (skill.id === 'mamonite_strike') {
+        const goldCost = computeMamoniteGoldCost(stats.level);
+        if (nextStats.gold < goldCost) {
+          return {
+            ok: false,
+            reason: 'no_mp',
+            nextStats: stats,
+            bossDamage: 0,
+            healedHp: 0,
+            gainedGold: 0,
+            staminaLost: 0,
+          };
+        }
+        nextStats.gold -= goldCost;
+      }
+      const furyStacks = (stats.statusEffects ?? []).find((e) => e.id === 'berserker_fury')?.stacks ?? 0;
+      const furyMult = (skill.id === 'brutal_cleave' || skill.id === 'rend_flesh') ? 1 + furyStacks * 0.08 : 1.0;
+      const rawBase =
+        skill.id === 'brutal_cleave' ? (19 + attrs.str * 1.55 + attrs.con * 0.2) * furyMult :
+        skill.id === 'rend_flesh' ? (18 + attrs.str * 1.3) * furyMult :
+        skill.id === 'steel_charge' ? (16 + attrs.str * 1.35 + attrs.con * 0.35) :
+        skill.id === 'shatter_armor' ? (14 + attrs.str * 1.0 + attrs.con * 0.3) :
+        skill.id === 'runic_slash' ? (16 + attrs.str * 1.15 + attrs.int * 0.55) :
+        skill.id === 'rupture_seal' ? (14 + attrs.str * 0.9 + attrs.int * 0.5) :
+        skill.id === 'bulwark_impact' ? (14 + attrs.con * 1.2 + attrs.str * 0.5) :
+        skill.id === 'holy_strike' ? (14 + attrs.con * 0.95 + attrs.str * 0.75) :
+        skill.id === 'judgment_hammer' ? (13 + attrs.con * 0.9 + attrs.str * 0.6) :
+        skill.id === 'radiant_blade' ? (15 + attrs.con * 0.8 + attrs.int * 0.7) :
+        skill.id === 'shadow_ambush' ? (16 + attrs.per * 1.45 + attrs.str * 0.3) :
+        skill.id === 'poisoned_blade' ? (15 + attrs.per * 1.25) :
+        skill.id === 'piercing_shot' ? (15 + attrs.per * 1.25 + attrs.str * 0.65) :
+        skill.id === 'shieldbreaker_arrow' ? (12 + attrs.per * 0.9 + attrs.str * 0.45) :
+        skill.id === 'mamonite_strike' ? (12 + attrs.per * 1.25 + attrs.str * 0.25) * 1.38 :
+        skill.id === 'arcane_lance' ? (17 + attrs.int * 1.5 + attrs.per * 0.2) * 1.1 :
+        skill.id === 'ethereal_collapse' ? (16 + attrs.int * 1.35) * 1.1 :
+        skill.id === 'elemental_storm' ? (16 + attrs.int * 1.35 + attrs.per * 0.2) :
+        skill.id === 'war_spellblade' ? (16 + attrs.int * 1.2 + attrs.str * 0.6) :
+        (18 + attrs.int * 1.3 + attrs.str * 0.65);
+
+      const armorPen = skill.id === 'piercing_shot' ? 0.25 : 0;
+      const rawScaled = rawBase * skillLevelScale * skillPowerMult * exhaustMult * vulnMult * critMult;
+      bossDamage = applyDamageProfile(rawScaled, skill.damageProfile, bossMods, armorPen);
+
+      const staScale =
+        skill.id === 'bulwark_impact' ? 0.4 :
+        skill.id === 'steel_charge' || skill.id === 'holy_strike' ? 0.6 :
+        skill.id === 'piercing_shot' ? 0.7 :
+        skill.id === 'elemental_storm' || skill.id === 'war_spellblade' ? 0.85 :
+        skill.id === 'runic_slash' || skill.id === 'arcane_lance' ? 0.9 :
+        1.0;
+
+      if (skill.id === 'shadow_ambush' || skill.id === 'mamonite_strike') {
+        const dodgeChance = skill.id === 'shadow_ambush' ? 0.55 : 0.38;
+        dodged = Math.random() < dodgeChance;
+      }
+      staminaLost = dodged ? 0 : computeStaminaLoss(bossAttack, attrs, nextStats, bossMods, staScale, deckBonuses);
+      nextStats.hp = Math.max(0, nextStats.hp - staminaLost);
+      nextStats.critGuarantee = false;
+      if (skill.id === 'shatter_armor') {
+        appliedBossVulnerable = true;
+        assistPoints = Math.round(55 * skillLevelScale * skillPowerMult);
+      } else if (['rupture_seal', 'bulwark_impact', 'judgment_hammer', 'poisoned_blade', 'shieldbreaker_arrow', 'ethereal_collapse'].includes(skill.id)) {
+        assistPoints = Math.round(50 * skillLevelScale * skillPowerMult);
+      }
+      break;
+    }
+
+    case 'advanced_training_fury':
+    case 'iron_discipline':
+    case 'blade_of_discipline':
+    case 'hunters_focus': {
+      nextStats.critGuarantee = true;
+      if (skill.id === 'iron_discipline') nextStats.guardCharges = Math.max(nextStats.guardCharges ?? 0, 2);
+      break;
+    }
+
+    case 'unyielding_aegis': {
+      nextStats.guardCharges = 3;
+      break;
+    }
+
+    case 'cloak_of_shadows':
+    case 'smugglers_route': {
+      nextStats.shadowCharges = 3;
+      break;
+    }
+
+    case 'supreme_overcharge':
+    case 'power_trance':
+    case 'elemental_attunement':
+    case 'arcane_fortress': {
+      if (skill.id === 'arcane_fortress') nextStats.guardCharges = Math.max(nextStats.guardCharges ?? 0, 2);
+      break;
+    }
+
+    case 'iron_refuge':
+    case 'sanctuary_of_light':
+    case 'sacred_oath': {
+      const amount = Math.min(260, Math.max(1, Math.round((18 + attrs.con * 1.05) * healerHealPassive * skillPowerMult)));
+      healedHp = Math.min(nextStats.max_hp - nextStats.hp, amount);
+      nextStats.hp += healedHp;
+      groupHealAmount = amount;
+      assistPoints = Math.round((50 + attrs.con * 0.6) * skillLevelScale * skillPowerMult);
+      gainedGold = 12;
+      nextStats.gold += gainedGold;
+      break;
+    }
+
+    case 'thunder_chains': {
+      const amount = Math.min(20, Math.max(10, Math.round(11 + attrs.int * 0.1)));
+      groupManaAmount = amount;
+      assistPoints = Math.round((65 + attrs.int * 0.4) * skillLevelScale * skillPowerMult);
+      gainedGold = 12;
+      nextStats.gold += gainedGold;
+      break;
+    }
+
+    case 'carnage_howl':
+    case 'war_banner':
+    case 'song_of_blades':
+    case 'ktz_fortress':
+    case 'inspiration_aura':
+    case 'banner_of_valor':
+    case 'shadow_signal':
+    case 'target_locked':
+    case 'shared_treasure': {
+      assistPoints = Math.round(55 * skillLevelScale * skillPowerMult);
+      gainedGold = 14;
+      nextStats.gold += gainedGold;
+      break;
+    }
+
+    case 'legendary_loot': {
+      const lootLevelMult = 1 + Math.min(0.65, Math.max(0, stats.level - 1) * 0.015);
+      gainedGold = Math.min(
+        90,
+        Math.max(1, Math.round((18 + attrs.per * 0.85) * lootLevelMult * skillPowerMult * exhaustMult))
+      );
+      nextStats.gold += gainedGold;
+      assistPoints = Math.round(30 * skillLevelScale * skillPowerMult);
+      bonusDropRoll = true;
+      break;
+    }
   }
 
   if (bossDamage > 0) {
@@ -1521,7 +1698,9 @@ export function previewClassSkill(
     // TIER 2 — ESPADACHIM
     // =========================================================================
     case 'brutal_cleave': {
-      const d = calcDmg(19 + attrs.str * 1.55 + attrs.con * 0.2);
+      const furyStacks = (stats.statusEffects ?? []).find((e) => e.id === 'berserker_fury')?.stacks ?? 0;
+      const furyMult = 1 + furyStacks * 0.08;
+      const d = calcDmg((19 + attrs.str * 1.55 + attrs.con * 0.2) * furyMult);
       const loss = computeStaminaLoss(bossAttack, attrs, stats, bossMods, 1.0, deckBonuses);
       return { mpCost, badges: [`⚔️ ${d.normal} dano (Crít ${critChancePct}%: ${d.crit})`, `🩸 -${loss} STA`] };
     }
@@ -1529,9 +1708,11 @@ export function previewClassSkill(
       return { mpCost, badges: [`🎯 Crítico 1.90x`, `💪 +35% dano no Treino`, `⚡ +1 Carga Esforço`] };
     }
     case 'rend_flesh': {
+      const furyStacks = (stats.statusEffects ?? []).find((e) => e.id === 'berserker_fury')?.stacks ?? 0;
+      const furyMult = 1 + furyStacks * 0.08;
       const hasTrue = effortCharges >= 2;
       const profile = hasTrue ? { physical: 0.6, trueDmg: 0.4 } : { physical: 1.0 };
-      const d = calcDmg(18 + attrs.str * 1.3, 0, profile);
+      const d = calcDmg((18 + attrs.str * 1.3) * furyMult, 0, profile);
       const loss = computeStaminaLoss(bossAttack, attrs, stats, bossMods, 1.0, deckBonuses);
       const assist = Math.round(45 * skillLevelScale * skillPowerMult * deckAssistMult);
       return {

@@ -88,6 +88,11 @@ export function ArmoireRewardsModal({
   onClose,
 }: ArmoireRewardsModalProps) {
   const [salvagedIds, setSalvagedIds] = useState<Record<string, boolean>>({});
+  const [prevData, setPrevData] = useState(data);
+  if (data !== prevData) {
+    setPrevData(data);
+    setSalvagedIds({});
+  }
   if (!data) return null;
 
   const isCosmeticChest = data.kind === 'cosmetic_chest';
@@ -157,10 +162,10 @@ export function ArmoireRewardsModal({
                 {isCosmeticChest
                   ? data.count === 1
                     ? 'Baú Cosmético — Visual Recebido'
-                    : `Pacote ${data.count}x Baú Cosmético — Visuais`
+                    : `Pacote ${data.count}x Baús Cosméticos — Visuais`
                   : data.count === 1
                     ? 'Armoire Encantado — Recompensa'
-                    : `Pacote ${data.count}x Armoire — Recompensas`}
+                    : `Pacote ${data.count}x Armoires — Recompensas`}
               </h2>
               {summaryParts.length > 0 && (
                 <p className="text-[11px] text-[#d6c7ff] truncate">

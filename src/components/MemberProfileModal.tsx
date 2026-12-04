@@ -38,9 +38,9 @@ import {
   EquippedGear,
   getEquipmentById,
   getEquipmentShopIconPath,
+  getItemAffinityTier,
   getItemEffectiveStats,
   getItemRarity,
-  hasClassAffinity,
   RARITY_META,
 } from '@/lib/game/items';
 import {
@@ -112,7 +112,7 @@ function SlotGrid({
         const item = getEquipmentById(gear?.[slot]);
         const rarity = item ? getItemRarity(item) : null;
         const rarityMeta = rarity ? RARITY_META[rarity] : null;
-        const affinity = item && !isCostume ? hasClassAffinity(item, heroClass) : false;
+        const affinityTier = item && !isCostume ? getItemAffinityTier(item, heroClass) : 'none';
         const enhLv = item && !isCostume ? (enhancements?.[item.id] ?? 0) : 0;
         const effStats = item && !isCostume ? getItemEffectiveStats(item, heroClass, enhLv) : null;
 
@@ -156,9 +156,9 @@ function SlotGrid({
               </div>
             </div>
 
-            {item && affinity && (
+            {item && affinityTier !== 'none' && (
               <span className="text-[9px] font-condensed font-bold px-1.5 py-0.2 rounded bg-[#ffbe5d]/20 text-[#ffbe5d] border border-[#ffbe5d]/40">
-                +50% Afinidade
+                {affinityTier === 'primary' ? '+50% Afinidade' : '+30% Afinidade'}
               </span>
             )}
 

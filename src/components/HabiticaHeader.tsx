@@ -23,7 +23,13 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { BossCombatModifiers, PlayerStats } from '@/lib/game/formulas';
+import {
+  BossCombatModifiers,
+  computeBossRawThreat,
+  getBossStatusValue,
+  hasBossStatus,
+  PlayerStats,
+} from '@/lib/game/formulas';
 import { Attributes, CharacterAppearance, EquippedGear, HeroClass } from '@/lib/game/items';
 import { ALL_PET_IDS, getDisplayedPetId, normalizeStableState } from '@/lib/game/pets';
 import { CLASS_INFO } from '@/lib/game/skills';
@@ -623,13 +629,18 @@ export function HabiticaHeader({
                     {bossName}
                   </span>
                   <span className="text-[10px] font-condensed font-bold text-[#ffbe5d] shrink-0">
-                    {bossMods?.weakened ? (
-                      <span title={`Ataque base ${bossAttack} STA reduzido em 25% por Maldição da Fraqueza`}>
-                        Atq {Math.max(1, Math.round(bossAttack * 0.75))} <span className="line-through opacity-60">{bossAttack}</span> STA
-                      </span>
-                    ) : (
-                      <>Atq {bossAttack} STA</>
-                    )}
+                    {(() => {
+                      const rawThreat = Math.round(computeBossRawThreat(bossAttack, bossStage));
+                      return bossMods?.weakened ? (
+                        <span title={`Ameaça bruta ${rawThreat} STA (Atq base ${bossAttack}) reduzida em 25% por Maldição da Fraqueza`}>
+                          Atq {Math.max(1, Math.round(rawThreat * 0.75))} <span className="line-through opacity-60">{rawThreat}</span> STA
+                        </span>
+                      ) : (
+                        <span title={`Ameaça bruta ${rawThreat} STA (Atq base ${bossAttack})`}>
+                          Atq {rawThreat} STA
+                        </span>
+                      );
+                    })()}
                   </span>
                 </div>
 
@@ -647,26 +658,75 @@ export function HabiticaHeader({
                   />
                 </div>
 
-                {(bossMods?.vulnerable || bossMods?.weakened) && (
-                  <div className="flex flex-wrap items-center gap-1 mt-1.5">
-                    {bossMods.vulnerable && (
-                      <span
-                        className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-rose-950/80 text-rose-200 border border-rose-500/50"
-                        title="Quebra-Guarda ativo: +20% de dano no Boss"
-                      >
-                        🎯 Vulnerável +20%
-                      </span>
-                    )}
-                    {bossMods.weakened && (
-                      <span
-                        className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-sky-950/80 text-sky-200 border border-sky-500/50"
-                        title="Maldição da Fraqueza ativa: -25% ataque do Boss"
-                      >
-                        🌀 Enfraquecido -25%
-                      </span>
-                    )}
-                  </div>
-                )}
+                {(() => {
+                  const hasArmorShred = hasBossStatus(bossMods, 'armor_shred');
+                  const hasMrShred = hasBossStatus(bossMods, 'mr_shred');
+                  const paralyzedStacks =
+                    bossMods?.statusEffects?.find((e) => e.id === 'boss_paralyzed')?.stacks ?? 0;
+                  const blindedVal = getBossStatusValue(bossMods?.statusEffects, 'boss_blinded');
+                  if (
+                    !bossMods?.vulnerable &&
+                    !bossMods?.weakened &&
+                    !hasArmorShred &&
+                    !hasMrShred &&
+                    paralyzedStacks <= 0 &&
+                    blindedVal <= 0
+                  ) {
+                    return null;
+                  }
+                  return (
+                    <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                      {bossMods?.vulnerable && (
+                        <span
+                          className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-rose-950/80 text-rose-200 border border-rose-500/50"
+                          title="Quebra-Guarda ativo: +20% de dano no Boss"
+                        >
+                          🎯 Vulnerável +20%
+                        </span>
+                      )}
+                      {bossMods?.weakened && (
+                        <span
+                          className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-sky-950/80 text-sky-200 border border-sky-500/50"
+                          title="Maldição da Fraqueza ativa: -25% ataque do Boss"
+                        >
+                          🌀 Enfraquecido -25%
+                        </span>
+                      )}
+                      {hasArmorShred && (
+                        <span
+                          className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-orange-950/80 text-orange-200 border border-orange-500/50"
+                          title={`Armadura reduzida em ${getBossStatusValue(bossMods?.statusEffects, 'armor_shred')}%`}
+                        >
+                          🔨 -{getBossStatusValue(bossMods?.statusEffects, 'armor_shred')}% ARM
+                        </span>
+                      )}
+                      {hasMrShred && (
+                        <span
+                          className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-violet-950/80 text-violet-200 border border-violet-500/50"
+                          title={`Resistência Mágica reduzida em ${getBossStatusValue(bossMods?.statusEffects, 'mr_shred')}%`}
+                        >
+                          🔮 -{getBossStatusValue(bossMods?.statusEffects, 'mr_shred')}% RM
+                        </span>
+                      )}
+                      {paralyzedStacks > 0 && (
+                        <span
+                          className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-yellow-950/80 text-yellow-200 border border-yellow-500/50"
+                          title={`Boss Paralisado por ${paralyzedStacks} ações`}
+                        >
+                          ⚡ Paralisado ({paralyzedStacks}x)
+                        </span>
+                      )}
+                      {blindedVal > 0 && (
+                        <span
+                          className="text-[9px] font-condensed font-bold px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-200 border border-emerald-500/50"
+                          title={`Boss Cegado: ${blindedVal}% de chance de erro`}
+                        >
+                          👁️ Cego {blindedVal}%
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </button>
           </div>

@@ -10,7 +10,7 @@ import {
   HeroMetrics,
 } from '@/lib/game/achievements';
 import { Attributes, PlayableHeroClass } from '@/lib/game/items';
-import { REBIRTH_MIN_LEVEL } from '@/lib/game/classes';
+import { getClassFamily, REBIRTH_MIN_LEVEL } from '@/lib/game/classes';
 import {
   computeConMitigation,
   computeCritBreakdown,
@@ -95,7 +95,15 @@ export function StatsModal({
   const critPct = Math.round(critInfo.critChance * 100);
   const overcapBonusPct = Math.round(critInfo.bossCritDamageBonus * 100);
   const conMitigationPct = Math.round((1 - computeConMitigation(attributes.con)) * 100);
-  const goldBonusPct = Math.round(attributes.per * 2 + (deckBonuses?.goldPct ?? 0));
+  const classFamily = getClassFamily(heroClass);
+  const classGoldMult =
+    heroClass === 'treasure_hunter'
+      ? 1.2
+      : heroClass === 'herald' || classFamily === 'rogue'
+        ? 1.1
+        : 1.0;
+  const deckGoldMult = 1 + (deckBonuses?.goldPct ?? 0) / 100;
+  const goldBonusPct = Math.round(((1 + attributes.per * 0.02) * classGoldMult * deckGoldMult - 1) * 100);
   const dropChancePct = Math.round(
     computeDropChance(attributes.per, deckBonuses?.dropChancePct ?? 0) * 100
   );

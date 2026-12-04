@@ -16,10 +16,11 @@ export interface CompensationPackage {
 interface CompensationModalProps {
   open: boolean;
   pkg: CompensationPackage | null;
+  disabled?: boolean;
   onClaim: () => void;
 }
 
-export function CompensationModal({ open, pkg, onClaim }: CompensationModalProps) {
+export function CompensationModal({ open, pkg, disabled = false, onClaim }: CompensationModalProps) {
   if (!open || !pkg) return null;
 
   return (
@@ -87,7 +88,12 @@ export function CompensationModal({ open, pkg, onClaim }: CompensationModalProps
 
           <button
             onClick={onClaim}
-            className="w-full py-3 rounded-md bg-[#ffbe5d] hover:brightness-110 text-[#1a181d] font-condensed font-bold text-sm uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+            disabled={disabled}
+            className={`w-full py-3 rounded-md font-condensed font-bold text-sm uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 ${
+              disabled
+                ? 'bg-[#2c2836] text-[#6e677d] border border-[#3a3447] cursor-not-allowed'
+                : 'bg-[#ffbe5d] hover:brightness-110 text-[#1a181d] cursor-pointer'
+            }`}
           >
             <Gift className="w-4 h-4" />
             Resgatar Compensação

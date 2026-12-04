@@ -71,22 +71,20 @@ export function WelcomeSeasonModal({ open, onClose }: WelcomeSeasonModalProps) {
             <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3 space-y-1">
               <div className="font-condensed font-bold text-[#d6c7ff] flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 shrink-0" />
-                Classes Equilibradas no Nv. 5
+                Classes (Nv. 5) &amp; Evoluções Tier 2 (Nv. 15)
               </div>
               <p className="text-[#cfc8dc] leading-relaxed">
-                Comece como Aprendiz e escolha no Nv. 5 entre Escudeiro, Espadachim, Batedor ou
-                Noviço Arcano. Todas upam na mesma velocidade.
+                Escolha no Nv. 5 entre Escudeiro, Espadachim, Batedor ou Noviço Arcano (+50% Afinidade) e desbloqueie 13 Especializações Tier 2 no Nv. 15 com Provação da Classe.
               </p>
             </div>
 
             <div className="bg-[#1a181d] border border-[#3a3447] rounded-md p-3 space-y-1">
               <div className="font-condensed font-bold text-[#50b5e9] flex items-center gap-1.5">
                 <Swords className="w-3.5 h-3.5 shrink-0" />
-                101 Bosses e Drops Raros
+                101 Bosses, Mascotes &amp; Drops Raros
               </div>
               <p className="text-[#cfc8dc] leading-relaxed">
-                Cumpra Missões, gire a Roleta, explore Universos de Animes, forje itens até +5 e
-                derrote Bosses em equipe para dropar Épicos e Lendários.
+                Cumpra Missões, treine Mascotes com Vínculo e Passivas Lendárias, explore Universos de Animes, forje itens até +5 e derrote Bosses em equipe.
               </p>
             </div>
           </div>

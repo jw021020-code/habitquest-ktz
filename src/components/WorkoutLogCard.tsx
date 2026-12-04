@@ -47,7 +47,7 @@ interface WorkoutLogCardProps {
   deckBonuses?: DeckBonusSummary;
   nowTs?: number | null;
   disabled?: boolean;
-  onAddWorkout: (entry: Omit<WorkoutEntry, 'id' | 'createdAt'>) => void;
+  onAddWorkout: (entry: Omit<WorkoutEntry, 'id' | 'createdAt'>) => Promise<boolean> | boolean | void;
 }
 
 type WorkoutTab = 'musculacao' | 'cardio';
@@ -152,21 +152,23 @@ export function WorkoutLogCard({
   );
   const catchUpBonusPct = Math.round((Math.max(1, catchUpMult) - 1) * 100);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
 
     if (activeTab === 'musculacao') {
-      onAddWorkout({
+      const ok = await onAddWorkout({
         cardio: false,
         musculacao: true,
         muscleGroup: muscleGroup.trim().slice(0, 80) || undefined,
         notes: notes.trim().slice(0, 160) || undefined,
       });
-      setMuscleGroup('');
-      setNotes('');
+      if (ok !== false) {
+        setMuscleGroup('');
+        setNotes('');
+      }
     } else {
-      onAddWorkout({
+      const ok = await onAddWorkout({
         cardio: true,
         musculacao: false,
         cardioType,
@@ -174,9 +176,11 @@ export function WorkoutLogCard({
         durationMinutes: normalizedDuration,
         notes: notes.trim().slice(0, 160) || undefined,
       });
-      setValueInput('');
-      setDurationInput('');
-      setNotes('');
+      if (ok !== false) {
+        setValueInput('');
+        setDurationInput('');
+        setNotes('');
+      }
     }
   };
 
@@ -411,6 +415,7 @@ export function WorkoutLogCard({
               <div className="flex flex-wrap items-center gap-2.5 font-bold">
                 <span className="text-[#ffbe5d]">+{preview.xp} XP</span>
                 <span className="text-[#ffbe5d]">+{preview.gold} GP</span>
+                <span className="text-[#50b5e9]">+{preview.mpGain} MP</span>
                 <span className="text-[#24cc8f]">-{preview.bossDamage} Boss HP</span>
                 <span className="text-[#ff8b8e]">-{preview.staminaLost} STA</span>
               </div>

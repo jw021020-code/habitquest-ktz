@@ -1622,7 +1622,7 @@ export function EquipmentPanel({
                   equipped={equipped}
                   costume={costume}
                   useCostume={useCostume}
-                  petId={stable.equippedPet}
+                  petId={getDisplayedPetId(stable)}
                   size="showcase"
                   variant="diorama"
                   className="border-2 border-[#925cf3] shadow-2xl"
@@ -2373,11 +2373,16 @@ export function EquipmentPanel({
                             1x ({COSMETIC_CHEST_PRICE})
                           </button>
                           <button
-                            disabled={!onBuyCosmeticChest || unownedCosmetic <= 0 || gold < COSMETIC_CHEST_PRICE * 10}
-                            onClick={() => onBuyCosmeticChest?.(10)}
+                            disabled={
+                              !onBuyCosmeticChest ||
+                              unownedCosmetic <= 0 ||
+                              gold < Math.min(10, unownedCosmetic) * COSMETIC_CHEST_PRICE
+                            }
+                            onClick={() => onBuyCosmeticChest?.(Math.min(10, unownedCosmetic))}
                             className="py-2 border-l border-[#3a3447] bg-pink-500/20 hover:bg-pink-500/30 disabled:bg-[#1a181d] disabled:text-[#6e677d] text-pink-200 font-condensed font-bold text-xs flex items-center justify-center gap-1 transition cursor-pointer disabled:cursor-not-allowed"
                           >
-                            10x ({COSMETIC_CHEST_PRICE * 10})
+                            {Math.min(10, Math.max(1, unownedCosmetic))}x (
+                            {Math.min(10, Math.max(1, unownedCosmetic)) * COSMETIC_CHEST_PRICE})
                           </button>
                         </div>
                       </div>

@@ -658,13 +658,12 @@ export function hatchPetsLocal(
           ? (pityLegendary - (PET_PITY_LEGENDARY_SOFT - 2)) * 3.0
           : 0;
       const wLeg = Math.min(100, PET_RARITY_WEIGHTS.legendary + legExtra);
-      if (pityEpic >= PET_PITY_EPIC_THRESHOLD) {
+      if (pityEpic >= PET_PITY_EPIC_THRESHOLD - 1) {
         const wEpic = PET_RARITY_WEIGHTS.epic;
         const r = Math.random() * (wEpic + wLeg);
         rolledRarity = r < wLeg ? 'legendary' : 'epic';
       } else {
         const scale = (100 - wLeg) / (100 - PET_RARITY_WEIGHTS.legendary);
-        const wCom = PET_RARITY_WEIGHTS.common * scale;
         const wUnc = PET_RARITY_WEIGHTS.uncommon * scale;
         const wRar = PET_RARITY_WEIGHTS.rare * scale;
         const wEpi = PET_RARITY_WEIGHTS.epic * scale;
@@ -678,7 +677,7 @@ export function hatchPetsLocal(
     }
 
     // Promoção automática se a raridade sorteada estiver 100% completa
-    let targetIdx = PET_RARITY_ORDER.indexOf(rolledRarity);
+    const targetIdx = PET_RARITY_ORDER.indexOf(rolledRarity);
     let pool = unownedByRarity[rolledRarity];
     if (pool.length === 0) {
       for (let up = targetIdx + 1; up < PET_RARITY_ORDER.length; up++) {

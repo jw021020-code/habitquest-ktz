@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   BossCombatModifiers,
+  computeMamoniteGoldCost,
   hasStatusEffect,
   PlayerStats,
   previewClassSkill,
@@ -221,21 +222,32 @@ export function SkillsBar({
                 ⚡ Sobrecarga Arcana
               </span>
             )}
-            {(buffs?.con ?? 0) > 0 && (
+            {(buffs?.con ?? 0) > 0 && (buffs?.str ?? 0) > 0 ? (
               <span
-                className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-500/40"
-                title="Bastião da Guilda ativo até o Boss atual cair"
+                className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-200 border border-amber-500/40"
+                title="Buff duplo da KTZ ativo até o Boss atual cair"
               >
-                🛡️ Bastião +{buffs?.con} CON
+                🚩 Estandarte +{buffs?.str} STR / +{buffs?.con} CON
               </span>
-            )}
-            {(buffs?.str ?? 0) > 0 && (
-              <span
-                className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-rose-950/70 text-rose-300 border border-rose-500/40"
-                title="Grito de Guerra ativo até o Boss atual cair"
-              >
-                🔥 Grito +{buffs?.str} STR
-              </span>
+            ) : (
+              <>
+                {(buffs?.con ?? 0) > 0 && (
+                  <span
+                    className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-500/40"
+                    title="Bastião da Guilda ativo até o Boss atual cair"
+                  >
+                    🛡️ Bastião +{buffs?.con} CON
+                  </span>
+                )}
+                {(buffs?.str ?? 0) > 0 && (
+                  <span
+                    className="text-[10px] font-condensed font-bold px-2 py-0.5 rounded bg-rose-950/70 text-rose-300 border border-rose-500/40"
+                    title="Grito de Guerra ativo até o Boss atual cair"
+                  >
+                    🔥 Grito +{buffs?.str} STR
+                  </span>
+                )}
+              </>
             )}
             {(buffs?.per ?? 0) > 0 && (
               <span
@@ -283,7 +295,7 @@ export function SkillsBar({
               <span className="text-[#d6c7ff]">
                 ({CLASS_INFO[pendingClass].subtitle} · Foco em{' '}
                 {CLASS_INFO[pendingClass].primaryAttr} · +50% em itens da classe). Após escolher,{' '}
-                <strong>não será possível trocar</strong> até realizar o Renascimento!
+                <strong>não será possível trocar</strong> até usar o Pergaminho de Redestino ou realizar o Renascimento!
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -324,7 +336,7 @@ export function SkillsBar({
                     </span>
                     Escolha acima sua 1ª Classe (<strong>Escudeiro</strong>,{' '}
                     <strong>Espadachim</strong>, <strong>Batedor</strong> ou{' '}
-                    <strong>Noviço Arcano</strong>). A escolha é permanente até o Renascimento!
+                    <strong>Noviço Arcano</strong>). A escolha é permanente até usar o Pergaminho de Redestino ou realizar o Renascimento!
                   </div>
                 ) : (
                   <>
@@ -377,8 +389,11 @@ export function SkillsBar({
                   deckBonuses,
                   effortCharges
                 );
+                const mamoniteGoldCost = skill.id === 'mamonite_strike' ? computeMamoniteGoldCost(level) : 0;
+                const lacksGold = mamoniteGoldCost > 0 && (stats?.gold ?? 0) < mamoniteGoldCost;
                 const canCast =
                   mp >= preview.mpCost &&
+                  !lacksGold &&
                   !limitReached &&
                   !buffMaxed &&
                   !(skill.id === 'curse_weakness' && isBossDebuffBlocked);
@@ -473,7 +488,7 @@ export function SkillsBar({
                         )}
                       </div>
                       <span className="text-[10px] uppercase tracking-wider">
-                        {limitReached ? 'Limite' : buffMaxed ? 'Máximo' : 'Usar MP'}
+                        {limitReached ? 'Limite' : buffMaxed ? 'Máximo' : lacksGold ? 'Sem GP' : 'Usar MP'}
                       </span>
                     </button>
                   </div>
@@ -483,12 +498,20 @@ export function SkillsBar({
 
             {isLocked && (
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#a8a1b5] bg-[#1a181d] border border-[#3a3447] rounded px-3 py-1.5">
-                <span>
-                  ✨ <strong className="text-[#d6c7ff]">Passiva — {currentClassDef.passiveName}:</strong>{' '}
-                  {currentClassDef.passiveDescription}
-                </span>
+                <div className="space-y-0.5">
+                  <div>
+                    ✨ <strong className="text-[#d6c7ff]">Passiva — {currentClassDef.passiveName}:</strong>{' '}
+                    {currentClassDef.passiveDescription}
+                  </div>
+                  {currentClassDef.specPassiveName && (
+                    <div>
+                      🔱 <strong className="text-[#ffbe5d]">Especialização — {currentClassDef.specPassiveName}:</strong>{' '}
+                      {currentClassDef.specPassiveDescription}
+                    </div>
+                  )}
+                </div>
                 <span className="text-[10px] text-[#24cc8f] font-condensed font-bold">
-                  +50% atributos em itens da classe
+                  {currentClassDef.isHybrid ? '+50% primária · +30% secundária' : '+50% atributos em itens da classe'}
                 </span>
               </div>
             )}

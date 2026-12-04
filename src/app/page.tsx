@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Compass, Disc3, Dumbbell, ScrollText, ShoppingBag, Store, Users } from 'lucide-react';
 import { APP_VERSION } from '@/lib/version';
 import { formatShortDateTime } from '@/lib/game/datetime';
-import { REBIRTH_MIN_LEVEL } from '@/lib/game/classes';
+import { getClassFamily, REBIRTH_MIN_LEVEL } from '@/lib/game/classes';
 import {
   applyClassSkill,
   BossCombatModifiers,
@@ -196,7 +196,7 @@ const DEFAULT_STATS: PlayerStats = {
   hp: 50,
   max_hp: 50,
   mp: 30,
-  max_mp: 32,
+  max_mp: 51,
   xp: 0,
   xp_to_next: 350,
   gold: 0,
@@ -218,7 +218,10 @@ function formatRpcErrorMessage(code?: string): string {
   if (!code) return '⚠️ Não foi possível concluir a ação no servidor.';
   const clean = code.replace(/^[A-Z0-9_]+:\s*/, '');
   if (code.startsWith('APP_VERSION_OUTDATED')) {
-    return '⚠️ Nova versão disponível! Recarregue a página para continuar.';
+    if (typeof window !== 'undefined') {
+      setTimeout(() => window.location.reload(), 1800);
+    }
+    return '⚠️ Nova versão disponível! Recarregando para v3.3.1...';
   }
   if (code.includes('DAILY_STUDY_CAP') || code.includes('DAILY_QUESTIONS_CAP') || code.includes('STUDY_MAX_')) {
     return `⚠️ ${clean}`;
@@ -226,8 +229,7 @@ function formatRpcErrorMessage(code?: string): string {
   if (
     code.includes('CARDIO_COHERENCE') ||
     code.includes('DAILY_CARDIO_CAP') ||
-    code.includes('DAILY_MUSC_CAP') ||
-    code.includes('MUSC_DURATION')
+    code.includes('DAILY_MUSC_CAP')
   ) {
     return `⚠️ ${clean}`;
   }
@@ -253,11 +255,17 @@ function formatRpcErrorMessage(code?: string): string {
   if (code.includes('SKILL_WRONG_CLASS')) {
     return '🎭 Esta habilidade pertence a outra classe!';
   }
+  if (code.includes('CLASS_LOCKED') || code.includes('CLASS_ALREADY_CHOSEN')) {
+    return '🔒 Classe já definida! Use o Orbe do Renascimento ou Pergaminho de Redestino.';
+  }
   if (code.includes('INSUFFICIENT_MP') || code.includes('NO_MP')) {
     return '⚡ Mana insuficiente!';
   }
-  if (code.includes('INSUFFICIENT_GOLD')) {
-    return '🪙 Ouro insuficiente para esta habilidade!';
+  if (code.includes('SKILL_INSUFFICIENT_GOLD')) {
+    return '🪙 Ouro insuficiente para conjurar esta habilidade!';
+  }
+  if (code.includes('COSMETIC_POOL_COMPLETE')) {
+    return '✨ Você já coletou todos os visuais cosméticos disponíveis!';
   }
   if (code.includes('PARALYZE_IMMUNITY')) {
     return '⚡ O Boss ainda está imune à Paralisia!';
@@ -269,7 +277,7 @@ function formatRpcErrorMessage(code?: string): string {
     return `🌟 O Renascimento exige Nível ${REBIRTH_MIN_LEVEL} ou superior.`;
   }
   if (code.includes('INVALID_COUNT')) {
-    return '⚠️ Quantidade inválida para compra em lote (máx. 50).';
+    return '⚠️ Quantidade inválida para compra em lote.';
   }
   if (code.includes('INSUFFICIENT_GOLD')) return '🪙 Ouro insuficiente!';
   if (code.includes('NOT_PARTY_LEADER')) return '🔒 Apenas o líder da guilda pode trocar ou reiniciar o Boss!';
@@ -340,6 +348,7 @@ export default function HomePage() {
   const [toast, setToast] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [onlineLoaded, setOnlineLoaded] = useState(false);
+  const [isActionPending, setIsActionPending] = useState(false);
   const [bossMods, setBossMods] = useState<BossCombatModifiers>({});
   const [playerGrant, setPlayerGrant] = useState<RemotePlayerGrant | null>(null);
 
@@ -425,11 +434,10 @@ export default function HomePage() {
           ) {
             return s;
           }
-          const hpBonus = Math.max(0, expectedMaxHp - s.max_hp);
           return {
             ...s,
             max_hp: expectedMaxHp,
-            hp: Math.min(expectedMaxHp, s.hp + hpBonus),
+            hp: Math.min(expectedMaxHp, s.hp),
             max_mp: expectedMaxMp,
             mp: Math.min(expectedMaxMp, s.mp),
           };
@@ -615,10 +623,12 @@ export default function HomePage() {
       return null;
     }
     actionLockRef.current = true;
+    setIsActionPending(true);
     try {
       return await fn();
     } finally {
       actionLockRef.current = false;
+      setIsActionPending(false);
     }
   };
 
@@ -858,7 +868,8 @@ export default function HomePage() {
         `🏆 ${bossOutcome.bossName} derrotado! +25% STA / +15% MP! Próximo: ${bossOutcome.nextBossName}${lvlTag}${dropText}`
       );
     } else if (res.leveledUp) {
-      showToast(`🎉 Nível ${res.nextStats.level}! +40% STA e +25% MP restaurados!${dropText}`);
+      const lvlMp = getClassFamily(res.nextStats.heroClass) === 'wizard' ? 18 : 14;
+      showToast(`🎉 Nível ${res.nextStats.level}! +40% STA e +${lvlMp} MP restaurados!${dropText}`);
     } else if (res.becameExhausted) {
       pushActionLog(`⚠️ ${heroName} ficou Exausto (0 Estamina)!`);
       showToast(`⚠️ Estamina zerou (Exausto: -30% GP/Dano, XP normal)!${dropText}`);
@@ -870,18 +881,18 @@ export default function HomePage() {
     }
   };
 
-  const handleAddStudy = async (entry: Omit<StudyEntry, 'id' | 'createdAt'>) => {
+  const handleAddStudy = async (entry: Omit<StudyEntry, 'id' | 'createdAt'>): Promise<boolean> => {
     const mins = Math.max(0, Math.floor(entry.minutes || 0));
     const qs = entry.didQuestions ? Math.max(0, Math.floor(entry.questionsDone || 0)) : 0;
     if (mins <= 0 && (!entry.didQuestions || qs <= 0)) {
       showToast('⚠️ Informe tempo de teoria ou quantidade de questões.');
-      return;
+      return false;
     }
     if (mins > MAX_STUDY_MINUTES_PER_ENTRY || qs > MAX_STUDY_QUESTIONS_PER_ENTRY) {
       showToast(
         `⚠️ Limite por lançamento: ${MAX_STUDY_MINUTES_PER_ENTRY} min e ${MAX_STUDY_QUESTIONS_PER_ENTRY} questões.`
       );
-      return;
+      return false;
     }
 
     const nowMs = getServerNowMs();
@@ -898,15 +909,15 @@ export default function HomePage() {
     }
     if (mins > 0 && todayMins + mins > MAX_DAILY_STUDY_MINUTES) {
       showToast(`⚠️ Limite diário de ${MAX_DAILY_STUDY_MINUTES} min (16h) de estudo atingido hoje!`);
-      return;
+      return false;
     }
     if (qs > 0 && todayQs + qs > MAX_DAILY_QUESTIONS) {
       showToast(`⚠️ Limite diário de ${MAX_DAILY_QUESTIONS} questões atingido hoje!`);
-      return;
+      return false;
     }
 
     if (userId) {
-      await withActionLock(async () => {
+      const ok = await withActionLock(async () => {
         const res = await callGameRpc<{
           deltaXp: number;
           deltaGold: number;
@@ -932,7 +943,7 @@ export default function HomePage() {
         });
         if (!res.ok || !res.profile) {
           showToast(formatRpcErrorMessage(res.error));
-          return;
+          return false;
         }
         applyServerProfile(res.profile);
         if (res.party) applyServerParty(res.party);
@@ -951,7 +962,8 @@ export default function HomePage() {
               `🏆 ${r.bossName} derrotado! +25% STA / +15% MP! Próximo: ${r.nextBossName}${lvlTag}${dropText}${bondText}${passiveText}`
             );
           } else if (r.leveledUp) {
-            showToast(`🎉 Nível ${r.nextLevel}! +40% STA e +25% MP restaurados!${dropText}${bondText}${passiveText}`);
+            const lvlMp = getClassFamily(res.profile.hero_class as CombatHeroClass) === 'wizard' ? 18 : 14;
+            showToast(`🎉 Nível ${r.nextLevel}! +40% STA e +${lvlMp} MP restaurados!${dropText}${bondText}${passiveText}`);
           } else if (r.becameExhausted) {
             showToast(`⚠️ Estamina zerou (Exausto: -30% GP/Dano, XP normal)!${dropText}${bondText}${passiveText}`);
           } else {
@@ -961,8 +973,9 @@ export default function HomePage() {
             );
           }
         }
+        return true;
       });
-      return;
+      return Boolean(ok);
     }
 
     const nowLabel = formatShortDateTime(now);
@@ -996,6 +1009,7 @@ export default function HomePage() {
       deckBonuses
     );
     processDropAndToast(res, actionLabel);
+    setStable((prev) => grantLocalBondXp(prev, Math.max(1, Math.round(mins / 5 + qs * 0.4)), todayKey).nextStable);
 
     const studyEnergy = computeStudyRouletteEnergy(mins, entry.didQuestions && qs > 0, qs);
     const studyUniBoostMs = computeStudyExpeditionBoostMs(
@@ -1024,12 +1038,13 @@ export default function HomePage() {
         return { ...m, roulette: nextRoulette, universes: nextUniverses };
       });
     }
+    return true;
   };
 
-  const handleAddWorkout = async (entry: Omit<WorkoutEntry, 'id' | 'createdAt'>) => {
+  const handleAddWorkout = async (entry: Omit<WorkoutEntry, 'id' | 'createdAt'>): Promise<boolean> => {
     if (!entry.cardio && !entry.musculacao) {
       showToast('⚠️ Selecione Cardio e/ou Musculação.');
-      return;
+      return false;
     }
     if (entry.cardio) {
       const cType = entry.cardioType ?? 'running';
@@ -1037,7 +1052,7 @@ export default function HomePage() {
       const check = validateCardioInput(cType, val, entry.durationMinutes ?? 0);
       if (!check.valid) {
         showToast(`⚠️ ${check.error}`);
-        return;
+        return false;
       }
     }
 
@@ -1056,15 +1071,15 @@ export default function HomePage() {
     }
     if (entry.cardio && todayKmEq + entryKmEq > MAX_DAILY_CARDIO_KM_EQ) {
       showToast(`⚠️ Limite diário de ${MAX_DAILY_CARDIO_KM_EQ} km equivalentes de cardio excedido!`);
-      return;
+      return false;
     }
     if (entry.musculacao && todayMusc + 1 > MAX_DAILY_MUSC_WORKOUTS) {
       showToast(`⚠️ Limite diário de ${MAX_DAILY_MUSC_WORKOUTS} treino de Musculação por dia atingido!`);
-      return;
+      return false;
     }
 
     if (userId) {
-      await withActionLock(async () => {
+      const ok = await withActionLock(async () => {
         const res = await callGameRpc<{
           deltaXp: number;
           deltaGold: number;
@@ -1093,7 +1108,7 @@ export default function HomePage() {
         });
         if (!res.ok || !res.profile) {
           showToast(formatRpcErrorMessage(res.error));
-          return;
+          return false;
         }
         applyServerProfile(res.profile);
         if (res.party) applyServerParty(res.party);
@@ -1112,7 +1127,8 @@ export default function HomePage() {
               `🏆 ${r.bossName} derrotado! +25% STA / +15% MP! Próximo: ${r.nextBossName}${lvlTag}${dropText}${bondText}${passiveText}`
             );
           } else if (r.leveledUp) {
-            showToast(`🎉 Nível ${r.nextLevel}! +40% STA e +25% MP restaurados!${dropText}${bondText}${passiveText}`);
+            const lvlMp = getClassFamily(res.profile.hero_class as CombatHeroClass) === 'wizard' ? 18 : 14;
+            showToast(`🎉 Nível ${r.nextLevel}! +40% STA e +${lvlMp} MP restaurados!${dropText}${bondText}${passiveText}`);
           } else if (r.becameExhausted) {
             showToast(`⚠️ Estamina zerou (Exausto: -30% GP/Dano, XP normal)!${dropText}${bondText}${passiveText}`);
           } else {
@@ -1122,8 +1138,9 @@ export default function HomePage() {
             );
           }
         }
+        return true;
       });
-      return;
+      return Boolean(ok);
     }
 
     const nowLabel = formatShortDateTime(now);
@@ -1153,9 +1170,11 @@ export default function HomePage() {
       bossMods,
       kmEq,
       catchUpInfo.multiplier,
-      deckBonuses
+      deckBonuses,
+      todayKmEq
     );
     processDropAndToast(res, `Treino: ${label}`);
+    setStable((prev) => grantLocalBondXp(prev, Math.max(2, Math.round((entry.musculacao ? 8 : 0) + kmEq * 2)), todayKey).nextStable);
 
     const workoutEnergy = computeWorkoutRouletteEnergy(entry.cardio, kmEq, entry.musculacao);
     const workoutUniBoostMs = computeWorkoutExpeditionBoostMs(entry.cardio, kmEq, entry.musculacao);
@@ -1180,6 +1199,7 @@ export default function HomePage() {
         return { ...m, roulette: nextRoulette, universes: nextUniverses };
       });
     }
+    return true;
   };
 
   const handleCastSkill = async (skill: ClassSkill) => {
@@ -2110,7 +2130,7 @@ export default function HomePage() {
   };
 
   const handleBuyHatchPotion = async (count = 1) => {
-    if (!Number.isInteger(count) || count <= 0 || count > 50) return;
+    if (!Number.isInteger(count) || count <= 0 || count > 10) return;
     const cost = 25 * count;
     if (stats.gold < cost) return;
     if (userId) {
@@ -2205,7 +2225,7 @@ export default function HomePage() {
           );
         } else {
           showToast(
-            `🏆 A KTZ derrotou ${res.bossName}! Como membro do clã você recebeu +${res.totalXp ?? 0} XP e +25% STA / +15% MP!`
+            `🏆 A KTZ derrotou ${res.bossName}! Sem hábito real neste Boss: +0 XP / +0 GP / +0 MP (registre Estudo ou Treino no próximo para receber loot).`
           );
         }
       }
@@ -2932,8 +2952,10 @@ export default function HomePage() {
         const res = await callGameRpc<{
           streak: number;
           gold: number;
-          staRestore: number;
-          mpRestore: number;
+          staRestore?: number;
+          staminaRestored?: number;
+          mpRestore?: number;
+          mpRestored?: number;
           extraEggs: number;
           extraPotions: number;
           armoireLabel?: string;
@@ -2945,13 +2967,15 @@ export default function HomePage() {
         applyServerProfile(res.profile);
         const r = res.result;
         if (r) {
+          const staGain = r.staRestore ?? r.staminaRestored ?? 0;
+          const mpGain = r.mpRestore ?? r.mpRestored ?? 0;
           const bonusParts: string[] = [];
           if (r.extraEggs > 0) bonusParts.push(`+${r.extraEggs} Ovo`);
           if (r.extraPotions > 0) bonusParts.push(`+${r.extraPotions} Poção`);
           if (r.armoireLabel) bonusParts.push(`🎁 ${r.armoireLabel}`);
           const bonusText = bonusParts.length > 0 ? ` · ${bonusParts.join(', ')}` : '';
           showToast(
-            `📅 Check-in ${r.streak}d! +${r.gold} GP, +${r.staRestore} STA, +${r.mpRestore} MP${bonusText}`
+            `📅 Check-in ${r.streak}d! +${r.gold} GP, +${staGain} STA, +${mpGain} MP${bonusText}`
           );
         }
       });
@@ -3351,7 +3375,7 @@ export default function HomePage() {
     if (!res.ok) {
       showToast(
         res.reason === 'locked'
-          ? '🔒 A Roleta abre em 27/11 às 00h00 (Brasília)!'
+          ? '🔒 A Roleta abre apenas na data programada (horário do servidor)!'
           : '🎟️ Você não tem Fichas da Roleta. Estude ou treine para carregar!'
       );
       return res;
@@ -3812,7 +3836,7 @@ export default function HomePage() {
                 catchUpMult={catchUpInfo.multiplier}
                 deckBonuses={deckBonuses}
                 nowTs={nowTs}
-                disabled={Boolean(userId) && !onlineLoaded}
+                disabled={(Boolean(userId) && !onlineLoaded) || isActionPending}
                 onAddStudy={handleAddStudy}
               />
             </div>
@@ -3827,7 +3851,7 @@ export default function HomePage() {
                 catchUpMult={catchUpInfo.multiplier}
                 deckBonuses={deckBonuses}
                 nowTs={nowTs}
-                disabled={Boolean(userId) && !onlineLoaded}
+                disabled={(Boolean(userId) && !onlineLoaded) || isActionPending}
                 onAddWorkout={handleAddWorkout}
               />
             </div>
@@ -3848,6 +3872,7 @@ export default function HomePage() {
           dailyKey={questsState.dailyKey}
           weeklyKey={questsState.weeklyKey}
           monthlyKey={questsState.monthlyKey}
+          nowTs={nowTs}
           onClaimQuest={handleClaimQuest}
           onClaimMonthlyBonus={handleClaimMonthlyBonus}
           onClaimPendingChest={handleClaimPendingChest}
@@ -3986,6 +4011,7 @@ export default function HomePage() {
       <CompensationModal
         open={!welcomeOpen && Boolean(activeCompensation)}
         pkg={activeCompensation}
+        disabled={isActionPending}
         onClaim={handleClaimCompensation}
       />
 
@@ -3997,6 +4023,8 @@ export default function HomePage() {
         maxMp={stats.max_mp}
         checkinState={metrics.checkin}
         canClaimToday={canCheckInToday}
+        nowTs={nowTs}
+        disabled={isActionPending}
         onClaimCheckIn={handleClaimCheckIn}
       />
 

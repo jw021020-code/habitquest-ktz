@@ -21,11 +21,11 @@
     "slot": "weapon",
     "heroClass": "healer",
     "category": "class",
-    "price": 42,
+    "price": 35,
     "stats": {
       "str": 0,
       "int": 1,
-      "con": 2,
+      "con": 1,
       "per": 0
     }
   },
@@ -36,7 +36,7 @@
     "slot": "weapon",
     "heroClass": "healer",
     "category": "class",
-    "price": 42,
+    "price": 45,
     "stats": {
       "str": 0,
       "int": 1,
@@ -143,12 +143,12 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "class",
-    "price": 280,
+    "price": 180,
     "stats": {
       "str": 1,
-      "int": 10,
-      "con": 3,
-      "per": 6
+      "int": 7,
+      "con": 2,
+      "per": 4
     },
     "twoHanded": true
   },
@@ -159,12 +159,12 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "class",
-    "price": 322,
+    "price": 230,
     "stats": {
       "str": 1,
-      "int": 12,
-      "con": 3,
-      "per": 7
+      "int": 9,
+      "con": 2,
+      "per": 5
     },
     "twoHanded": true
   },
@@ -175,12 +175,12 @@
     "slot": "weapon",
     "heroClass": "wizard",
     "category": "class",
-    "price": 322,
+    "price": 280,
     "stats": {
       "str": 1,
-      "int": 12,
+      "int": 10,
       "con": 3,
-      "per": 7
+      "per": 6
     },
     "twoHanded": true
   },
@@ -214,7 +214,8 @@
       "con": 7,
       "per": 13
     },
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_rogue_0",
@@ -238,12 +239,12 @@
     "slot": "weapon",
     "heroClass": "rogue",
     "category": "class",
-    "price": 42,
+    "price": 35,
     "stats": {
       "str": 1,
       "int": 0,
       "con": 0,
-      "per": 2
+      "per": 1
     }
   },
   {
@@ -253,7 +254,7 @@
     "slot": "weapon",
     "heroClass": "rogue",
     "category": "class",
-    "price": 42,
+    "price": 45,
     "stats": {
       "str": 1,
       "int": 0,
@@ -283,12 +284,12 @@
     "slot": "weapon",
     "heroClass": "rogue",
     "category": "class",
-    "price": 56,
+    "price": 98,
     "stats": {
-      "str": 1,
+      "str": 2,
       "int": 0,
       "con": 1,
-      "per": 2
+      "per": 4
     }
   },
   {
@@ -424,7 +425,8 @@
       "int": 2,
       "con": 9,
       "per": 4
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "weapon_special_0",
@@ -439,7 +441,8 @@
       "int": 0,
       "con": 0,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "weapon_special_1",
@@ -454,7 +457,8 @@
       "int": 6,
       "con": 5,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "weapon_special_2",
@@ -469,7 +473,8 @@
       "int": 0,
       "con": 0,
       "per": 12
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "weapon_special_3",
@@ -484,7 +489,8 @@
       "int": 8,
       "con": 8,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "weapon_special_critical",
@@ -499,7 +505,8 @@
       "int": 0,
       "con": 0,
       "per": 12
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "weapon_special_takeThis",
@@ -514,7 +521,8 @@
       "int": 6,
       "con": 5,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "weapon_special_tridentOfCrashingTides",
@@ -698,7 +706,8 @@
       "con": 10,
       "per": 10
     },
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_yeti",
@@ -1120,7 +1129,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2015Mage",
@@ -1185,7 +1195,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2015Mage",
@@ -1250,7 +1261,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2016Mage",
@@ -1315,7 +1327,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2016Mage",
@@ -1380,7 +1393,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2016Mage",
@@ -1445,7 +1459,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2016Mage",
@@ -1510,7 +1525,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2017Mage",
@@ -1575,7 +1591,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2017Mage",
@@ -1640,7 +1657,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2017Mage",
@@ -1705,7 +1723,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2017Mage",
@@ -1770,7 +1789,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2018Mage",
@@ -1787,7 +1807,8 @@
       "per": 9
     },
     "season": "winter",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2018Healer",
@@ -1835,7 +1856,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2018Mage",
@@ -1852,7 +1874,8 @@
       "per": 9
     },
     "season": "spring",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2018Healer",
@@ -1900,7 +1923,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2018Mage",
@@ -1917,7 +1941,8 @@
       "per": 9
     },
     "season": "summer",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2018Healer",
@@ -1965,7 +1990,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2018Mage",
@@ -1982,7 +2008,8 @@
       "per": 9
     },
     "season": "fall",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2018Healer",
@@ -2030,7 +2057,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2019Mage",
@@ -2047,7 +2075,8 @@
       "per": 9
     },
     "season": "winter",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2019Healer",
@@ -2095,7 +2124,8 @@
       "con": 6,
       "per": 3
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2019Mage",
@@ -2112,7 +2142,8 @@
       "per": 9
     },
     "season": "spring",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2019Healer",
@@ -2160,7 +2191,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2019Mage",
@@ -2224,7 +2256,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2019Mage",
@@ -2241,7 +2274,8 @@
       "per": 9
     },
     "season": "fall",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2019Healer",
@@ -2272,7 +2306,8 @@
       "int": 0,
       "con": 0,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2020Rogue",
@@ -2304,7 +2339,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2020Mage",
@@ -2321,7 +2357,8 @@
       "per": 9
     },
     "season": "winter",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2020Healer",
@@ -2369,7 +2406,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2020Mage",
@@ -2386,7 +2424,8 @@
       "per": 9
     },
     "season": "spring",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2020Healer",
@@ -2434,7 +2473,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2020Mage",
@@ -2451,7 +2491,8 @@
       "per": 9
     },
     "season": "summer",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2020Healer",
@@ -2499,7 +2540,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2020Mage",
@@ -2516,7 +2558,8 @@
       "per": 9
     },
     "season": "fall",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2020Healer",
@@ -2564,7 +2607,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2021Mage",
@@ -2581,7 +2625,8 @@
       "per": 9
     },
     "season": "winter",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2021Healer",
@@ -2629,7 +2674,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2021Mage",
@@ -2646,7 +2692,8 @@
       "per": 9
     },
     "season": "spring",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2021Healer",
@@ -2694,7 +2741,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2021Mage",
@@ -2711,7 +2759,8 @@
       "per": 9
     },
     "season": "summer",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2021Healer",
@@ -2759,7 +2808,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2021Mage",
@@ -2776,7 +2826,8 @@
       "per": 9
     },
     "season": "fall",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2021Healer",
@@ -2824,7 +2875,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2022Mage",
@@ -2841,7 +2893,8 @@
       "per": 9
     },
     "season": "winter",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2022Healer",
@@ -2889,7 +2942,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2022Mage",
@@ -2906,7 +2960,8 @@
       "per": 9
     },
     "season": "spring",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2022Healer",
@@ -2954,7 +3009,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2022Mage",
@@ -2971,7 +3027,8 @@
       "per": 9
     },
     "season": "summer",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2022Healer",
@@ -3019,7 +3076,8 @@
       "con": 7,
       "per": 3
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2022Mage",
@@ -3036,7 +3094,8 @@
       "per": 10
     },
     "season": "fall",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2022Healer",
@@ -3084,7 +3143,8 @@
       "con": 7,
       "per": 4
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2023Mage",
@@ -3101,7 +3161,8 @@
       "per": 10
     },
     "season": "winter",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2023Healer",
@@ -3149,7 +3210,8 @@
       "con": 7,
       "per": 4
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2023Mage",
@@ -3166,7 +3228,8 @@
       "per": 10
     },
     "season": "spring",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2023Healer",
@@ -3214,7 +3277,8 @@
       "con": 7,
       "per": 4
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2023Mage",
@@ -3231,7 +3295,8 @@
       "per": 10
     },
     "season": "summer",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2023Healer",
@@ -3295,7 +3360,8 @@
       "con": 7,
       "per": 4
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2023Mage",
@@ -3312,7 +3378,8 @@
       "per": 10
     },
     "season": "fall",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2024Rogue",
@@ -3360,7 +3427,8 @@
       "con": 7,
       "per": 4
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2024Mage",
@@ -3377,7 +3445,8 @@
       "per": 10
     },
     "season": "winter",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2024Warrior",
@@ -3393,7 +3462,8 @@
       "con": 8,
       "per": 4
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2024Mage",
@@ -3410,7 +3480,8 @@
       "per": 10
     },
     "season": "spring",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2024Healer",
@@ -3458,7 +3529,8 @@
       "con": 8,
       "per": 4
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2024Mage",
@@ -3475,7 +3547,8 @@
       "per": 10
     },
     "season": "summer",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2024Healer",
@@ -3523,7 +3596,8 @@
       "con": 8,
       "per": 4
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2024Mage",
@@ -3540,7 +3614,8 @@
       "per": 11
     },
     "season": "fall",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2024Healer",
@@ -3588,7 +3663,8 @@
       "con": 8,
       "per": 4
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2025Mage",
@@ -3605,7 +3681,8 @@
       "per": 11
     },
     "season": "winter",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2025Healer",
@@ -3653,7 +3730,8 @@
       "con": 8,
       "per": 4
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2025Rogue",
@@ -3702,7 +3780,8 @@
       "per": 11
     },
     "season": "spring",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2025Warrior",
@@ -3718,7 +3797,8 @@
       "con": 9,
       "per": 4
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2025Rogue",
@@ -3767,7 +3847,8 @@
       "per": 12
     },
     "season": "summer",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2025Warrior",
@@ -3783,7 +3864,8 @@
       "con": 9,
       "per": 4
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2025Mage",
@@ -3800,7 +3882,8 @@
       "per": 12
     },
     "season": "fall",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2025Healer",
@@ -3848,7 +3931,8 @@
       "con": 9,
       "per": 4
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2026Mage",
@@ -3865,7 +3949,8 @@
       "per": 12
     },
     "season": "winter",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2026Healer",
@@ -3913,7 +3998,8 @@
       "con": 9,
       "per": 4
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_spring2026Rogue",
@@ -3962,7 +4048,8 @@
       "per": 12
     },
     "season": "spring",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2026Warrior",
@@ -3978,7 +4065,8 @@
       "con": 9,
       "per": 4
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_summer2026Rogue",
@@ -4027,7 +4115,8 @@
       "per": 13
     },
     "season": "summer",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2026Warrior",
@@ -4043,7 +4132,8 @@
       "con": 9,
       "per": 4
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_fall2026Rogue",
@@ -4092,7 +4182,8 @@
       "per": 13
     },
     "season": "fall",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2027Warrior",
@@ -4108,7 +4199,8 @@
       "con": 9,
       "per": 4
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "weapon_special_winter2027Rogue",
@@ -4157,7 +4249,8 @@
       "per": 13
     },
     "season": "winter",
-    "twoHanded": true
+    "twoHanded": true,
+    "dropOnly": true
   },
   {
     "id": "weapon_mystery_201411",
@@ -6224,7 +6317,8 @@
       "int": 0,
       "con": 12,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "weapon_armoire_spookyCandyBucket",
@@ -6479,7 +6573,8 @@
       "int": 9,
       "con": 15,
       "per": 1
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_wizard_1",
@@ -6629,7 +6724,8 @@
       "int": 2,
       "con": 4,
       "per": 15
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_warrior_1",
@@ -6719,7 +6815,8 @@
       "int": 0,
       "con": 22,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_special_1",
@@ -6734,7 +6831,8 @@
       "int": 6,
       "con": 5,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_special_2",
@@ -6749,7 +6847,8 @@
       "int": 13,
       "con": 12,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_special_takeThis",
@@ -6764,7 +6863,8 @@
       "int": 6,
       "con": 5,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_special_heroicTunic",
@@ -6779,7 +6879,8 @@
       "int": 6,
       "con": 6,
       "per": 6
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_special_finnedOceanicArmor",
@@ -7340,7 +7441,8 @@
       "con": 3,
       "per": 9
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2015Warrior",
@@ -7388,7 +7490,8 @@
       "con": 9,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2015Rogue",
@@ -7404,7 +7507,8 @@
       "con": 3,
       "per": 9
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2015Warrior",
@@ -7452,7 +7556,8 @@
       "con": 9,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2015Rogue",
@@ -7468,7 +7573,8 @@
       "con": 3,
       "per": 9
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2015Warrior",
@@ -7516,7 +7622,8 @@
       "con": 9,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_gaymerx",
@@ -7547,7 +7654,8 @@
       "con": 3,
       "per": 10
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2016Warrior",
@@ -7595,7 +7703,8 @@
       "con": 9,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_birthday2016",
@@ -7626,7 +7735,8 @@
       "con": 3,
       "per": 10
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2016Warrior",
@@ -7674,7 +7784,8 @@
       "con": 10,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2016Rogue",
@@ -7690,7 +7801,8 @@
       "con": 3,
       "per": 10
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2016Warrior",
@@ -7738,7 +7850,8 @@
       "con": 10,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2016Rogue",
@@ -7754,7 +7867,8 @@
       "con": 3,
       "per": 10
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2016Warrior",
@@ -7802,7 +7916,8 @@
       "con": 10,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2017Rogue",
@@ -7818,7 +7933,8 @@
       "con": 3,
       "per": 10
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2017Warrior",
@@ -7866,7 +7982,8 @@
       "con": 10,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_birthday2017",
@@ -7897,7 +8014,8 @@
       "con": 3,
       "per": 10
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2017Warrior",
@@ -7945,7 +8063,8 @@
       "con": 10,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2017Rogue",
@@ -7961,7 +8080,8 @@
       "con": 3,
       "per": 10
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2017Warrior",
@@ -8009,7 +8129,8 @@
       "con": 10,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2017Rogue",
@@ -8025,7 +8146,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2017Warrior",
@@ -8073,7 +8195,8 @@
       "con": 10,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2018Rogue",
@@ -8089,7 +8212,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2018Warrior",
@@ -8137,7 +8261,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_birthday2018",
@@ -8168,7 +8293,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2018Warrior",
@@ -8216,7 +8342,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2018Rogue",
@@ -8232,7 +8359,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2018Warrior",
@@ -8280,7 +8408,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2018Rogue",
@@ -8296,7 +8425,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2018Warrior",
@@ -8344,7 +8474,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_turkeyArmorGilded",
@@ -8375,7 +8506,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2019Warrior",
@@ -8423,7 +8555,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_birthday2019",
@@ -8454,7 +8587,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2019Warrior",
@@ -8502,7 +8636,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2019Rogue",
@@ -8518,7 +8653,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2019Warrior",
@@ -8566,7 +8702,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2019Rogue",
@@ -8582,7 +8719,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2019Warrior",
@@ -8630,7 +8768,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_ks2019",
@@ -8645,7 +8784,8 @@
       "int": 0,
       "con": 22,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2020Rogue",
@@ -8661,7 +8801,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2020Warrior",
@@ -8709,7 +8850,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_birthday2020",
@@ -8740,7 +8882,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2020Warrior",
@@ -8788,7 +8931,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2020Rogue",
@@ -8804,7 +8948,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2020Warrior",
@@ -8852,7 +8997,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2020Rogue",
@@ -8868,7 +9014,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2020Warrior",
@@ -8916,7 +9063,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2021Rogue",
@@ -8932,7 +9080,8 @@
       "con": 3,
       "per": 11
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2021Warrior",
@@ -8980,7 +9129,8 @@
       "con": 11,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_birthday2021",
@@ -9011,7 +9161,8 @@
       "con": 3,
       "per": 12
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2021Warrior",
@@ -9059,7 +9210,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2021Rogue",
@@ -9075,7 +9227,8 @@
       "con": 3,
       "per": 12
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2021Warrior",
@@ -9123,7 +9276,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2021Rogue",
@@ -9139,7 +9293,8 @@
       "con": 3,
       "per": 12
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2021Warrior",
@@ -9187,7 +9342,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2022Rogue",
@@ -9203,7 +9359,8 @@
       "con": 3,
       "per": 12
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2022Warrior",
@@ -9251,7 +9408,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2022Rogue",
@@ -9267,7 +9425,8 @@
       "con": 3,
       "per": 12
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2022Warrior",
@@ -9315,7 +9474,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_birthday2022",
@@ -9346,7 +9506,8 @@
       "con": 3,
       "per": 12
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2022Warrior",
@@ -9394,7 +9555,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2022Rogue",
@@ -9410,7 +9572,8 @@
       "con": 3,
       "per": 12
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2022Warrior",
@@ -9458,7 +9621,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2023Rogue",
@@ -9474,7 +9638,8 @@
       "con": 4,
       "per": 12
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2023Warrior",
@@ -9522,7 +9687,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_birthday2023",
@@ -9553,7 +9719,8 @@
       "con": 4,
       "per": 12
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2023Warrior",
@@ -9601,7 +9768,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2023Rogue",
@@ -9617,7 +9785,8 @@
       "con": 4,
       "per": 12
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2023Warrior",
@@ -9665,7 +9834,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2023Warrior",
@@ -9697,7 +9867,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2023Mage",
@@ -9729,7 +9900,8 @@
       "con": 4,
       "per": 12
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2024Warrior",
@@ -9777,7 +9949,8 @@
       "con": 12,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2024Rogue",
@@ -9793,7 +9966,8 @@
       "con": 4,
       "per": 13
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_birthday2024",
@@ -9856,7 +10030,8 @@
       "con": 13,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2024Rogue",
@@ -9872,7 +10047,8 @@
       "con": 4,
       "per": 13
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2024Warrior",
@@ -9920,7 +10096,8 @@
       "con": 13,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2024Rogue",
@@ -9936,7 +10113,8 @@
       "con": 4,
       "per": 13
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2024Warrior",
@@ -9984,7 +10162,8 @@
       "con": 14,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2024Rogue",
@@ -10000,7 +10179,8 @@
       "con": 4,
       "per": 14
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2025Warrior",
@@ -10048,7 +10228,8 @@
       "con": 14,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2025Rogue",
@@ -10064,7 +10245,8 @@
       "con": 4,
       "per": 14
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2025Warrior",
@@ -10096,7 +10278,8 @@
       "con": 4,
       "per": 14
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2025Healer",
@@ -10112,7 +10295,8 @@
       "con": 14,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2025Mage",
@@ -10160,7 +10344,8 @@
       "con": 4,
       "per": 14
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2025Healer",
@@ -10176,7 +10361,8 @@
       "con": 14,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2025Mage",
@@ -10240,7 +10426,8 @@
       "con": 14,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2025Rogue",
@@ -10256,7 +10443,8 @@
       "con": 4,
       "per": 14
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2026Warrior",
@@ -10304,7 +10492,8 @@
       "con": 14,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2026Rogue",
@@ -10320,7 +10509,8 @@
       "con": 4,
       "per": 14
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2026Warrior",
@@ -10352,7 +10542,8 @@
       "con": 4,
       "per": 15
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2026Healer",
@@ -10368,7 +10559,8 @@
       "con": 15,
       "per": 1
     },
-    "season": "spring"
+    "season": "spring",
+    "dropOnly": true
   },
   {
     "id": "armor_special_spring2026Mage",
@@ -10416,7 +10608,8 @@
       "con": 4,
       "per": 15
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2026Healer",
@@ -10432,7 +10625,8 @@
       "con": 15,
       "per": 1
     },
-    "season": "summer"
+    "season": "summer",
+    "dropOnly": true
   },
   {
     "id": "armor_special_summer2026Mage",
@@ -10480,7 +10674,8 @@
       "con": 4,
       "per": 15
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2026Healer",
@@ -10496,7 +10691,8 @@
       "con": 15,
       "per": 1
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "armor_special_fall2026Mage",
@@ -10544,7 +10740,8 @@
       "con": 4,
       "per": 15
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2027Healer",
@@ -10560,7 +10757,8 @@
       "con": 15,
       "per": 1
     },
-    "season": "winter"
+    "season": "winter",
+    "dropOnly": true
   },
   {
     "id": "armor_special_winter2027Mage",
@@ -12031,7 +12229,8 @@
       "int": 7,
       "con": 7,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_armoire_woodElfArmor",
@@ -12166,7 +12365,8 @@
       "int": 7,
       "con": 0,
       "per": 7
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_armoire_antiProcrastinationArmor",
@@ -12331,7 +12531,8 @@
       "int": 0,
       "con": 7,
       "per": 7
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_armoire_piraticalPrincessGown",
@@ -12616,7 +12817,8 @@
       "int": 7,
       "con": 7,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_armoire_baseballUniform",
@@ -12631,7 +12833,8 @@
       "int": 0,
       "con": 11,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_armoire_boxArmor",
@@ -13486,7 +13689,8 @@
       "int": 7,
       "con": 7,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "armor_armoire_blacksmithsApron",
@@ -13891,7 +14095,8 @@
       "int": 22,
       "con": 0,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "head_special_1",
@@ -13906,7 +14111,8 @@
       "int": 6,
       "con": 5,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "head_special_2",
@@ -13921,7 +14127,8 @@
       "int": 12,
       "con": 0,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "head_special_takeThis",
@@ -13936,7 +14143,8 @@
       "int": 6,
       "con": 5,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "head_special_fireCoralCirclet",
@@ -15832,7 +16040,8 @@
       "int": 22,
       "con": 0,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "head_special_winter2020Rogue",
@@ -19518,7 +19727,8 @@
       "int": 8,
       "con": 7,
       "per": 7
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "head_armoire_shepherdHeaddress",
@@ -19653,7 +19863,8 @@
       "int": 8,
       "con": 7,
       "per": 7
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "head_armoire_cannoneerBandanna",
@@ -19668,7 +19879,8 @@
       "int": 13,
       "con": 0,
       "per": 12
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "head_armoire_falconerCap",
@@ -20463,7 +20675,8 @@
       "int": 0,
       "con": 7,
       "per": 7
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "head_armoire_regalCrown",
@@ -21273,7 +21486,8 @@
       "int": 0,
       "con": 0,
       "per": 22
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "shield_special_1",
@@ -21288,7 +21502,8 @@
       "int": 6,
       "con": 5,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "shield_special_takeThis",
@@ -21303,7 +21518,8 @@
       "int": 6,
       "con": 5,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "shield_special_goldenknight",
@@ -21318,7 +21534,8 @@
       "int": 0,
       "con": 13,
       "per": 12
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "shield_special_moonpearlShield",
@@ -22621,7 +22838,8 @@
       "int": 0,
       "con": 0,
       "per": 22
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "shield_special_winter2020Rogue",
@@ -24148,7 +24366,8 @@
       "int": 13,
       "con": 3,
       "per": 4
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "shield_mystery_202409",
@@ -24163,7 +24382,8 @@
       "int": 15,
       "con": 4,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "shield_mystery_202501",
@@ -24313,7 +24533,8 @@
       "int": 13,
       "con": 3,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "shield_mystery_202612",
@@ -24343,7 +24564,8 @@
       "int": 16,
       "con": 3,
       "per": 5
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "shield_mystery_202702",
@@ -25798,7 +26020,8 @@
       "int": 0,
       "con": 5,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "body_special_wondercon_gold",
@@ -25813,7 +26036,8 @@
       "int": 3,
       "con": 7,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "body_special_wondercon_black",
@@ -25828,7 +26052,8 @@
       "int": 0,
       "con": 2,
       "per": 6
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "body_special_takeThis",
@@ -25954,7 +26179,8 @@
       "int": 0,
       "con": 11,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "body_special_namingDay2018",
@@ -25969,7 +26195,8 @@
       "int": 0,
       "con": 8,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "body_special_anniversary",
@@ -25984,7 +26211,8 @@
       "int": 0,
       "con": 7,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "body_mystery_201705",
@@ -26044,7 +26272,8 @@
       "int": 7,
       "con": 5,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "body_mystery_202002",
@@ -26164,7 +26393,8 @@
       "int": 12,
       "con": 0,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "body_armoire_clownsBowtie",
@@ -26374,7 +26604,8 @@
       "int": 6,
       "con": 6,
       "per": 6
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "back_special_snowdriftVeil",
@@ -26854,7 +27085,8 @@
       "int": 0,
       "con": 4,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "back_mystery_201912",
@@ -26959,7 +27191,8 @@
       "int": 9,
       "con": 2,
       "per": 4
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "back_mystery_202105",
@@ -26974,7 +27207,8 @@
       "int": 8,
       "con": 0,
       "per": 4
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "back_mystery_202109",
@@ -27079,7 +27313,8 @@
       "int": 0,
       "con": 0,
       "per": 8
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "back_mystery_202309",
@@ -27139,7 +27374,8 @@
       "int": 0,
       "con": 4,
       "per": 2
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "back_mystery_202410",
@@ -27184,7 +27420,8 @@
       "int": 4,
       "con": 8,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "back_mystery_202507",
@@ -27274,7 +27511,8 @@
       "int": 6,
       "con": 0,
       "per": 6
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "headAccessory_special_heroicCirclet",
@@ -27289,7 +27527,8 @@
       "int": 6,
       "con": 6,
       "per": 6
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "headAccessory_special_springRogue",
@@ -27905,7 +28144,8 @@
       "int": 0,
       "con": 6,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "headAccessory_mystery_201906",
@@ -28010,7 +28250,8 @@
       "int": 6,
       "con": 0,
       "per": 6
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "headAccessory_mystery_202109",
@@ -28100,7 +28341,8 @@
       "int": 0,
       "con": 0,
       "per": 7
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "headAccessory_mystery_202307",
@@ -28115,7 +28357,8 @@
       "int": 6,
       "con": 6,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "headAccessory_mystery_202309",
@@ -28145,7 +28388,8 @@
       "int": 6,
       "con": 3,
       "per": 6
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "headAccessory_mystery_202405",
@@ -28160,7 +28404,8 @@
       "int": 3,
       "con": 6,
       "per": 0
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "headAccessory_mystery_202410",
@@ -28553,7 +28798,8 @@
       "con": 0,
       "per": 10
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "eyewear_special_fall2019Healer",
@@ -28569,7 +28815,8 @@
       "con": 7,
       "per": 0
     },
-    "season": "fall"
+    "season": "fall",
+    "dropOnly": true
   },
   {
     "id": "eyewear_special_ks2019",
@@ -28584,7 +28831,8 @@
       "int": 5,
       "con": 0,
       "per": 7
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "eyewear_special_anniversary",
@@ -28599,7 +28847,8 @@
       "int": 7,
       "con": 2,
       "per": 6
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "eyewear_mystery_201503",
@@ -28719,7 +28968,8 @@
       "int": 8,
       "con": 0,
       "per": 4
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "eyewear_mystery_202202",
@@ -28809,7 +29059,8 @@
       "int": 4,
       "con": 0,
       "per": 6
-    }
+    },
+    "dropOnly": true
   },
   {
     "id": "eyewear_mystery_202503",
