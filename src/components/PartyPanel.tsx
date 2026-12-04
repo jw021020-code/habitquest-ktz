@@ -24,6 +24,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { BossCombatModifiers, computeBossRawThreat, getBossStatusValue, getEffectiveBossDefenses, PlayerStats } from '@/lib/game/formulas';
+import { getClassFamily } from '@/lib/game/classes';
 import { HeroMetrics } from '@/lib/game/achievements';
 import { CharacterAppearance, EquippedGear } from '@/lib/game/items';
 import {
@@ -153,7 +154,13 @@ export function PartyPanel({
   const bossPct = Math.max(0, Math.min(100, Math.round((bossHp / Math.max(1, bossMaxHp)) * 100)));
   const bossMeta = getBossById(bossId);
   const historyLogs = messages.filter((m) => m.kind === 'system');
-  const chatMessages = messages.filter((m) => m.kind === 'chat');
+  const chatMessages = messages.filter(
+    (m) => m.kind === 'chat' || (m.kind === 'system' && m.text.includes('🏆 BOSS DERROTADO:'))
+  );
+  const isWizard = getClassFamily(heroStats.heroClass) === 'wizard';
+
+  const getContribTotal = (dmg: number, assist: number) =>
+    Math.max(0, dmg) + Math.min(Math.max(0, assist), Math.round(bossMaxHp * 0.5));
 
   const localBossDmg = matchesCurrentBoss(heroMetrics) ? (heroMetrics.currentBossDamage ?? 0) : 0;
   const localBossAssist = matchesCurrentBoss(heroMetrics) ? (heroMetrics.currentBossAssist ?? 0) : 0;
@@ -161,26 +168,54 @@ export function PartyPanel({
     ? (heroMetrics.currentBossRealHabits ?? 0)
     : 0;
   const isLootEligible = localBossRealHabits > 0 || (bossStage <= 26 && localBossDmg > 0);
+  const maxEligibleContrib =
+    remoteParty && remoteMembers.length > 0
+      ? Math.max(
+          0,
+          ...remoteMembers.map((m) => {
+            if (!matchesCurrentBoss(m.metrics)) return 0;
+            const rh = m.metrics?.currentBossRealHabits ?? 0;
+            const d = m.metrics?.currentBossDamage ?? 0;
+            const a = m.metrics?.currentBossAssist ?? 0;
+            if (rh <= 0 && !(bossStage <= 26 && (d > 0 || a > 0))) return 0;
+            return getContribTotal(d, a);
+          })
+        )
+      : isLootEligible
+        ? getContribTotal(localBossDmg, localBossAssist)
+        : 0;
+  const isTopMvp =
+    isLootEligible &&
+    maxEligibleContrib > 0 &&
+    getContribTotal(localBossDmg, localBossAssist) >= maxEligibleContrib;
+
   const myContribution = getBossContributionReward(
     isLootEligible ? localBossDmg : 0,
     bossMaxHp,
     rewardXp,
     rewardGold,
-    isLootEligible ? localBossAssist : 0
+    isLootEligible ? localBossAssist : 0,
+    heroStats.level,
+    isTopMvp
   );
-  const contributionTiers = getBossContributionTiers(bossMaxHp, rewardXp, rewardGold, bossStage);
+  const contributionTiers = getBossContributionTiers(
+    bossMaxHp,
+    rewardXp,
+    rewardGold,
+    bossStage,
+    heroStats.level
+  );
   const nextTierInfo = getNextBossContributionTier(
     isLootEligible ? localBossDmg : 0,
     bossMaxHp,
     rewardXp,
     rewardGold,
     isLootEligible ? localBossAssist : 0,
-    bossStage
+    bossStage,
+    heroStats.level,
+    isTopMvp
   );
   const currentTierIndex = contributionTiers.findIndex((t) => t.tierId === myContribution.tierId);
-
-  const getContribTotal = (dmg: number, assist: number) =>
-    Math.max(0, dmg) + Math.min(Math.max(0, assist), Math.round(bossMaxHp * 0.5));
 
   const maxMemberContrib =
     remoteParty && remoteMembers.length > 0
@@ -323,7 +358,7 @@ export function PartyPanel({
                   </div>
                   <div
                     className="relative w-full h-4 bg-[#271b3d] rounded-full overflow-hidden border border-[#432874] p-[1px]"
-                    title="Marcos de Fase em 75%, 50% e 25% HP: concedem +15 GP e +10% STA aos participantes elegíveis."
+                    title="Marcos de Fase em 75%, 50% e 25% HP: concedem +30 GP, +15% STA, +5 MP e +10 Fragmentos de Forja aos participantes elegíveis."
                   >
                     <div
                       className="h-full rounded-full bg-[#ff6165] transition-all duration-300"
@@ -563,7 +598,11 @@ export function PartyPanel({
                         <Coins className="w-3 h-3" />+{myContribution.gold} GP · +{myContribution.drops}{' '}
                         Ovo/Poção
                       </span>
-                      <span className="text-[#50b5e9]">+25% STA · +8/+12 MP</span>
+                      <span className="text-cyan-300">+{myContribution.fragments} Frag.</span>
+                      <span className="text-pink-300">+{myContribution.bondXp} Vínculo</span>
+                      <span className="text-[#50b5e9]">
+                        +{myContribution.staRestorePct}% STA · +{myContribution.mpRestoreBase > 0 ? myContribution.mpRestoreBase + (isWizard ? 4 : 0) : 0} MP
+                      </span>
                     </div>
                     <span className="text-[10px] font-condensed text-[#d6c7ff]">
                       {nextTierInfo.nextTier ? (
@@ -617,7 +656,12 @@ export function PartyPanel({
                                 <span className="text-[#24cc8f]">+{tier.xp} XP</span>
                                 <span className="text-[#ffbe5d]">+{tier.gold} GP</span>
                                 <span className="text-[#d6c7ff]">+{tier.drops} Ovos/Poções</span>
+                                <span className="text-cyan-300">+{tier.fragments} Frag.</span>
+                                <span className="text-pink-300">+{tier.bondXp} Vínculo</span>
                                 <span className="text-[#50b5e9]">
+                                  +{tier.staRestorePct}% STA · +{tier.mpRestoreBase > 0 ? tier.mpRestoreBase + (isWizard ? 4 : 0) : 0} MP
+                                </span>
+                                <span className="text-[#cfc8dc]">
                                   {tier.equipDropChancePct > 0
                                     ? `Equip: ${tier.equipDropChancePct}% (${tier.equipRaritySummary})`
                                     : 'Sem equip'}
@@ -910,7 +954,7 @@ export function PartyPanel({
                       m.text
                     )}`}
                   >
-                    <p className="text-[#f3f1f7] leading-relaxed">{m.text}</p>
+                    <p className="text-[#f3f1f7] leading-relaxed whitespace-pre-line">{m.text}</p>
                     <span className="text-[11px] font-condensed text-[#8a8299] shrink-0 whitespace-nowrap tabular-nums">
                       {m.time}
                     </span>
@@ -947,17 +991,25 @@ export function PartyPanel({
                   chatMessages.map((m) => (
                     <div
                       key={m.id}
-                      className="bg-[#1a181d] border border-[#342e40] rounded-md px-3.5 py-2.5"
+                      className={`rounded-md px-3.5 py-2.5 border ${
+                        m.kind === 'system'
+                          ? 'bg-[#2a223a] border-[#ffbe5d]/50'
+                          : 'bg-[#1a181d] border-[#342e40]'
+                      }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="font-condensed font-bold text-[#d6c7ff] text-xs sm:text-sm">
+                        <span
+                          className={`font-condensed font-bold text-xs sm:text-sm ${
+                            m.kind === 'system' ? 'text-[#ffbe5d]' : 'text-[#d6c7ff]'
+                          }`}
+                        >
                           {m.author}
                         </span>
                         <span className="text-[11px] font-condensed text-[#8a8299] whitespace-nowrap tabular-nums">
                           {m.time}
                         </span>
                       </div>
-                      <p className="text-[#f3f1f7] leading-relaxed">{m.text}</p>
+                      <p className="text-[#f3f1f7] leading-relaxed whitespace-pre-line">{m.text}</p>
                     </div>
                   ))
                 )}

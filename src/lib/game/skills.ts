@@ -817,8 +817,8 @@ export function getBossAtIndexAndCycle(
     name: safeCycle > 0 ? `${base.name} (Ciclo ${safeCycle + 1})` : base.name,
     maxHp: Math.round(((5000 + stage * 320) * (1 + 0.55 * safeCycle) * activeMult) / 100) * 100,
     attack: Math.round((base.attack + Math.floor(safeIdx * 0.18)) * (1 + safeCycle * 0.25)),
-    rewardGold: Math.round(base.rewardGold * 2.5 * (1 + safeCycle * 0.4)),
-    rewardXp: Math.round(base.rewardXp * 1.5 * (1 + safeCycle * 0.35)),
+    rewardGold: Math.round((220 + stage * 4) * (1 + safeCycle * 0.35)),
+    rewardXp: Math.round((320 + stage * 5) * (1 + safeCycle * 0.3)),
     dropCount: Math.max(2, base.dropCount + 1),
   };
 }
@@ -843,6 +843,10 @@ export interface BossContributionReward {
   xp: number;
   gold: number;
   drops: number;
+  fragments: number;
+  bondXp: number;
+  staRestorePct: number;
+  mpRestoreBase: number;
   equipMode: 'none' | 'support' | 'frontline' | 'vanguard' | 'mvp';
 }
 
@@ -857,6 +861,10 @@ export interface BossContributionTierSummary {
   xp: number;
   gold: number;
   drops: number;
+  fragments: number;
+  bondXp: number;
+  staRestorePct: number;
+  mpRestoreBase: number;
   equipDropChancePct: number;
   equipRaritySummary: string;
   equipMode: 'none' | 'support' | 'frontline' | 'vanguard' | 'mvp';
@@ -872,6 +880,10 @@ interface TierSpec {
   xpMult: number;
   goldMult: number;
   drops: number;
+  fragments: number;
+  bondXp: number;
+  staRestorePct: number;
+  mpRestoreBase: number;
   equipMode: 'none' | 'support' | 'frontline' | 'vanguard' | 'mvp';
 }
 
@@ -886,6 +898,10 @@ const BOSS_CONTRIBUTION_TIERS: TierSpec[] = [
     xpMult: 0,
     goldMult: 0,
     drops: 0,
+    fragments: 0,
+    bondXp: 0,
+    staRestorePct: 0,
+    mpRestoreBase: 0,
     equipMode: 'none',
   },
   {
@@ -893,11 +909,15 @@ const BOSS_CONTRIBUTION_TIERS: TierSpec[] = [
     label: 'Apoio',
     shortLabel: 'Apoio',
     badge: '🥉 Apoio',
-    requirementLabel: '> 0% – 9,9%',
+    requirementLabel: '> 0% – 4,9%',
     minPct: 0.1,
-    xpMult: 1.0,
+    xpMult: 0.85,
     goldMult: 0.75,
     drops: 1,
+    fragments: 15,
+    bondXp: 40,
+    staRestorePct: 30,
+    mpRestoreBase: 10,
     equipMode: 'support',
   },
   {
@@ -905,11 +925,15 @@ const BOSS_CONTRIBUTION_TIERS: TierSpec[] = [
     label: 'Linha de Frente',
     shortLabel: 'Frente',
     badge: '🥈 Linha de Frente',
-    requirementLabel: '10% – 24,9%',
-    minPct: 10,
-    xpMult: 1.15,
+    requirementLabel: '5% – 11,9%',
+    minPct: 5,
+    xpMult: 1.1,
     goldMult: 1.1,
     drops: 2,
+    fragments: 35,
+    bondXp: 80,
+    staRestorePct: 35,
+    mpRestoreBase: 12,
     equipMode: 'frontline',
   },
   {
@@ -917,11 +941,15 @@ const BOSS_CONTRIBUTION_TIERS: TierSpec[] = [
     label: 'Vanguarda',
     shortLabel: 'Vanguarda',
     badge: '🥇 Vanguarda',
-    requirementLabel: '25% – 39,9%',
-    minPct: 25,
-    xpMult: 1.3,
-    goldMult: 1.4,
+    requirementLabel: '12% – 19,9%',
+    minPct: 12,
+    xpMult: 1.35,
+    goldMult: 1.45,
     drops: 3,
+    fragments: 60,
+    bondXp: 140,
+    staRestorePct: 45,
+    mpRestoreBase: 16,
     equipMode: 'vanguard',
   },
   {
@@ -929,38 +957,39 @@ const BOSS_CONTRIBUTION_TIERS: TierSpec[] = [
     label: 'MVP do Boss',
     shortLabel: 'MVP',
     badge: '👑 MVP',
-    requirementLabel: '40%+',
-    minPct: 40,
-    xpMult: 1.5,
-    goldMult: 1.75,
-    drops: 3,
+    requirementLabel: '20%+ ou Top 1',
+    minPct: 20,
+    xpMult: 1.65,
+    goldMult: 1.85,
+    drops: 4,
+    fragments: 100,
+    bondXp: 220,
+    staRestorePct: 60,
+    mpRestoreBase: 20,
     equipMode: 'mvp',
   },
 ];
 
+function computePlayerXpLevelScale(playerLevel: number): number {
+  return 1 + Math.min(3.5, Math.max(0, playerLevel - 1) * 0.055);
+}
+
 function getTierEquipPreview(
-  equipMode: TierSpec['equipMode'],
-  bossStage: number
+  equipMode: TierSpec['equipMode']
 ): { chancePct: number; raritySummary: string } {
   if (equipMode === 'none') {
     return { chancePct: 0, raritySummary: 'Sem drop' };
   }
-  const baseChance = bossStage >= 61 ? 1.0 : bossStage >= 26 ? 0.75 : 0.55;
-  const chanceMult =
-    equipMode === 'support' ? 0.6 : equipMode === 'vanguard' ? 1.3 : equipMode === 'mvp' ? 2.0 : 1.0;
-  const finalChance = equipMode === 'mvp' ? 1.0 : Math.min(1.0, baseChance * chanceMult);
-  const chancePct = Math.round(finalChance * 100);
-
   if (equipMode === 'mvp') {
-    return { chancePct, raritySummary: bossStage >= 26 ? 'Épico / Lendário+' : 'Épico / Lendário' };
+    return { chancePct: 100, raritySummary: 'Épico 55% / Lend. 45%' };
   }
   if (equipMode === 'vanguard') {
-    return { chancePct, raritySummary: bossStage >= 26 ? 'Raro / Épico+' : 'Raro / Épico' };
+    return { chancePct: 100, raritySummary: 'Épico 75% / Lend. 25%' };
   }
-  return {
-    chancePct,
-    raritySummary: bossStage >= 61 ? 'Raro / Épico+' : bossStage >= 26 ? 'Raro / Épico' : 'Raro / Épico',
-  };
+  if (equipMode === 'frontline') {
+    return { chancePct: 100, raritySummary: 'Raro 55% / Épico 40% / Lend. 5%' };
+  }
+  return { chancePct: 65, raritySummary: 'Raro 70% / Épico 30%' };
 }
 
 /**
@@ -970,11 +999,13 @@ export function getBossContributionTiers(
   bossMaxHp: number,
   baseXp: number,
   baseGold: number,
-  bossStage = 1
+  _bossStage = 1,
+  playerLevel = 1
 ): BossContributionTierSummary[] {
   const safeMaxHp = Math.max(1, bossMaxHp);
+  const scaledBaseXp = Math.max(1, Math.round(baseXp * computePlayerXpLevelScale(playerLevel)));
   return BOSS_CONTRIBUTION_TIERS.map((spec) => {
-    const equip = getTierEquipPreview(spec.equipMode, bossStage);
+    const equip = getTierEquipPreview(spec.equipMode);
     const minPoints =
       spec.tierId === 'absent'
         ? 0
@@ -989,9 +1020,13 @@ export function getBossContributionTiers(
       requirementLabel: spec.requirementLabel,
       minPct: spec.minPct,
       minPoints,
-      xp: spec.xpMult <= 0 ? 0 : Math.max(1, Math.round(baseXp * spec.xpMult)),
+      xp: spec.xpMult <= 0 ? 0 : Math.max(1, Math.round(scaledBaseXp * spec.xpMult)),
       gold: spec.goldMult <= 0 ? 0 : Math.max(1, Math.round(baseGold * spec.goldMult)),
       drops: spec.drops,
+      fragments: spec.fragments,
+      bondXp: spec.bondXp,
+      staRestorePct: spec.staRestorePct,
+      mpRestoreBase: spec.mpRestoreBase,
       equipDropChancePct: equip.chancePct,
       equipRaritySummary: equip.raritySummary,
       equipMode: spec.equipMode,
@@ -1008,14 +1043,24 @@ export function getNextBossContributionTier(
   baseXp: number,
   baseGold: number,
   playerAssist = 0,
-  bossStage = 1
+  bossStage = 1,
+  playerLevel = 1,
+  isTopMvp = false
 ): { nextTier: BossContributionTierSummary | null; pointsRemaining: number; totalContribution: number } {
   const safeMaxHp = Math.max(1, bossMaxHp);
   const safeDmg = Math.max(0, playerDamage);
   const cappedAssist = Math.min(Math.max(0, playerAssist), Math.round(safeMaxHp * 0.5));
   const totalContribution = safeDmg + cappedAssist;
-  const current = getBossContributionReward(safeDmg, safeMaxHp, baseXp, baseGold, cappedAssist);
-  const tiers = getBossContributionTiers(safeMaxHp, baseXp, baseGold, bossStage);
+  const current = getBossContributionReward(
+    safeDmg,
+    safeMaxHp,
+    baseXp,
+    baseGold,
+    cappedAssist,
+    playerLevel,
+    isTopMvp
+  );
+  const tiers = getBossContributionTiers(safeMaxHp, baseXp, baseGold, bossStage, playerLevel);
   const idx = tiers.findIndex((t) => t.tierId === current.tierId);
   if (idx < 0 || idx >= tiers.length - 1) {
     return { nextTier: null, pointsRemaining: 0, totalContribution };
@@ -1034,19 +1079,23 @@ export function getBossContributionReward(
   bossMaxHp: number,
   baseXp: number,
   baseGold: number,
-  playerAssist = 0
+  playerAssist = 0,
+  playerLevel = 1,
+  isTopMvp = false
 ): BossContributionReward {
   const safeMaxHp = Math.max(1, bossMaxHp);
   const safeDmg = Math.max(0, playerDamage);
   const cappedAssist = Math.min(Math.max(0, playerAssist), Math.round(safeMaxHp * 0.5));
   const totalContribution = safeDmg + cappedAssist;
   const damagePct = Math.min(100, Math.round((totalContribution / safeMaxHp) * 1000) / 10);
+  const scaledBaseXp = Math.max(1, Math.round(baseXp * computePlayerXpLevelScale(playerLevel)));
 
   let specIndex = 4;
   if (totalContribution <= 0) specIndex = 0;
-  else if (damagePct < 10) specIndex = 1;
-  else if (damagePct < 25) specIndex = 2;
-  else if (damagePct < 40) specIndex = 3;
+  else if (isTopMvp || damagePct >= 20) specIndex = 4;
+  else if (damagePct >= 12) specIndex = 3;
+  else if (damagePct >= 5) specIndex = 2;
+  else specIndex = 1;
 
   const spec = BOSS_CONTRIBUTION_TIERS[specIndex];
   return {
@@ -1054,9 +1103,13 @@ export function getBossContributionReward(
     label: spec.label,
     badge: spec.badge,
     damagePct: totalContribution <= 0 ? 0 : damagePct,
-    xp: spec.xpMult <= 0 ? 0 : Math.max(1, Math.round(baseXp * spec.xpMult)),
+    xp: spec.xpMult <= 0 ? 0 : Math.max(1, Math.round(scaledBaseXp * spec.xpMult)),
     gold: spec.goldMult <= 0 ? 0 : Math.max(1, Math.round(baseGold * spec.goldMult)),
     drops: spec.drops,
+    fragments: spec.fragments,
+    bondXp: spec.bondXp,
+    staRestorePct: spec.staRestorePct,
+    mpRestoreBase: spec.mpRestoreBase,
     equipMode: spec.equipMode,
   };
 }

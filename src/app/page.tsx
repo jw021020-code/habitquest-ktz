@@ -959,7 +959,7 @@ export default function HomePage() {
           if (r.bossDefeated) {
             const lvlTag = r.leveledUp ? ` · 🎉 Nível ${r.nextLevel}!` : '';
             showToast(
-              `🏆 ${r.bossName} derrotado! +25% STA / +15% MP! Próximo: ${r.nextBossName}${lvlTag}${dropText}${bondText}${passiveText}`
+              `🏆 ${r.bossName} derrotado! Espólio + Fragmentos + Vínculo + STA/MP aplicados! Próximo: ${r.nextBossName}${lvlTag}${dropText}${bondText}${passiveText}`
             );
           } else if (r.leveledUp) {
             const lvlMp = getClassFamily(res.profile.hero_class as CombatHeroClass) === 'wizard' ? 18 : 14;
@@ -1124,7 +1124,7 @@ export default function HomePage() {
           if (r.bossDefeated) {
             const lvlTag = r.leveledUp ? ` · 🎉 Nível ${r.nextLevel}!` : '';
             showToast(
-              `🏆 ${r.bossName} derrotado! +25% STA / +15% MP! Próximo: ${r.nextBossName}${lvlTag}${dropText}${bondText}${passiveText}`
+              `🏆 ${r.bossName} derrotado! Espólio + Fragmentos + Vínculo + STA/MP aplicados! Próximo: ${r.nextBossName}${lvlTag}${dropText}${bondText}${passiveText}`
             );
           } else if (r.leveledUp) {
             const lvlMp = getClassFamily(res.profile.hero_class as CombatHeroClass) === 'wizard' ? 18 : 14;
@@ -1243,7 +1243,7 @@ export default function HomePage() {
         if (r.bossDefeated) {
           const lvlTag = r.leveledUp ? ` · 🎉 Nível ${r.nextLevel}!` : '';
           showToast(
-            `🏆 ${r.bossName} derrotado com ${r.skillName}! +25% STA / +15% MP! Próximo: ${r.nextBossName}${lvlTag}`
+            `🏆 ${r.bossName} derrotado com ${r.skillName}! Espólio + Fragmentos + Vínculo + STA/MP aplicados! Próximo: ${r.nextBossName}${lvlTag}`
           );
         } else if (r.bossDamage > 0) {
           const dodgeTag = r.dodged ? ' · 💨 Esquiva (0 STA)!' : ` · -${r.staminaLost} STA`;
@@ -2220,8 +2220,10 @@ export default function HomePage() {
         const dropText =
           res.gearLabels && res.gearLabels.length > 0 ? ` · 🎁 ${res.gearLabels.join(', ')}` : '';
         if ((res.totalGold ?? 0) > 0) {
+          const fragText = (res.totalFragments ?? 0) > 0 ? `, +${res.totalFragments} Frag.` : '';
+          const bondText = (res.totalBondXp ?? 0) > 0 ? `, +${res.totalBondXp} Vínculo` : '';
           showToast(
-            `🏆 A KTZ derrotou ${res.bossName}! +${res.totalGold} GP, +${res.totalXp} XP, +${res.totalEggs ?? 0} Ovo/Poção${dropText} e +25% STA / +15% MP!`
+            `🏆 A KTZ derrotou ${res.bossName}! +${res.totalGold} GP, +${res.totalXp} XP, +${res.totalEggs ?? 0} Ovo/Poção${fragText}${bondText}${dropText} e STA/MP restaurados!`
           );
         } else {
           showToast(

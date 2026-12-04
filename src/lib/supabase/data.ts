@@ -201,6 +201,8 @@ export interface ClaimBossDefeatsResponse {
   totalGold?: number;
   totalEggs?: number;
   totalPotions?: number;
+  totalFragments?: number;
+  totalBondXp?: number;
   gearLabels?: string[];
   bossName?: string;
   nextBossName?: string;
