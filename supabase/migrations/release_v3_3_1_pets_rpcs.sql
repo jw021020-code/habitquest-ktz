@@ -1531,3 +1531,24 @@ $$;
 
 revoke all on function public.forge_salvage_items(text[]) from public;
 grant execute on function public.forge_salvage_items(text[]) to authenticated;
+
+-- Overload de 6 argumentos para compatibilidade com chamadas que passam p_stable
+create or replace function public.internal_total_attributes(
+  p_hero_class text,
+  p_equipped jsonb,
+  p_allocated jsonb,
+  p_buffs jsonb,
+  p_metrics jsonb,
+  p_stable jsonb
+)
+returns jsonb
+language sql
+stable
+set search_path = public, pg_temp
+as $$
+  select public.internal_total_attributes_v2(
+    p_hero_class, p_equipped, p_allocated, p_buffs, p_metrics, p_stable
+  );
+$$;
+
+revoke all on function public.internal_total_attributes(text, jsonb, jsonb, jsonb, jsonb, jsonb) from public, anon, authenticated;
