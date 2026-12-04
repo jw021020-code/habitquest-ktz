@@ -92,7 +92,7 @@ begin
       'xp', 0, 'gold', 0, 'drops', 0, 'fragments', 0, 'bondXp', 0,
       'staRestorePct', 0, 'mpRestoreBase', 0, 'equipMode', 'none'
     );
-  elsif coalesce(p_is_top_mvp, false) or v_pct >= 20 then
+  elsif coalesce(p_is_top_mvp, false) then
     return jsonb_build_object(
       'tierId', 'mvp', 'badge', '👑 MVP', 'damagePct', v_pct,
       'xp', greatest(1, round((v_scaled_xp * 1.65)::numeric)::integer),

@@ -213,7 +213,8 @@ export function PartyPanel({
     isLootEligible ? localBossAssist : 0,
     bossStage,
     heroStats.level,
-    isTopMvp
+    isTopMvp,
+    maxEligibleContrib
   );
   const currentTierIndex = contributionTiers.findIndex((t) => t.tierId === myContribution.tierId);
 
@@ -581,7 +582,11 @@ export function PartyPanel({
                             {tier.shortLabel}
                           </div>
                           <div className="text-[9px] opacity-85 tabular-nums">
-                            {tier.minPct === 0 ? '0%' : `${tier.minPct}%+`}
+                            {tier.tierId === 'mvp'
+                              ? 'Top 1'
+                              : tier.minPct === 0
+                                ? '0%'
+                                : `${tier.minPct}%+`}
                           </div>
                         </div>
                       );
@@ -641,9 +646,11 @@ export function PartyPanel({
                                 <span className="font-condensed font-bold">{tier.badge}</span>
                                 <span className="text-[10px] text-[#a8a1b5] tabular-nums">
                                   ({tier.requirementLabel} ·{' '}
-                                  {tier.minPoints === 0
-                                    ? '0 pts'
-                                    : `mín. ${tier.minPoints} pts`}
+                                  {tier.tierId === 'mvp'
+                                    ? 'Top 1 elegível'
+                                    : tier.minPoints === 0
+                                      ? '0 pts'
+                                      : `mín. ${tier.minPoints} pts`}
                                   )
                                 </span>
                                 {isCurrent && (

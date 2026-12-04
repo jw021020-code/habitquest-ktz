@@ -941,7 +941,7 @@ const BOSS_CONTRIBUTION_TIERS: TierSpec[] = [
     label: 'Vanguarda',
     shortLabel: 'Vanguarda',
     badge: '🥇 Vanguarda',
-    requirementLabel: '12% – 19,9%',
+    requirementLabel: '12%+',
     minPct: 12,
     xpMult: 1.35,
     goldMult: 1.45,
@@ -957,8 +957,8 @@ const BOSS_CONTRIBUTION_TIERS: TierSpec[] = [
     label: 'MVP do Boss',
     shortLabel: 'MVP',
     badge: '👑 MVP',
-    requirementLabel: '20%+ ou Top 1',
-    minPct: 20,
+    requirementLabel: 'Top 1 da luta',
+    minPct: 0,
     xpMult: 1.65,
     goldMult: 1.85,
     drops: 4,
@@ -1045,7 +1045,8 @@ export function getNextBossContributionTier(
   playerAssist = 0,
   bossStage = 1,
   playerLevel = 1,
-  isTopMvp = false
+  isTopMvp = false,
+  top1Points = 0
 ): { nextTier: BossContributionTierSummary | null; pointsRemaining: number; totalContribution: number } {
   const safeMaxHp = Math.max(1, bossMaxHp);
   const safeDmg = Math.max(0, playerDamage);
@@ -1066,7 +1067,10 @@ export function getNextBossContributionTier(
     return { nextTier: null, pointsRemaining: 0, totalContribution };
   }
   const nextTier = tiers[idx + 1];
-  const pointsRemaining = Math.max(1, nextTier.minPoints - totalContribution);
+  const pointsRemaining =
+    nextTier.tierId === 'mvp'
+      ? Math.max(1, top1Points - totalContribution + 1)
+      : Math.max(1, nextTier.minPoints - totalContribution);
   return { nextTier, pointsRemaining, totalContribution };
 }
 
@@ -1092,7 +1096,7 @@ export function getBossContributionReward(
 
   let specIndex = 4;
   if (totalContribution <= 0) specIndex = 0;
-  else if (isTopMvp || damagePct >= 20) specIndex = 4;
+  else if (isTopMvp) specIndex = 4;
   else if (damagePct >= 12) specIndex = 3;
   else if (damagePct >= 5) specIndex = 2;
   else specIndex = 1;
