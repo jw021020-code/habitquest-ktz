@@ -682,7 +682,7 @@ revoke all on function public.internal_record_pet_passive_use(jsonb, jsonb, text
 
 -- 8. A2 + Passivas de Missão + Bond XP em Vitória de Boss:
 --    claim_quest_reward, open_monthly_chest, claim_compensation, internal_claim_boss_defeats_for_user
-create or replace function public.claim_quest_reward(p_cycle text, p_quest_id text)
+create or replace function public.claim_quest_reward(p_quest_id text, p_cycle text)
 returns jsonb
 language plpgsql
 security definer
@@ -693,9 +693,17 @@ declare
   v_profile public.profiles%rowtype;
   v_now timestamptz := now();
   v_today text := public.internal_br_day_key(v_now);
+  v_day_key text := public.internal_br_day_key(v_now);
+  v_week_key text := public.internal_br_week_key(v_now);
+  v_month_key text := public.internal_br_month_key(v_now);
   v_nov_grant boolean := false;
   v_metrics jsonb;
   v_quests jsonb;
+  v_item jsonb;
+  v_ts timestamptz;
+  v_d_min integer := 0; v_d_q integer := 0; v_d_km numeric := 0; v_d_wk integer := 0;
+  v_w_min integer := 0; v_w_q integer := 0; v_w_km numeric := 0; v_w_wk integer := 0;
+  v_m_min integer := 0; v_m_q integer := 0; v_m_km numeric := 0; v_m_wk integer := 0;
   v_claimed_field text;
   v_claimed_arr jsonb;
   v_cur_val numeric := 0;
@@ -716,9 +724,6 @@ declare
   v_extra_mp integer := 0;
   v_extra_sta integer := 0;
   v_rec jsonb;
-  v_d_mins integer; v_d_q integer; v_d_km numeric; v_d_wk integer;
-  v_w_mins integer; v_w_q integer; v_w_km numeric; v_w_wk integer;
-  v_m_mins integer; v_m_q integer; v_m_km numeric; v_m_wk integer;
 begin
   if v_uid is null then raise exception 'UNAUTHENTICATED'; end if;
   perform set_config('habitquest.trusted_rpc', 'on', true);
@@ -733,33 +738,75 @@ begin
   v_stable := coalesce(v_profile.stable, '{"eggs":0,"potions":0,"pets":{}}'::jsonb);
   v_quests := public.internal_sync_quests_json(v_metrics->'quests', v_profile.study_entries, v_profile.workout_entries, coalesce(v_nov_grant, false), v_now);
 
-  v_claimed_field := case p_cycle
-    when 'daily' then 'dailyClaimedIds'
-    when 'weekly' then 'weeklyClaimedIds'
-    else 'monthlyClaimedIds'
-  end;
+  if p_cycle = 'daily' then
+    if not (coalesce(v_quests->'dailyQuestIds', '[]'::jsonb) ? p_quest_id) then raise exception 'QUEST_NOT_ACTIVE'; end if;
+    v_claimed_field := 'dailyClaimedIds';
+  elsif p_cycle = 'weekly' then
+    if not (coalesce(v_quests->'weeklyQuestIds', '[]'::jsonb) ? p_quest_id) then raise exception 'QUEST_NOT_ACTIVE'; end if;
+    v_claimed_field := 'weeklyClaimedIds';
+  else
+    v_claimed_field := 'monthlyClaimedIds';
+  end if;
+
   v_claimed_arr := case when jsonb_typeof(v_quests->v_claimed_field) = 'array' then v_quests->v_claimed_field else '[]'::jsonb end;
   if v_claimed_arr ? p_quest_id then
     raise exception 'QUEST_ALREADY_CLAIMED';
   end if;
 
-  select study_minutes, questions_done, run_km, workouts_count into v_d_mins, v_d_q, v_d_km, v_d_wk
-  from public.internal_compute_day_totals(v_quests->>'dailyKey', v_profile.study_entries, v_profile.workout_entries);
-  select study_minutes, questions_done, run_km, workouts_count into v_w_mins, v_w_q, v_w_km, v_w_wk
-  from public.internal_compute_week_totals(v_quests->>'weeklyKey', v_profile.study_entries, v_profile.workout_entries, coalesce(v_nov_grant, false));
-  select study_minutes, questions_done, run_km, workouts_count into v_m_mins, v_m_q, v_m_km, v_m_wk
-  from public.internal_compute_month_totals(v_quests->>'monthlyKey', v_profile.study_entries, v_profile.workout_entries, coalesce(v_nov_grant, false));
+  if jsonb_typeof(v_profile.study_entries) = 'array' then
+    for v_item in select jsonb_array_elements(v_profile.study_entries)
+    loop
+      v_ts := public.internal_safe_timestamptz(v_item->>'loggedAt');
+      if v_ts is null then continue; end if;
+      if public.internal_br_day_key(v_ts) = v_day_key then
+        v_d_min := v_d_min + greatest(0, coalesce((v_item->>'minutes')::integer, 0));
+        if coalesce((v_item->>'didQuestions')::boolean, false) then v_d_q := v_d_q + greatest(0, coalesce((v_item->>'questionsDone')::integer, 0)); end if;
+      end if;
+      if public.internal_br_week_key(v_ts) = v_week_key then
+        v_w_min := v_w_min + greatest(0, coalesce((v_item->>'minutes')::integer, 0));
+        if coalesce((v_item->>'didQuestions')::boolean, false) then v_w_q := v_w_q + greatest(0, coalesce((v_item->>'questionsDone')::integer, 0)); end if;
+      end if;
+      if public.internal_br_month_key(v_ts) = v_month_key then
+        v_m_min := v_m_min + greatest(0, coalesce((v_item->>'minutes')::integer, 0));
+        if coalesce((v_item->>'didQuestions')::boolean, false) then v_m_q := v_m_q + greatest(0, coalesce((v_item->>'questionsDone')::integer, 0)); end if;
+      end if;
+    end loop;
+  end if;
+
+  if jsonb_typeof(v_profile.workout_entries) = 'array' then
+    for v_item in select jsonb_array_elements(v_profile.workout_entries)
+    loop
+      v_ts := public.internal_safe_timestamptz(v_item->>'loggedAt');
+      if v_ts is null then continue; end if;
+      if public.internal_br_day_key(v_ts) = v_day_key then
+        v_d_km := v_d_km + public.internal_cardio_km_eq(v_item);
+        if coalesce((v_item->>'musculacao')::boolean, false) then v_d_wk := v_d_wk + 1; end if;
+      end if;
+      if public.internal_br_week_key(v_ts) = v_week_key then
+        v_w_km := v_w_km + public.internal_cardio_km_eq(v_item);
+        if coalesce((v_item->>'musculacao')::boolean, false) then v_w_wk := v_w_wk + 1; end if;
+      end if;
+      if public.internal_br_month_key(v_ts) = v_month_key then
+        v_m_km := v_m_km + public.internal_cardio_km_eq(v_item);
+        if coalesce((v_item->>'musculacao')::boolean, false) then v_m_wk := v_m_wk + 1; end if;
+      end if;
+    end loop;
+  end if;
+
+  if v_month_key = '2026-11' and coalesce(v_nov_grant, false) then
+    v_m_wk := greatest(v_m_wk, 12);
+  end if;
 
   case p_quest_id
-    when 'daily_study_time' then if p_cycle <> 'daily' then raise exception 'MISMATCH'; end if; v_cur_val := v_d_mins; v_target := 180; v_base_xp := 120; v_gold := 55; v_title := 'Foco Teórico (Diária)';
-    when 'daily_questions' then if p_cycle <> 'daily' then raise exception 'MISMATCH'; end if; v_cur_val := v_d_q; v_target := 40; v_base_xp := 120; v_gold := 55; v_title := 'Prática de Questões (Diária)';
-    when 'daily_run_km' then if p_cycle <> 'daily' then raise exception 'MISMATCH'; end if; v_cur_val := round(v_d_km::numeric, 2); v_target := 2.5; v_base_xp := 110; v_gold := 50; v_title := 'Cardio em Dia (Diária)';
-    when 'daily_workout' then if p_cycle <> 'daily' then raise exception 'MISMATCH'; end if; v_cur_val := v_d_wk; v_target := 1; v_base_xp := 110; v_gold := 50; v_title := 'Força Diária (Diária)';
-    when 'weekly_study_time' then if p_cycle <> 'weekly' then raise exception 'MISMATCH'; end if; v_cur_val := v_w_mins; v_target := 1080; v_base_xp := 320; v_gold := 200; v_title := 'Maratona de Estudos (Semanal)';
-    when 'weekly_questions' then if p_cycle <> 'weekly' then raise exception 'MISMATCH'; end if; v_cur_val := v_w_q; v_target := 250; v_base_xp := 320; v_gold := 200; v_title := 'Centena de Questões (Semanal)';
-    when 'weekly_run_km' then if p_cycle <> 'weekly' then raise exception 'MISMATCH'; end if; v_cur_val := round(v_w_km::numeric, 2); v_target := 15; v_base_xp := 300; v_gold := 190; v_title := 'Passos Constantes (Semanal)';
-    when 'weekly_workout' then if p_cycle <> 'weekly' then raise exception 'MISMATCH'; end if; v_cur_val := v_w_wk; v_target := 3; v_base_xp := 300; v_gold := 190; v_title := 'Disciplina de Ferro (Semanal)';
-    when 'monthly_study_time' then if p_cycle <> 'monthly' then raise exception 'MISMATCH'; end if; v_cur_val := v_m_mins; v_target := 4800; v_base_xp := 600; v_gold := 500; v_title := 'Mestre do Conhecimento (Mensal)';
+    when 'daily_study_hours' then if p_cycle <> 'daily' then raise exception 'MISMATCH'; end if; v_cur_val := v_d_min; v_target := 180; v_base_xp := 80; v_gold := 45; v_title := 'Ritmo de Estudos: Horas Líquidas';
+    when 'daily_questions' then if p_cycle <> 'daily' then raise exception 'MISMATCH'; end if; v_cur_val := v_d_q; v_target := 50; v_base_xp := 80; v_gold := 45; v_title := 'Bateria Diária de Questões';
+    when 'daily_run_km' then if p_cycle <> 'daily' then raise exception 'MISMATCH'; end if; v_cur_val := round(v_d_km::numeric, 2); v_target := 3; v_base_xp := 80; v_gold := 45; v_title := 'Fôlego do Dia: Cárdio';
+    when 'daily_workout' then if p_cycle <> 'daily' then raise exception 'MISMATCH'; end if; v_cur_val := v_d_wk; v_target := 1; v_base_xp := 80; v_gold := 45; v_title := 'Treinamento Muscular (Diária)';
+    when 'weekly_study_hours' then if p_cycle <> 'weekly' then raise exception 'MISMATCH'; end if; v_cur_val := v_w_min; v_target := 1200; v_base_xp := 250; v_gold := 180; v_title := 'Carga Horária Consistente (Semanal)';
+    when 'weekly_questions' then if p_cycle <> 'weekly' then raise exception 'MISMATCH'; end if; v_cur_val := v_w_q; v_target := 300; v_base_xp := 250; v_gold := 180; v_title := 'Maratona de Questões (Semanal)';
+    when 'weekly_run_km' then if p_cycle <> 'weekly' then raise exception 'MISMATCH'; end if; v_cur_val := round(v_w_km::numeric, 2); v_target := 15; v_base_xp := 250; v_gold := 180; v_title := 'Resistência no Cárdio (Semanal)';
+    when 'weekly_workout' then if p_cycle <> 'weekly' then raise exception 'MISMATCH'; end if; v_cur_val := v_w_wk; v_target := 3; v_base_xp := 250; v_gold := 180; v_title := 'Treinamento Muscular (Semanal)';
+    when 'monthly_study_hours' then if p_cycle <> 'monthly' then raise exception 'MISMATCH'; end if; v_cur_val := v_m_min; v_target := 4800; v_base_xp := 600; v_gold := 500; v_title := 'Base Teórica Sólida (Mensal)';
     when 'monthly_questions' then if p_cycle <> 'monthly' then raise exception 'MISMATCH'; end if; v_cur_val := v_m_q; v_target := 1200; v_base_xp := 600; v_gold := 500; v_title := 'Domínio das Questões (Mensal)';
     when 'monthly_run_km' then if p_cycle <> 'monthly' then raise exception 'MISMATCH'; end if; v_cur_val := round(v_m_km::numeric, 2); v_target := 60; v_base_xp := 600; v_gold := 500; v_title := 'Resistência Aeróbica (Mensal)';
     when 'monthly_workout' then if p_cycle <> 'monthly' then raise exception 'MISMATCH'; end if; v_cur_val := v_m_wk; v_target := 12; v_base_xp := 600; v_gold := 500; v_title := 'Treinamento Muscular (Mensal)';
